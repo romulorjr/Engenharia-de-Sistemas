@@ -1,0 +1,187 @@
+# Design — #4 Criar banco, migrações e inicialização idempotente
+
+Requisitos: [requirements.md](requirements.md). Status: **rascunho para revisão**, 28/11/2026.
+
+## Visão geral
+```mermaid
+flowchart LR
+  CreateApp["api.app.create_app"] -->|cria| Engine["persistence.database.create_engine_from"]
+  CreateApp -->|lifespan| Init["persistence.initialization.initialize_database"]
+  Init --> Alembic["migrations (Alembic)"]
+  CreateApp -->|app.state| UowFactory["SqlAlchemyUnitOfWork (fábrica)"]
+  Service["services (#5 em diante)"] -->|usa a interface| UowProto["services.unit_of_work.UnitOfWork"]
+  UowFactory -. implementa .-> UowProto
+  UowFactory --> Repos["SqlAlchemyMaquinaRepository / SqlAlchemyEstoqueRepository"]
+  Repos --> Domain["domain: Maquina, EstadoMaquina, ItemEstoque, CAPACIDADES"]
+```
+
+Padrões aplicados, já decididos no ADR 0002: Repository (cada repository traduz linhas do banco em objetos do domínio) e Unit of Work (uma transação por operação de serviço). Os serviços dependem de uma interface (`typing.Protocol`), não do SQLAlchemy, o que mantém a regra de camadas de `test_architecture`.
+
+## Arquivos
+```text
+alembic.ini                                        CLI do Alembic (sem URL; vem de Settings)
+src/maquina_cafe/domain/machine.py                 EstadoMaquina, Maquina, MAQUINA_INICIAL
+src/maquina_cafe/domain/stock.py                   ItemEstoque, CAPACIDADES (EST01)
+src/maquina_cafe/services/unit_of_work.py          Protocols: UnitOfWork, MaquinaRepository, EstoqueRepository
+src/maquina_cafe/persistence/database.py           create_engine_from(settings): eventos do SQLite
+src/maquina_cafe/persistence/models.py             Base, MaquinaModel, ReservatorioModel
+src/maquina_cafe/persistence/repositories.py       SqlAlchemyMaquinaRepository, SqlAlchemyEstoqueRepository
+src/maquina_cafe/persistence/unit_of_work.py       SqlAlchemyUnitOfWork
+src/maquina_cafe/persistence/initialization.py     initialize_database(engine)
+src/maquina_cafe/persistence/migrations/env.py
+src/maquina_cafe/persistence/migrations/script.py.mako
+src/maquina_cafe/persistence/migrations/versions/0001_initial_schema.py
+tests/unit/test_domain_machine_stock.py
+tests/integration/test_database.py
+tests/integration/test_unit_of_work.py
+tests/integration/test_migrations.py
+```
+
+## Domínio
+```python
+class EstadoMaquina(StrEnum):
+    PRONTA = "PRONTA"
+    PREPARANDO = "PREPARANDO"
+    AGUARDANDO_LIMPEZA = "AGUARDANDO_LIMPEZA"
+    MANUTENCAO = "MANUTENCAO"
+
+
+@dataclass(frozen=True)
+class Maquina:
+    estado: EstadoMaquina
+    credito_centavos: int
+    preparos_desde_limpeza: int
+
+
+MAQUINA_INICIAL = Maquina(EstadoMaquina.PRONTA, 0, 0)
+
+
+class ItemEstoque(StrEnum):  # valores iguais ao exemplo 9 do PDF
+    AGUA = "agua"
+    CAFE = "cafe"
+    LEITE = "leite"
+    CHOCOLATE = "chocolate"
+    ACUCAR = "acucar"
+    COPOS = "copos"
+
+
+CAPACIDADES: Mapping[ItemEstoque, int]  # ml, g ou unidades: 2000, 500, 1000, 400, 300, 50
+```
+- Os limiares de alerta (EST01) entram na #6; receitas, nomes e tempos (CAT01) na #5.
+- A limpeza pendente (RN07/RN08) pode ser derivada de `preparos_desde_limpeza >= 30`, sem coluna própria. Fica como nota para as specs de #10, #13 e #15; não é decidido aqui.
+
+## Esquema (migração `0001_initial_schema`)
+```sql
+CREATE TABLE maquina (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  estado TEXT NOT NULL CHECK (estado IN ('PRONTA', 'PREPARANDO', 'AGUARDANDO_LIMPEZA', 'MANUTENCAO')),
+  credito_centavos INTEGER NOT NULL CHECK (credito_centavos >= 0),
+  preparos_desde_limpeza INTEGER NOT NULL CHECK (preparos_desde_limpeza >= 0)
+);
+CREATE TABLE reservatorio (
+  item TEXT PRIMARY KEY CHECK (item IN ('agua', 'cafe', 'leite', 'chocolate', 'acucar', 'copos')),
+  quantidade INTEGER NOT NULL CHECK (quantidade >= 0)
+);
+INSERT INTO maquina VALUES (1, 'PRONTA', 0, 0);
+INSERT INTO reservatorio VALUES ('agua', 2000), ('cafe', 500), ('leite', 1000),
+  ('chocolate', 400), ('acucar', 300), ('copos', 50);
+```
+Decisões:
+- **Carga inicial dentro da migração.** O Alembic registra a versão aplicada na tabela `alembic_version`, então a carga roda uma única vez por banco: a idempotência vem do próprio versionamento. Os valores ficam escritos na migração, e não importados do domínio, porque uma migração é um retrato do momento em que foi criada; se a capacidade mudar no futuro, a mudança vira outra migração. `test_migration_seed_matches_domain_capacities` falha se a carga e `CAPACIDADES` divergirem.
+- **Restrições só de integridade.** Os `CHECK` impedem valores impossíveis (negativos, estado ou item inexistente, segunda máquina). O máximo de R$ 50,00 e a capacidade de cada reservatório são regras de negócio (RN01, RN09) e ficam no domínio, como manda o steering. Repetir esses limites no banco obrigaria uma migração a cada mudança de regra.
+- **Só o que já existe.** Preços (#5) e pedidos (#9) entram com migrações próprias; assim o grupo usa o fluxo de migração desde a primeira regra.
+- O modelo ORM espelha o SQL acima; a migração é escrita à mão a partir dele, não gerada sem revisão.
+
+## Conexão (`persistence/database.py`)
+Receita da documentação do SQLAlchemy para SQLite com pysqlite:
+```python
+engine = create_engine(settings.database_url, connect_args={"timeout": 5})
+
+
+@event.listens_for(engine, "connect")
+def _on_connect(dbapi_connection, _record):
+    dbapi_connection.isolation_level = None  # SQLAlchemy controla o BEGIN
+    dbapi_connection.execute("PRAGMA foreign_keys=ON")
+
+
+@event.listens_for(engine, "begin")
+def _on_begin(connection):
+    connection.exec_driver_sql("BEGIN IMMEDIATE")
+```
+- O bloqueio de escrita é obtido na primeira instrução da transação. Por isso até uma consulta dentro da unidade de trabalho reserva o banco, o que serializa leitura-e-escrita de crédito, estoque e estado.
+- Sem modo WAL: como quase todas as operações escrevem (até as consultas podem concluir um preparo vencido, ADR 0003), o ganho de leitores concorrentes é pequeno. Reavaliar se a CI ou a demonstração mostrarem espera por bloqueio.
+- Caminho relativo em `sqlite:///maquina_cafe.db` é relativo à pasta onde a API inicia (README).
+
+## Unidade de trabalho
+```python
+# services/unit_of_work.py (sem SQLAlchemy)
+class MaquinaRepository(Protocol):
+    def get(self) -> Maquina: ...
+    def save(self, maquina: Maquina) -> None: ...
+
+
+class EstoqueRepository(Protocol):
+    def get_all(self) -> dict[ItemEstoque, int]: ...
+    def set(self, item: ItemEstoque, quantidade: int) -> None: ...
+
+
+class UnitOfWork(Protocol):
+    maquina: MaquinaRepository
+    estoque: EstoqueRepository
+
+    def __enter__(self) -> Self: ...
+    def __exit__(self, *exc_info: object) -> None: ...
+
+
+UnitOfWorkFactory = Callable[[], UnitOfWork]
+```
+- `SqlAlchemyUnitOfWork.__enter__` abre uma `Session` e `session.begin()`; `__exit__` faz commit sem exceção e rollback com exceção, depois fecha a sessão. A exceção nunca é engolida.
+- Repositories recebem a sessão e devolvem objetos do domínio (`Maquina`, `dict[ItemEstoque, int]`), nunca modelos ORM.
+- `create_app` guarda a fábrica em `app.state.unit_of_work_factory`; as rotas (#5 em diante) a recebem por dependência do FastAPI e a passam aos serviços.
+- Nomes: tipos do domínio em português; `UnitOfWork`, `Repository`, `get`, `save`, `set` são termos técnicos em inglês (Nomenclatura, 27/11). O ADR 0002 usa `unidade_de_trabalho()` como exemplo; o nome segue a convenção posterior.
+
+## Inicialização
+- `initialize_database(engine)` abre `engine.begin()`, coloca a conexão em `config.attributes["connection"]` e chama `alembic.command.upgrade(config, "head")` (receita "compartilhar uma conexão" da documentação do Alembic). A migração roda dentro de `BEGIN IMMEDIATE`: duas instâncias iniciando juntas se serializam, e a segunda encontra a versão já aplicada.
+- `create_app` cria o engine e registra um `lifespan`: na subida, `initialize_database`; na descida, `engine.dispose()`. Criar a aplicação continua sem abrir o banco; só subir abre.
+- `script_location = maquina_cafe.persistence:migrations` (forma "pacote:pasta" do Alembic), igual na aplicação e no `alembic.ini`. No uso pela CLI, o `env.py` lê a URL de `Settings.from_env()`. Só o modo online é suportado.
+- Empacotamento: `migrations/` e `versions/` são encontradas como pacotes de namespace pelo `packages.find` do setuptools; `script.py.mako` entra por `package-data`. Uma etapa da CI gera o wheel (`pip wheel . --no-deps`) e confere que as migrações estão dentro.
+
+## Dependências
+SQLAlchemy e Alembic entram com `==` no `pyproject.toml` (ADR 0006). Versões candidatas conferidas nas releases do GitHub no dia da implementação; a primeira execução da CI confirma. O teste de fumaça passa a usar um banco em pasta temporária (`MAQUINA_CAFE_DATABASE_URL`), para não criar `maquina_cafe.db` na pasta da CI.
+
+## Testes
+Todos com SQLite em `tmp_path` (ADR 0006).
+
+| Teste | Tipo | Verifica | Requisito |
+|---|---|---|---|
+| `test_stock_capacities_match_pdf` | unitário | `CAPACIDADES` igual ao EST01; seis itens; valores do exemplo 9 do PDF | 3.1 |
+| `test_initial_machine` | unitário | `MAQUINA_INICIAL` é PRONTA, 0, 0 | 3.1 |
+| `test_initial_state_full_stock` | integração | depois da primeira inicialização: máquina e seis reservatórios cheios | 3.1 |
+| `test_initialization_idempotent` | integração | inicializar, alterar crédito e estoque pela unidade de trabalho, inicializar de novo: nada volta ao inicial | 3.2 |
+| `test_restart_preserves_state` | integração | engine novo (e aplicação nova) no mesmo arquivo lê os valores alterados | 3.3 |
+| `test_concurrent_initialization` | integração | duas threads inicializam o mesmo arquivo: sem erro, uma linha de máquina, versão `0001` | 3.4 |
+| `test_unit_of_work_commits_on_success` | integração | alterações visíveis por conexão nova | 4.2 |
+| `test_unit_of_work_rolls_back_on_error` | integração | exceção no meio do bloco: nada gravado, exceção propagada | 4.2, 4.3 |
+| `test_write_transaction_takes_lock_at_begin` | integração | com uma unidade de trabalho aberta que só leu, outra conexão com `timeout=0` falha ao tentar escrever ("database is locked"). Sem `BEGIN IMMEDIATE` a segunda conexão conseguiria; o teste é determinístico | 4.4 |
+| `test_concurrent_increments_are_not_lost` | integração | duas threads somam 1 ao crédito 20 vezes cada; resultado 40 | 4.5 |
+| `test_database_constraints` | integração | SQL direto com valores proibidos gera `IntegrityError` | 5.1 |
+| `test_migration_seed_matches_domain_capacities` | integração | carga da migração igual a `CAPACIDADES` | 3.1 |
+| `test_migrations_downgrade_and_upgrade` | integração | `upgrade head` → `downgrade base` → `upgrade head` | 2.4 |
+| `test_alembic_cli_uses_settings` | integração | `command.upgrade` sem conexão compartilhada usa `MAQUINA_CAFE_DATABASE_URL` | 2.3 |
+| `test_app_lifespan_initializes_database` | integração | `with TestClient(create_app(settings))` cria e inicializa o arquivo | 2.2 |
+| `test_app_fails_when_database_cannot_open` | integração | URL para pasta inexistente: a subida falha com a URL na mensagem | 1.3 |
+
+Cobertura esperada: 100% de linhas e ramos do código desta issue, incluindo `env.py`.
+
+## Riscos
+| Risco | Mitigação |
+|---|---|
+| Ambiente do agente não instala SQLAlchemy nem Alembic | CI do PR; nada é declarado como testado antes do run verde |
+| `isolation_level = None` e o evento `begin` mudarem de comportamento em versões novas do Python ou do SQLAlchemy | Versões fixadas; `test_write_transaction_takes_lock_at_begin` falha se o `BEGIN IMMEDIATE` deixar de ser emitido |
+| Testes de concorrência instáveis | O teste de bloqueio é determinístico; o de incrementos só verifica o resultado final, que não depende da ordem das threads |
+| Arquivo SQLite bloqueado no Windows ao apagar a pasta temporária | `engine.dispose()` ao fim de cada teste |
+
+## Questões para o responsável
+1. Esquema mínimo agora (máquina e reservatórios); preços na #5 e pedidos na #9, cada um com sua migração.
+2. Catálogo (nomes, receitas, tempos) como constantes do domínio, e só os dados que mudam (preço, estoque, estado, crédito, pedidos) no banco. Afeta a spec da #5.
+3. Migrações aplicadas automaticamente ao iniciar a API, além do comando `alembic upgrade head`.
