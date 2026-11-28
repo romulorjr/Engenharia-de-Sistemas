@@ -39,7 +39,7 @@ Uma linha por PR ou mudança relevante. Manter em ordem cronológica.
 | 26/11/2026 | [#26](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/26) | #1, #4, #22, #27 | Segunda rodada de decisões: ADR 0002 aceito (opção A), D-Q3/D-Q6/D-Q7/D-Q8, contrato OpenAPI parcial, registro do checkpoint, contas confirmadas, instruções de execução da configuração do GitHub; no GitHub: #22 fechada, #27 e comentários atualizados | Kiro Agent | romulorjr (decisões) | Mesclado sem revisão |
 | 26/11/2026 | [#28](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/28) | #2, #3 | Specs da aplicação base e da CI (requisitos, design, tarefas) e ADR 0006 proposto; sem código | Kiro Agent | romulorjr | Mesclado sem revisão |
 | 27/11/2026 | [#29](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/29) | #2, #3, #27 | Aplicação base, CI `testes-e-analise`, scripts de Radon/fumaça/resumo, teste de camadas, specs aprovadas, ADR 0006 aceito, ruleset recomendado | Kiro Agent | romulorjr | Pendente |
-| 28/11/2026 | branch `feature/4-18-persistence-errors` | #4, #18, #27, #31 | Specs de #4 e #18; re-escopo de M1 (#31); nomes de exceção; registro da lacuna de governança; estado e plano da proteção de `main`; correção de UTF-8 no `configure-github.ps1` | Kiro Agent | romulorjr | Pendente |
+| 28/11/2026 | [#32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) | #4, #18, #27, #31 | Specs de #4 e #18; re-escopo de M1 (#31); nomes de exceção; registro da lacuna de governança; estado e plano da proteção de `main`; correção de UTF-8 no `configure-github.ps1` | Kiro Agent | romulorjr | Pendente |
 
 ## Declarações individuais (E06)
 Cada integrante preenche a própria seção com poucas linhas: módulos, testes e revisões, com links para PRs.

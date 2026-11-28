@@ -32,7 +32,7 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 28/11/2026: #2 e #3
 - CI do PR #29: run verde [46014939322](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46014939322) com 46 testes, cobertura 100% (linhas 33/33, ramos 4/4), Ruff sem erros, Radon CC média A (2,2) sem avisos e MI A em todos os módulos, fumaça OK. Run vermelho provocado [46015179174](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46015179174) prova que um teste quebrado falha o job.
 - No GitHub: milestones M1–M5 e vínculos; `develop` arquivada; #22 fechada; [#30](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/30) (aviso de depreciação do Starlette) em M4; [#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31) registra o re-escopo de M1 (#4 e #18 movidas para M2 em 28/11).
 - Proteção clássica de `main` aplicada pelo responsável e confirmada pelo agente em 28/11: administradores incluídos, 1 aprovação, conversas resolvidas, force push e exclusão bloqueados; **ainda sem check obrigatório**. O ruleset "Proteção da Main" continua sem alvo ([configuração do GitHub](configuracao-github.md#estado-atual)).
-- Specs de #4 (`.kiro/specs/4-banco-inicializacao/`) e #18 (`.kiro/specs/18-contrato-erros/`) em rascunho na branch `feature/4-18-persistence-errors`, empilhada sobre o PR #29. Implementação só depois de confirmada a proteção.
+- Specs de #4 (`.kiro/specs/4-banco-inicializacao/`) e #18 (`.kiro/specs/18-contrato-erros/`) em rascunho no [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) (branch `feature/4-18-persistence-errors`, empilhada sobre o PR #29; mesclar depois do #29). Implementação só depois de confirmada a proteção.
 
 **Não existe ainda**
 - Regras RN01–RN12, endpoints do PDF, banco e migrações (#4), contrato de erro (#18), coleção Postman.
@@ -66,7 +66,7 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 28/11/2026: #2 e #3
 2. Responsável: corrigir o ruleset, verificar e remover a proteção clássica pelos passos de [configuração do GitHub](configuracao-github.md#passos-responsável-conta-admin); colar as saídas na [#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27).
 3. Responsável: executar `scripts/configure-github.ps1 -Apply` (no Windows, com a codificação UTF-8; ver [script](configuracao-github.md#script-configure-githubps1)) e registrar o resultado.
 4. Outros integrantes: deixar revisão retroativa nos PRs #26 e #28 (pedido feito nos PRs em 28/11).
-5. Responsável: revisar as specs de #4 e #18 (questões no PR da branch `feature/4-18-persistence-errors`). Agente: implementar depois da aprovação e da confirmação da proteção.
+5. Responsável: revisar as specs de #4 e #18 (oito questões no [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32)). Agente: implementar depois da aprovação e da confirmação da proteção.
 6. Integrante com Windows: executar os comandos de PowerShell do README e registrar no PR #29.
 7. Grupo: preencher [checkpoint-18-11.md](checkpoint-18-11.md); distribuir as issues de M2 (#4, #5, #7, #8, #9, #10, #11, #18).
 8. Depois da #27 confirmada: PR de acompanhamento que remove `.github/branch-protection-main.json` e a opção `-ProtectBranches` do script.
@@ -113,7 +113,7 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 28/11/2026: #2 e #3
 | 28/11/2026 | Specs de #4 e #18 podem ser escritas; implementação só depois de confirmada a proteção de `main` | este arquivo |
 
 **Decisões pendentes (aguardando o responsável)**
-1. Questões das specs de #4 e #18 (listadas no PR da branch `feature/4-18-persistence-errors`).
+1. Questões das specs de #4 e #18 ([PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32)).
 2. Distribuição das issues entre os cinco integrantes.
 3. Conteúdo do registro do checkpoint: o que foi apresentado e o retorno do docente.
 
