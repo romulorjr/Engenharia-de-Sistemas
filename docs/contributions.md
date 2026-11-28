@@ -14,7 +14,16 @@ As contas abaixo são colaboradoras do repositório. A correspondência com os n
 | Thales Iamamura | t-iamamura | A definir |
 
 ## Revisões
-Os PRs #26 e #28 foram mesclados pelo responsável em 26/11/2026 sem aprovação de outro integrante (0 revisões no GitHub). Uma revisão posterior por outro integrante pode ser registrada como comentário nesses PRs e anotada na coluna "Revisor".
+
+### Lacuna de governança: PRs #26 e #28 (registrada em 28/11/2026)
+**O que aconteceu.** Em 26/11/2026 o PR #26 foi mesclado em `main` às 16:47 e o PR #28 às 16:49 (horário de Brasília), com dois minutos de diferença, ambos pela mesma conta (romulorjr), que também solicitou o trabalho do agente. Nenhum dos dois teve aprovação ou comentário de revisão de outro integrante (0 revisões no GitHub). Na época, `main` não tinha proteção ativa, então nada impediu o merge. O PR #28 ainda foi mesclado na branch do #26, que já estava em `main`, e as specs só chegam a `main` pelo PR #29.
+
+**O que muda para não repetir.**
+- Proteção clássica de `main` aplicada pelo responsável e confirmada pelo agente em 28/11/2026 (`GET /branches/main/protection`): vale também para administradores, exige 1 aprovação, descarta aprovações após novo push, exige conversas resolvidas, bloqueia force push e exclusão. Ainda **não exige** o check da CI.
+- Decidido e ainda não aplicado ([#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27)): o ruleset de `.github/ruleset-main.json` passa a ser a única fonte da proteção, com o check `testes-e-analise` obrigatório e **sem bypass**. A proteção clássica é removida depois que o ruleset for confirmado.
+- Regra de trabalho mantida: nenhum PR é mesclado sem aprovação de outro integrante, inclusive os gerados pelo agente.
+
+**Revisão retroativa.** Em 28/11/2026 foi pedido aos outros quatro integrantes, por comentário nos PRs #26 e #28, que deixem uma revisão (tipo "Comment") nesses PRs. Quando houver, anotar o revisor na coluna "Revisor" abaixo.
 
 ## Uso de agente de IA
 Commits com autor `Kiro Agent` foram gerados pelo agente Kiro em sessões abertas pela conta indicada na coluna "Solicitado por". O integrante que solicitou revisa o PR e responde pelo conteúdo. Confirmar com o docente se o uso precisa constar também nas declarações individuais.
@@ -30,6 +39,7 @@ Uma linha por PR ou mudança relevante. Manter em ordem cronológica.
 | 26/11/2026 | [#26](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/26) | #1, #4, #22, #27 | Segunda rodada de decisões: ADR 0002 aceito (opção A), D-Q3/D-Q6/D-Q7/D-Q8, contrato OpenAPI parcial, registro do checkpoint, contas confirmadas, instruções de execução da configuração do GitHub; no GitHub: #22 fechada, #27 e comentários atualizados | Kiro Agent | romulorjr (decisões) | Mesclado sem revisão |
 | 26/11/2026 | [#28](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/28) | #2, #3 | Specs da aplicação base e da CI (requisitos, design, tarefas) e ADR 0006 proposto; sem código | Kiro Agent | romulorjr | Mesclado sem revisão |
 | 27/11/2026 | [#29](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/29) | #2, #3, #27 | Aplicação base, CI `testes-e-analise`, scripts de Radon/fumaça/resumo, teste de camadas, specs aprovadas, ADR 0006 aceito, ruleset recomendado | Kiro Agent | romulorjr | Pendente |
+| 28/11/2026 | branch `feature/4-18-persistence-errors` | #4, #18, #27, #31 | Specs de #4 e #18; re-escopo de M1 (#31); nomes de exceção; registro da lacuna de governança; estado e plano da proteção de `main`; correção de UTF-8 no `configure-github.ps1` | Kiro Agent | romulorjr | Pendente |
 
 ## Declarações individuais (E06)
 Cada integrante preenche a própria seção com poucas linhas: módulos, testes e revisões, com links para PRs.
