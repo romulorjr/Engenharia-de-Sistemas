@@ -184,8 +184,8 @@ Replanejamento aprovado em 25/11/2026; milestones no GitHub. As Fases 1–6 de o
 
 | Milestone | Vencimento | Issues | Resultado |
 |---|---|---|---|
-| M1 – Base técnica | 27/11/2026 | #1, #2, #3, #4, #18, #27 | Aplicação inicia; CI com testes, cobertura, Ruff e Radon; banco inicializado; contrato de erro |
-| M2 – Fluxo do cliente | 01/12/2026 | #5, #7, #8, #9, #10, #11 | Exemplo do PDF (cappuccino, R$ 10,00, troco R$ 3,50) em teste e no Swagger |
+| M1 – Base técnica | 27/11/2026 | #1, #2, #3, #27, #31 | Aplicação inicia; CI com testes, cobertura, Ruff e Radon. #4 e #18 foram para M2 em 28/11 ([#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31)) |
+| M2 – Fluxo do cliente | 01/12/2026 | #4, #18, #5, #7, #8, #9, #10, #11 | Banco e contrato de erro; exemplo do PDF (cappuccino, R$ 10,00, troco R$ 3,50) em teste e no Swagger |
 | M3 – Operador e manutenção | 03/12/2026 | #6, #12, #13, #14, #15, #16, #17, #19 | Rotas do operador com JWT, limpeza, reposição, relatório, recuperação após reinício; congelamento de funcionalidades |
 | M4 – Qualidade e documentação | 06/12/2026 | #20, #21 | Relatório de qualidade, documento de projeto, OpenAPI e Postman |
 | M5 – Entrega | 09/12/2026 | #23, #24 | Declarações, vídeo, ensaio em ambiente limpo e release |
