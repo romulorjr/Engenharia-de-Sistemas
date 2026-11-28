@@ -32,7 +32,9 @@ Decidida pelo responsável em 27/11/2026.
 - **Português:** nomes do domínio do PDF: bebida, pedido, credito, estoque, estado, receita, reservatorio e derivados (ex.: `Pedido`, `Receita`, `StatusPedido.EM_PREPARO`).
 - **Inglês:** termos técnicos (Repository, Service, Controller, Settings, app factory, `create_app`), nomes de arquivos e módulos em `src/`, `tests/` e `scripts/`, nomes de testes e mensagens de commit.
 - Sem mudança: documentação, docstrings, comentários e mensagens exibidas ao usuário (ex.: `mensagem` dos erros) continuam em português. Arquivos de documentação já existentes mantêm o nome.
-- Exceções técnicas seguem o inglês com sufixo `Error` (ex.: `InvalidSettingsError`), como exige a regra N818 do Ruff. O nome das exceções de domínio (ex.: crédito insuficiente) será decidido na #18.
+- Exceções (decidido em 28/11/2026; regra N818 do Ruff ativa, todo nome termina em `Error`):
+  - de domínio, em português: `SaldoInsuficienteError`, `EstoqueInsuficienteError`, `MaquinaOcupadaError`, `PedidoNaoCancelavelError`, `CapacidadeExcedidaError`, `LimiteCreditoExcedidoError`, `EstadoInvalidoError` e as demais definidas na spec da #18;
+  - técnicas (configuração, persistência, infraestrutura), em inglês: `InvalidSettingsError`.
 
 ## Regras de documentação (obrigatórias em toda mudança)
 1. `README.md`: setup, execução, testes, análise estática, tabela de endpoints, regras resumidas, stack, status, como contribuir.
@@ -70,4 +72,4 @@ Cada funcionalidade ou refatoração tem spec em `.kiro/specs/<issue>-<resumo>/`
 ## Hooks do Kiro
 `.kiro/hooks/` executa `scripts/kiro/quality_check.py` (lint, formatação e testes) e `scripts/kiro/docs_guard.py` (exige CHANGELOG e CONTEXT quando `src/` ou `tests/` mudam). Os comandos supõem a raiz do repositório como diretório de trabalho.
 
-A ativação dos hooks não foi verificada (ver `docs/CONTEXT.md`, Bloqueios). Até lá, antes de encerrar uma mudança, executar à mão `python scripts/kiro/docs_guard.py` e `python scripts/kiro/quality_check.py` na raiz do repositório, e tratar a CI como verificação obrigatória.
+A ativação dos hooks não foi verificada; continuava sem efeito em 28/11/2026 (ver `docs/CONTEXT.md`, Bloqueios). Até lá, antes de encerrar uma mudança, executar à mão `python scripts/kiro/docs_guard.py` e `python scripts/kiro/quality_check.py` na raiz do repositório, e tratar a CI como verificação obrigatória.
