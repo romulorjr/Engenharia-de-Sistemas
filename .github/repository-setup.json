@@ -106,7 +106,7 @@
     },
     {
       "number": 4,
-      "milestone": "M1 – Base técnica",
+      "milestone": "M2 – Fluxo do cliente",
       "labels": [
         "tipo:feature",
         "prioridade:alta"
@@ -218,7 +218,7 @@
     },
     {
       "number": 18,
-      "milestone": "M1 – Base técnica",
+      "milestone": "M2 – Fluxo do cliente",
       "labels": [
         "tipo:feature",
         "prioridade:alta"
@@ -273,6 +273,22 @@
     },
     {
       "number": 27,
+      "milestone": "M1 – Base técnica",
+      "labels": [
+        "tipo:docs",
+        "prioridade:alta"
+      ]
+    },
+    {
+      "number": 30,
+      "milestone": "M4 – Qualidade e documentação",
+      "labels": [
+        "tipo:test",
+        "prioridade:baixa"
+      ]
+    },
+    {
+      "number": 31,
       "milestone": "M1 – Base técnica",
       "labels": [
         "tipo:docs",
