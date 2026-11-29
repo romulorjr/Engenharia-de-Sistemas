@@ -1,8 +1,8 @@
 # Requisitos — #4 Criar banco, migrações e inicialização idempotente
 
-Issue: [#4](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/4). Requisitos de rastreabilidade: ENG-PERSIST, EST01 ("Ao iniciar pela primeira vez, todos os reservatórios estão cheios"). Milestone: M2 – Fluxo do cliente (veio de M1 em 28/11/2026, [#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31)). Decisões aplicáveis: [ADR 0002](../../../docs/adr/0002-persistencia-e-atomicidade.md) (SQLAlchemy 2.x + Alembic + SQLite; unidade de trabalho; `BEGIN IMMEDIATE`), [ADR 0006](../../../docs/adr/0006-estrategia-de-testes.md) (SQLite em arquivo temporário nos testes).
+Issue: [#4](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/4). Requisitos de rastreabilidade: ENG-PERSIST, EST01 ("Ao iniciar pela primeira vez, todos os reservatórios estão cheios"). Milestone: M2 – Fluxo do cliente (veio de M1 em 28/11/2026, [#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31)). Decisões aplicáveis: [ADR 0001, adendo de 29/11](../../../docs/adr/0001-escolha-da-stack.md#adendo-de-29112026--um-único-processo) (um único processo), [ADR 0002](../../../docs/adr/0002-persistencia-e-atomicidade.md) (SQLAlchemy 2.x + Alembic + SQLite; unidade de trabalho; `BEGIN IMMEDIATE`), [ADR 0006](../../../docs/adr/0006-estrategia-de-testes.md) (SQLite em arquivo temporário nos testes).
 
-Status: **rascunho para revisão**, 28/11/2026. Implementação só depois da aprovação desta spec e da confirmação da proteção de `main` (#27).
+Status: **aprovada** pelo responsável em 29/11/2026 (rascunho de 28/11). Implementação depois da #18 e da confirmação da proteção de `main` (#27) pelo responsável.
 
 ## Introdução
 O PDF exige que estoque, crédito, estado da máquina e pedidos sobrevivam a uma reinicialização. Esta spec cria a base de persistência: conexão com o SQLite configurada para transações imediatas, migrações Alembic, a primeira versão do esquema com o estado da máquina e os seis reservatórios, a inicialização que deixa os reservatórios cheios só na primeira vez e a unidade de trabalho que os serviços vão usar. Não cria rotas nem regras RN01–RN12. Pedidos e preços entram nas issues que os usam (#9 e #5), cada uma com sua migração.
@@ -29,6 +29,7 @@ Critérios de aceite:
 3. O repositório DEVE permitir aplicar e criar migrações pela linha de comando (`alembic upgrade head`, `alembic revision`), usando a mesma configuração da aplicação.
 4. A migração inicial DEVE ter `downgrade`, e aplicar, reverter e aplicar de novo DEVE funcionar.
 5. As migrações DEVEM ser distribuídas no pacote instalado, não só na pasta do repositório.
+6. SE `WEB_CONCURRENCY` for um inteiro maior que 1, ENTÃO O SISTEMA DEVE registrar um aviso na inicialização e continuar, sem falhar. A execução suportada é um único processo (ADR 0001, adendo de 29/11).
 
 ## Requisito 3 — Inicialização idempotente
 **História:** Como operador, quero que a máquina comece cheia na primeira vez e que reiniciar a API não apague nada.

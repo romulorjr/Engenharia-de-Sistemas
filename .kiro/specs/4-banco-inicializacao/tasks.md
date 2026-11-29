@@ -1,8 +1,8 @@
 # Tarefas — #4 Criar banco, migrações e inicialização idempotente
 
-Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: **aguardando aprovação da spec e confirmação da proteção de `main` (#27)**; nenhuma tarefa iniciada.
+Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: **spec aprovada em 29/11/2026; implementação depois da #18 e da confirmação da proteção de `main` (#27) pelo responsável.** Nenhuma tarefa iniciada.
 
-Implementação no mesmo PR da [#18](../18-contrato-erros/tasks.md), depois dela, em commits separados com `Refs #4`.
+Implementação no PR #32, junto com a [#18](../18-contrato-erros/tasks.md), depois dela, em commits separados com `Refs #4`.
 
 - [ ] 1. Domínio da máquina e do estoque
   - `domain/machine.py` e `domain/stock.py`.
@@ -26,8 +26,9 @@ Implementação no mesmo PR da [#18](../18-contrato-erros/tasks.md), depois dela
 
 - [ ] 5. Inicialização e integração com a aplicação
   - `persistence/initialization.py`; `lifespan` e `app.state.unit_of_work_factory` em `create_app`.
-  - Testes `test_initial_state_full_stock`, `test_initialization_idempotent`, `test_restart_preserves_state`, `test_concurrent_initialization`, `test_app_lifespan_initializes_database`, `test_app_fails_when_database_cannot_open`.
-  - _Requisitos: 1.3, 2.2, 3.1–3.4_
+  - `Settings.web_concurrency` e aviso na subida (ADR 0001, adendo de 29/11).
+  - Testes `test_initial_state_full_stock`, `test_initialization_idempotent`, `test_restart_preserves_state`, `test_concurrent_initialization`, `test_app_lifespan_initializes_database`, `test_app_fails_when_database_cannot_open`, `test_settings_reads_web_concurrency`, `test_startup_warns_when_web_concurrency_above_one`.
+  - _Requisitos: 1.3, 2.2, 2.6, 3.1–3.4_
 
 - [ ] 6. CI
   - Teste de fumaça com banco em pasta temporária; etapa que gera o wheel e confere as migrações.
@@ -35,5 +36,5 @@ Implementação no mesmo PR da [#18](../18-contrato-erros/tasks.md), depois dela
   - _Requisitos: 2.5, 6.1_
 
 - [ ] 7. Documentação
-  - README (variável de banco, onde o arquivo é criado, `alembic upgrade head`, como criar migração); `docs/arquitetura.md` (persistência implementada); CHANGELOG; CONTEXT; `docs/rastreabilidade.md` (ENG-PERSIST → arquivos e testes reais); `docs/quality-report.md`; `docs/contributions.md`.
+  - README (variável de banco, onde o arquivo é criado, `alembic upgrade head`, como criar migração, um único processo); `docs/arquitetura.md` (persistência implementada); CHANGELOG; CONTEXT; `docs/rastreabilidade.md` (ENG-PERSIST → arquivos e testes reais); `docs/quality-report.md`; `docs/contributions.md`.
   - _Requisitos: 6.2_

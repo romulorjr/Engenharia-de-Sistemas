@@ -1,6 +1,6 @@
 # Design — #4 Criar banco, migrações e inicialização idempotente
 
-Requisitos: [requirements.md](requirements.md). Status: **rascunho para revisão**, 28/11/2026.
+Requisitos: [requirements.md](requirements.md). Status: **aprovado** em 29/11/2026 (rascunho de 28/11). Respostas do responsável no fim do arquivo.
 
 ## Visão geral
 ```mermaid
@@ -90,6 +90,7 @@ Decisões:
 - **Carga inicial dentro da migração.** O Alembic registra a versão aplicada na tabela `alembic_version`, então a carga roda uma única vez por banco: a idempotência vem do próprio versionamento. Os valores ficam escritos na migração, e não importados do domínio, porque uma migração é um retrato do momento em que foi criada; se a capacidade mudar no futuro, a mudança vira outra migração. `test_migration_seed_matches_domain_capacities` falha se a carga e `CAPACIDADES` divergirem.
 - **Restrições só de integridade.** Os `CHECK` impedem valores impossíveis (negativos, estado ou item inexistente, segunda máquina). O máximo de R$ 50,00 e a capacidade de cada reservatório são regras de negócio (RN01, RN09) e ficam no domínio, como manda o steering. Repetir esses limites no banco obrigaria uma migração a cada mudança de regra.
 - **Só o que já existe.** Preços (#5) e pedidos (#9) entram com migrações próprias; assim o grupo usa o fluxo de migração desde a primeira regra.
+- **Cardápio no código.** Nomes, receitas e tempos de preparo ficam como constantes no domínio (#5) porque o PDF não prevê mudá-los com a máquina em uso e nenhuma rota os altera; no código são comparados direto com a tabela do PDF, sem banco nem migração. No banco ficam só os valores que mudam: preço (RN10), estoque, estado, contador e crédito.
 - O modelo ORM espelha o SQL acima; a migração é escrita à mão a partir dele, não gerada sem revisão.
 
 ## Conexão (`persistence/database.py`)
@@ -142,7 +143,8 @@ UnitOfWorkFactory = Callable[[], UnitOfWork]
 
 ## Inicialização
 - `initialize_database(engine)` abre `engine.begin()`, coloca a conexão em `config.attributes["connection"]` e chama `alembic.command.upgrade(config, "head")` (receita "compartilhar uma conexão" da documentação do Alembic). A migração roda dentro de `BEGIN IMMEDIATE`: duas instâncias iniciando juntas se serializam, e a segunda encontra a versão já aplicada.
-- `create_app` cria o engine e registra um `lifespan`: na subida, `initialize_database`; na descida, `engine.dispose()`. Criar a aplicação continua sem abrir o banco; só subir abre.
+- `create_app` cria o engine e registra um `lifespan`: na subida, o aviso de workers e `initialize_database`; na descida, `engine.dispose()`. Criar a aplicação continua sem abrir o banco; só subir abre.
+- **Aviso de vários processos** (ADR 0001, adendo de 29/11). `Settings` ganha `web_concurrency: int | None`, lido de `WEB_CONCURRENCY` por `Settings.from_env`. Diferente de `MAQUINA_CAFE_DATABASE_URL`, valor ausente, vazio ou não inteiro vira `None` sem erro: a variável é do uvicorn, e é ele quem recusa valor inválido. Na subida, se `web_concurrency > 1`, o logger `maquina_cafe` registra um aviso: "WEB_CONCURRENCY=4: este projeto suporta um único processo; com vários, cada processo aplica as migrações ao iniciar (ADR 0001, adendo de 29/11/2026)." A aplicação continua. Limite: `uvicorn --workers N` não define `WEB_CONCURRENCY` e não é detectado; a regra fica no README.
 - `script_location = maquina_cafe.persistence:migrations` (forma "pacote:pasta" do Alembic), igual na aplicação e no `alembic.ini`. No uso pela CLI, o `env.py` lê a URL de `Settings.from_env()`. Só o modo online é suportado.
 - Empacotamento: `migrations/` e `versions/` são encontradas como pacotes de namespace pelo `packages.find` do setuptools; `script.py.mako` entra por `package-data`. Uma etapa da CI gera o wheel (`pip wheel . --no-deps`) e confere que as migrações estão dentro.
 
@@ -170,6 +172,8 @@ Todos com SQLite em `tmp_path` (ADR 0006).
 | `test_alembic_cli_uses_settings` | integração | `command.upgrade` sem conexão compartilhada usa `MAQUINA_CAFE_DATABASE_URL` | 2.3 |
 | `test_app_lifespan_initializes_database` | integração | `with TestClient(create_app(settings))` cria e inicializa o arquivo | 2.2 |
 | `test_app_fails_when_database_cannot_open` | integração | URL para pasta inexistente: a subida falha com a URL na mensagem | 1.3 |
+| `test_settings_reads_web_concurrency` | unitário | `"2"` → 2; ausente, `""`, `"abc"` → `None`; nunca lança erro | 2.6 |
+| `test_startup_warns_when_web_concurrency_above_one` | integração | com `caplog`: `WEB_CONCURRENCY=2` gera um aviso com o valor e a aplicação responde; `1` e ausente não geram aviso | 2.6 |
 
 Cobertura esperada: 100% de linhas e ramos do código desta issue, incluindo `env.py`.
 
@@ -181,7 +185,8 @@ Cobertura esperada: 100% de linhas e ramos do código desta issue, incluindo `en
 | Testes de concorrência instáveis | O teste de bloqueio é determinístico; o de incrementos só verifica o resultado final, que não depende da ordem das threads |
 | Arquivo SQLite bloqueado no Windows ao apagar a pasta temporária | `engine.dispose()` ao fim de cada teste |
 
-## Questões para o responsável
-1. Esquema mínimo agora (máquina e reservatórios); preços na #5 e pedidos na #9, cada um com sua migração.
-2. Catálogo (nomes, receitas, tempos) como constantes do domínio, e só os dados que mudam (preço, estoque, estado, crédito, pedidos) no banco. Afeta a spec da #5.
-3. Migrações aplicadas automaticamente ao iniciar a API, além do comando `alembic upgrade head`.
+## Respostas do responsável (29/11/2026)
+1. Esquema: aprovado; só máquina e os seis reservatórios nesta migração; preços na #5 e pedidos na #9, cada um com sua migração.
+2. Cardápio: aprovado; nomes, receitas e tempos como constantes no código; no banco só o que muda (preço, estoque, estado, contador, crédito). Nota em "Esquema".
+3. Migrações na inicialização: aprovadas, com a ressalva do ADR 0001 (adendo de 29/11): um único processo, aviso se `WEB_CONCURRENCY` > 1.
+4. #4 e #18 no mesmo PR (#32), como #2 e #3; se a implementação precisar de PR próprio, ele é empilhado sobre o #32.
