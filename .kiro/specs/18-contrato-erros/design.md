@@ -1,6 +1,6 @@
 # Design — #18 Padronizar validação e erros da API
 
-Requisitos: [requirements.md](requirements.md). Status: **aprovado** em 29/11/2026 (rascunho de 28/11). Respostas do responsável no fim do arquivo.
+Requisitos: [requirements.md](requirements.md). Status: **aprovado** em 29/11/2026 (rascunho de 28/11) e **implementado** em 29/11 no PR #32. Respostas do responsável e desvios da implementação no fim do arquivo.
 
 ## Visão geral
 Três peças, cada uma na sua camada:
@@ -210,3 +210,11 @@ Interpretações do agente nesta revisão (a confirmar):
 - Com vários problemas, a `mensagem` diz "{n} problemas encontrados" em vez de "{n} campos", porque o Pydantic pode gerar mais de um erro para o mesmo campo.
 - Teto da entrada em 10¹⁴ centavos (antes: 2⁶³ − 1), para que toda saída caiba no limite verificado do ADR 0007.
 - `FORMATO_INVALIDO` entra na lista agora porque o contrato parcial do relatório (#17) já o usa no exemplo de data sem hora.
+
+## Desvios da implementação (29/11/2026)
+Verificados na CI (run [46300398169](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46300398169)).
+1. **Dois tipos de dinheiro em vez de um `Reais`.** `ReaisEntrada` (entrada: reais → centavos) e `ReaisSaida` (saída: centavos → reais com duas casas, `int` estrito). Com um tipo só, o validador de entrada rodaria também ao montar um modelo de resposta: `Preco(preco=450)` com 450 centavos viraria R$ 450,00. A saída continua como no ADR 0007.
+2. **`ERRO_HTTP` (proposto, a aprovar).** Registrar um tradutor para `HTTPException` substitui o do FastAPI para todos os status. 404 e 405 usam os códigos aprovados; qualquer outro status lançado pelo framework mantém status e cabeçalhos e usa `erro: "ERRO_HTTP"`, mensagem "Não foi possível atender à requisição.". Nenhuma rota do projeto lança `HTTPException` (os serviços usam exceções de domínio). Teste: `test_other_http_errors_keep_status_and_headers`.
+3. **`mensagem` é atributo, não propriedade**, em `DomainError`. Mesmo uso; menos código.
+4. **Exceção de domínio sem mapeamento vira 500 `ERRO_INTERNO`** e é registrada no log, em vez de ficar sem tratamento. Só acontece se alguém lançar `DomainError` diretamente; `test_every_domain_error_is_mapped` impede subclasses sem mapeamento.
+5. **Verificado no código do FastAPI 0.165.0:** com `default_response_class` definida na aplicação, o FastAPI não usa o caminho rápido que serializa direto em bytes (`dump_json`) e chama `MoneyJSONResponse`; ele valida o objeto devolvido sem convertê-lo antes em dicionário. `test_money_rendered_with_two_decimals` falha se isso mudar.

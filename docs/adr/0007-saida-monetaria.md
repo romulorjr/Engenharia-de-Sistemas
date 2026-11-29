@@ -30,6 +30,9 @@ O FastAPI lê o corpo com `json.loads`, que converte números em `float` antes d
 | Texto `"4.50"` | Exato sem código próprio | Os exemplos do PDF usam números | Já rejeitada no ADR 0005 |
 | Parser e codificador JSON próprios no lugar dos do FastAPI | Resolveria também a limitação da entrada | Mexe no núcleo do framework no prazo de 09/12 | Rejeitada em 29/11/2026 (fora do escopo) |
 
+## Nota de implementação (29/11/2026)
+No código, a decisão usa dois tipos em `api/money.py`: `ReaisEntrada` (entrada, ADR 0005) e `ReaisSaida` (saída, este ADR). Um tipo só faria o validador de entrada interpretar centavos de um modelo de resposta como reais. A decisão não muda. Detalhes no design da #18.
+
 ## Referências
 - [Pydantic: serializadores](https://docs.pydantic.dev/latest/concepts/serialization/)
 - [FastAPI: classe de resposta padrão](https://fastapi.tiangolo.com/advanced/custom-response/)
