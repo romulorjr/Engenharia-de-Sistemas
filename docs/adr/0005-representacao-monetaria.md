@@ -1,6 +1,7 @@
 # ADR 0005 — Representação monetária
 
 Data: 25/11/2026. Status: **Aceito** (decisão 4e do responsável).
+**A parte de saída foi substituída pelo [ADR 0007](0007-saida-monetaria.md) em 29/11/2026; centavos internos e entrada continuam valendo.**
 Requisitos: RN01, RN03, RN05, RN06, RN10, RN12, ENG-API. Issues: #18, #7, #9, #16, #17, #21.
 
 ## Contexto

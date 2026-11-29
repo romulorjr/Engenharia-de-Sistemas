@@ -12,12 +12,13 @@ Um ADR por decisão significativa: stack, banco, autenticação, modelo de erros
 ## Índice
 | ADR | Título | Status | Data |
 |---|---|---|---|
-| [0001](0001-escolha-da-stack.md) | Stack do MVP | Aceito (decisão inicial, revisável) | 14/10/2026 |
+| [0001](0001-escolha-da-stack.md) | Stack do MVP | Aceito (decisão inicial, revisável); adendo de 29/11/2026 (um único processo) | 14/10/2026 |
 | [0002](0002-persistencia-e-atomicidade.md) | Persistência e atomicidade das operações (SQLAlchemy + Alembic) | Aceito (opção A) em 26/11/2026 | 25/11/2026 |
-| [0003](0003-modelo-de-erros.md) | Modelo de erros e mapeamento HTTP | Aceito | 25/11/2026 |
+| [0003](0003-modelo-de-erros.md) | Modelo de erros e mapeamento HTTP | Aceito; adendo de 29/11/2026 (405, 500, formato de `detalhes`) | 25/11/2026 |
 | [0004](0004-autenticacao-operador-jwt.md) | Autenticação do operador por JWT | Aceito | 25/11/2026 |
-| [0005](0005-representacao-monetaria.md) | Representação monetária | Aceito | 25/11/2026 |
+| [0005](0005-representacao-monetaria.md) | Representação monetária | Aceito; saída substituída pelo 0007 em 29/11/2026 | 25/11/2026 |
 | [0006](0006-estrategia-de-testes.md) | Estratégia de testes, análise estática e medição de cobertura | Aceito em 27/11/2026 | 26/11/2026 |
+| [0007](0007-saida-monetaria.md) | Saída monetária no JSON | Aceito em 29/11/2026 | 29/11/2026 |
 
 ## Decisões que ainda precisam de ADR
 Lista mantida até cada decisão ser tomada; ver issue indicada.

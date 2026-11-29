@@ -1,6 +1,6 @@
 # ADR 0003 — Modelo de erros e mapeamento HTTP
 
-Data: 25/11/2026. Status: **Aceito** (todas as linhas confirmadas pelo responsável em 26/11/2026).
+Data: 25/11/2026. Status: **Aceito** (todas as linhas confirmadas pelo responsável em 26/11/2026). [Adendo de 29/11/2026](#adendo-de-29112026): códigos 405 e 500 e formato de `detalhes`.
 Requisitos: ENG-API, RN01, RN02, RN05, RN08, RN09, RN11, RN12. Issues: #18, #7, #9, #11, #12, #13, #14, #15, #17. Decisões do responsável de 25 e 26/11/2026: D-4a, D-4b, D-4c, D-4f, D-Q6, D-Q7 e D-Q8, registradas em [requisitos](../requisitos.md#decisões-de-interpretação-25112026).
 
 ## Contexto
@@ -48,3 +48,19 @@ O PDF sugere códigos HTTP (página 4) e mostra erros no formato `{"erro": "..."
 | RFC 9457 (`application/problem+json`) | Acrescenta campos sem ganho para o escopo; diverge dos exemplos do PDF |
 | 503 também para o operador no estado errado | Rejeitado pela D-4f: o operador controla o estado; 503 fica para indisponibilidade ao cliente |
 | 409 para crédito em qualquer estado diferente de PRONTA | Permitido pela D-4a, mas a resposta diferiria de `POST /pedidos` no mesmo estado. O responsável confirmou em 26/11/2026 os códigos de `POST /pedidos` |
+
+## Adendo de 29/11/2026
+Aprovado pelo responsável (respostas 2 e 4 do PR #32). Acrescenta linhas e define o formato de `detalhes`; não altera as decisões acima.
+
+| Situação | Rotas | HTTP | `erro` | Regras |
+|---|---|---|---|---|
+| Método HTTP não permitido na rota | qualquer | 405 | `METODO_NAO_PERMITIDO` | Mantém o cabeçalho `Allow` |
+| Erro não previsto (qualquer exceção que não seja de domínio nem de validação) | qualquer | 500 | `ERRO_INTERNO` | `mensagem` fixa e genérica: "Erro interno. Tente novamente."; sem `detalhes`. O corpo **nunca** contém rastreamento, tipo da exceção, mensagem original, SQL, caminho de arquivo ou configuração. Esses detalhes vão só para o log, com `logging.exception` (tipo, mensagem, rastreamento, método e caminho da requisição) |
+
+**Formato de `detalhes`.** Usado só nos erros de validação da requisição (400 `DADOS_INVALIDOS` gerado pela validação). É uma lista de objetos com exatamente dois campos, sem texto livre:
+- `campo`: nome do campo como aparece na requisição, sem a origem (`body`, `query`, `path`); campos aninhados unidos por ponto; `"corpo"` quando o problema é o corpo inteiro (ausente ou JSON malformado);
+- `motivo`: código de uma lista fechada, em maiúsculas (ex.: `CAMPO_OBRIGATORIO`, `CASAS_DECIMAIS`). A lista fica na spec da #18 e é publicada como `enum` no OpenAPI; acrescentar um motivo exige atualizar o `enum` e os testes.
+
+O texto para pessoas fica em `mensagem` do envelope: com um problema, descreve-o por extenso; com vários, informa a quantidade. Erros de domínio que levam a 400 (ex.: denominação de crédito não aceita, RN01) não têm `detalhes`.
+
+Os nomes das exceções de domínio correspondentes a cada código estão na [spec da #18](../../.kiro/specs/18-contrato-erros/design.md#exceções-de-domínio), conforme a Nomenclatura de 28/11/2026.
