@@ -1,7 +1,7 @@
 # Configuração administrativa do GitHub
 
 ## Estado atual
-Conferido pelo agente em 28/11/2026, 20:40 (Brasília), com `gh api` (só leitura).
+Conferido pelo agente em 29/11/2026, 13:31 (Brasília), com `gh api` só de leitura, pela conta do responsável.
 
 | Item | Situação | Como foi feito |
 |---|---|---|
@@ -9,71 +9,64 @@ Conferido pelo agente em 28/11/2026, 20:40 (Brasília), com `gh api` (só leitur
 | Milestones M1–M5 | **Criados** em 25/11/2026 (números 1–5 no GitHub) | `gh api` pelo agente |
 | Vínculo issue → milestone | **Aplicado** para #1–#21, #23, #24, #27, #30 (M4) e #31 (M1); #22 sem milestone. #4 e #18 passaram de M1 para M2 em 28/11 ([#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31)) | `gh api` pelo agente |
 | Branch `develop` | **Arquivada** como tag `archive/develop` (ce5eca4) e removida em 25/11/2026 | `git push` pelo agente |
-| Proteção clássica de `main` | **Ativa.** Aplicada pelo responsável com `.github/branch-protection-main.json` da versão de `main` (sem check obrigatório). `GET /branches/main/protection` retorna 200 com: administradores incluídos (`enforce_admins: true`), 1 aprovação, aprovações descartadas após novo push, conversas resolvidas, force push e exclusão bloqueados, sem exceções de PR (`bypass_pull_request_allowances: null`), **`required_status_checks: null`** | Responsável, `gh api -X PUT .../branches/main/protection` |
-| Ruleset "Proteção da Main" (id 28239929) | **Ativo, mas sem efeito.** `conditions.ref_name.include` vazio, então não se aplica a nenhuma branch: `GET /rules/branches/main` retorna `[]`. Regras: só `deletion` e `non_fast_forward`. Bypass "always" para a integração 2331586 | Responsável, pela interface, em 27/11 |
-| Check obrigatório `testes-e-analise` | **Não exigido.** O check existe desde 27/11/2026 (app GitHub Actions, id 15368), mas nem a proteção clássica nem o ruleset o exigem hoje | Ruleset de `.github/ruleset-main.json` ([#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27)) |
-| Labels do plano | Não aplicadas | `configure-github.ps1 -Apply`, pelo responsável (PowerShell 7 instalado em 28/11) |
-
-Os dois relatos de 27–28/11 eram verdadeiros ao mesmo tempo: o PUT clássico do responsável funcionou (conta Admin), enquanto o agente recebe HTTP 403 nos mesmos endpoints de escrita (a integração não tem permissão de administração; o bypass do ruleset não concede essa permissão). Hoje coexistem uma proteção clássica efetiva e um ruleset sem alvo.
-
-Vencimentos no GitHub: M1 27/11, M2 01/12, M3 03/12, M4 06/12, M5 09/12/2026. O GitHub guarda só a data (`T00:00:00Z`); o prazo vale até o fim do dia no horário de Brasília.
+| **Proteção de `main`** | **Ruleset "Proteção da Main" (id 28239929), fonte única.** Atualizado pelo responsável em 29/11/2026 às 13:20 com `.github/ruleset-main.json`. Verificação abaixo: todos os critérios atendidos | Responsável, `PUT .../rulesets/28239929` |
+| Proteção clássica de `main` | **Removida.** `GET /branches/main/protection` responde 404; `GET /branches/main` mostra `protected: true` e `protection.enabled: false` | Responsável, `DELETE .../branches/main/protection` |
+| Check obrigatório `testes-e-analise` | **Exigido** pelo ruleset, do app GitHub Actions (id 15368), com a branch atualizada em relação a `main` | Ruleset |
+| Labels do plano | **Aplicadas** em 29/11/2026: dez labels criadas e aplicadas a #1–#24 e #27 pelo `configure-github.ps1 -Apply` do responsável. #30 e #31 não estavam no `repository-setup.json` de `main` e receberam as labels pelo agente, via API, conforme o JSON do PR #32 | Responsável (script) e agente (#30, #31) |
 
 ## Lacuna de governança: PRs #26 e #28
-Em 26/11/2026 os PRs #26 (16:47) e #28 (16:49) foram mesclados com dois minutos de diferença, pela mesma conta, sem aprovação de outro integrante. `main` não tinha proteção ativa. Mudanças para não repetir: proteção clássica com administradores incluídos e 1 aprovação obrigatória (ativa desde 28/11); ruleset sem bypass e com CI obrigatória (decidido, a aplicar na #27). Registro completo e pedido de revisão retroativa em [contribuições](contributions.md#lacuna-de-governança-prs-26-e-28-registrada-em-28112026).
+Em 26/11/2026 os PRs #26 (16:47) e #28 (16:49) foram mesclados com dois minutos de diferença, pela mesma conta, sem aprovação de outro integrante; `main` não tinha proteção ativa. Desde 29/11, o ruleset vale também para administradores, exige 1 aprovação e o check da CI e não tem bypass. Registro completo e pedido de revisão retroativa em [contribuições](contributions.md#lacuna-de-governança-prs-26-e-28-registrada-em-28112026).
 
 ## Proteção de `main`
-Decisões: regras em 25/11/2026; ruleset com check obrigatório em 27/11; fonte única em 28/11.
+Decisões: regras em 25/11/2026; ruleset com check obrigatório em 27/11; fonte única em 28/11; aplicada e verificada em 29/11.
 
-**Fonte única: o ruleset de [ruleset-main.json](../.github/ruleset-main.json).** Conteúdo:
+**Fonte única: o ruleset de [ruleset-main.json](../.github/ruleset-main.json).**
 - alvo: branch padrão (`~DEFAULT_BRANCH`, hoje `main`);
 - bloqueia exclusão e force push;
 - exige PR com 1 aprovação; aprovações descartadas após novo push; conversas resolvidas;
-- exige o check `testes-e-analise` do app GitHub Actions (`integration_id` 15368), com a branch atualizada em relação a `main`. Fixar o app impede que um status com o mesmo nome, enviado por outra origem, satisfaça a regra;
-- **sem bypass** (`bypass_actors: []`). Um ruleset vale para todos, inclusive administradores, a menos que estejam na lista de bypass. Por isso, em ruleset, "administradores incluídos" se verifica por `bypass_actors` vazio e `current_user_can_bypass: "never"` para a conta Admin. Não existe campo `enforce_admins` em rulesets.
+- exige o check `testes-e-analise` do app GitHub Actions (`integration_id` 15368), com a branch atualizada. Fixar o app impede que um status com o mesmo nome, enviado por outra origem, satisfaça a regra;
+- **sem bypass** (`bypass_actors: []`). Um ruleset vale para todos, inclusive administradores, a menos que estejam na lista de bypass. Em ruleset não existe `enforce_admins`: "administradores incluídos" se verifica por `bypass_actors` vazio e `current_user_can_bypass: "never"` para a conta Admin.
 
-A proteção clássica ([branch-protection-main.json](../.github/branch-protection-main.json)) fica só até o ruleset ser confirmado e depois é removida, para não haver duas fontes. Depois disso, remover também o arquivo e a opção `-ProtectBranches` do script (PR de acompanhamento da #27).
+O GitHub preencheu no ruleset três campos que não estão no arquivo, com os valores padrão: `allowed_merge_methods` (merge, squash, rebase), `required_reviewers: []` e `require_extra_approval_for_unattributed_changes: true`. Este último pede uma aprovação a mais em PRs abertos pelo Copilot sem uma pessoa atribuída ([referência](https://microsoft.github.io/hve-core/docs/security/branch-protection/)); os PRs deste projeto são abertos pela conta do responsável. Reaplicar o arquivo não muda esses padrões.
 
-### Passos (responsável, conta Admin)
-Executar na raiz de um checkout que contenha `.github/ruleset-main.json` (branch `feature/2-3-app-base-ci` ou `feature/4-18-persistence-errors`, ou `main` depois do merge do PR #29). Comandos em bash; no PowerShell 7.3 ou mais recente funcionam iguais.
+Efeito: nenhum push direto em `main`, nem do administrador; todo merge precisa de aprovação de outro integrante e do check verde.
 
-1. **Corrigir o ruleset.** Escolher uma forma; o resultado final é o mesmo.
-   - Atualizar no lugar (recomendado, um comando: corrige o alvo, acrescenta as regras e remove o bypass):
-     ```bash
-     gh api -X PUT repos/romulorjr/Engenharia-de-Sistemas/rulesets/28239929 --input .github/ruleset-main.json
-     ```
-   - Apagar e recriar (gera um id novo; usar esse id na verificação):
-     ```bash
-     gh api -X DELETE repos/romulorjr/Engenharia-de-Sistemas/rulesets/28239929
-     gh api -X POST repos/romulorjr/Engenharia-de-Sistemas/rulesets --input .github/ruleset-main.json --jq .id
-     ```
-     O comando antigo da #27 (`PUT .../rulesets/28239929`) não funciona depois de apagar o ruleset: o id deixa de existir (404).
+### Verificar
+Qualquer conta com leitura; para `admin_pode_contornar`, usar a conta Admin.
+```bash
+gh api repos/romulorjr/Engenharia-de-Sistemas/rulesets/28239929 --jq '{alvo: .conditions.ref_name.include, ativo: .enforcement, bypass: .bypass_actors, admin_pode_contornar: .current_user_can_bypass, aprovacoes: ([.rules[] | select(.type == "pull_request") | .parameters.required_approving_review_count] | first), conversas_resolvidas: ([.rules[] | select(.type == "pull_request") | .parameters.required_review_thread_resolution] | first), force_push_bloqueado: ([.rules[].type] | index("non_fast_forward") != null), exclusao_bloqueada: ([.rules[].type] | index("deletion") != null), checks: [.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks[] | "\(.context)@\(.integration_id)"]}'
+gh api repos/romulorjr/Engenharia-de-Sistemas/rules/branches/main --jq '[.[].type] | sort'
+gh api repos/romulorjr/Engenharia-de-Sistemas/branches/main/protection
+```
 
-   Em ambos os casos, a proteção clássica continua ativa durante a troca, então `main` não fica desprotegida.
-2. **Verificar o ruleset** (substituir `ID` por 28239929 ou pelo id novo):
-   ```bash
-   gh api repos/romulorjr/Engenharia-de-Sistemas/rulesets/ID --jq '{alvo: .conditions.ref_name.include, ativo: .enforcement, bypass: .bypass_actors, admin_pode_contornar: .current_user_can_bypass, aprovacoes: ([.rules[] | select(.type == "pull_request") | .parameters.required_approving_review_count] | first), conversas_resolvidas: ([.rules[] | select(.type == "pull_request") | .parameters.required_review_thread_resolution] | first), force_push_bloqueado: ([.rules[].type] | index("non_fast_forward") != null), exclusao_bloqueada: ([.rules[].type] | index("deletion") != null), checks: [.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks[] | "\(.context)@\(.integration_id)"]}'
-   gh api repos/romulorjr/Engenharia-de-Sistemas/rules/branches/main --jq '[.[].type] | sort'
-   ```
-   Resultado esperado:
-   ```json
-   {"alvo":["~DEFAULT_BRANCH"],"ativo":"active","bypass":[],"admin_pode_contornar":"never","aprovacoes":1,"conversas_resolvidas":true,"force_push_bloqueado":true,"exclusao_bloqueada":true,"checks":["testes-e-analise@15368"]}
-   ["deletion","non_fast_forward","pull_request","required_status_checks"]
-   ```
-   O `gh` pode imprimir as chaves em ordem alfabética; vale o valor de cada uma. O filtro foi testado em 28/11 contra o ruleset atual (que mostra `alvo: []`, `aprovacoes: null`, `checks: []` e o bypass da integração) e contra o conteúdo de `ruleset-main.json` (que dá o resultado acima).
-3. **Remover a proteção clássica**, só depois de o passo 2 dar o resultado esperado:
-   ```bash
-   gh api -X DELETE repos/romulorjr/Engenharia-de-Sistemas/branches/main/protection
-   gh api repos/romulorjr/Engenharia-de-Sistemas/branches/main/protection
-   ```
-   O segundo comando deve responder 404 ("Branch not protected"). Repetir o segundo comando do passo 2: a lista de regras deve continuar a mesma.
-4. **Registrar**: colar as saídas dos passos 2 e 3 na #27 e atualizar a tabela "Estado atual".
+Saída obtida em 29/11/2026, 13:31 (o `gh` ordena as chaves):
+```json
+{"admin_pode_contornar":"never","alvo":["~DEFAULT_BRANCH"],"aprovacoes":1,"ativo":"active","bypass":[],"checks":["testes-e-analise@15368"],"conversas_resolvidas":true,"exclusao_bloqueada":true,"force_push_bloqueado":true}
+["deletion","non_fast_forward","pull_request","required_status_checks"]
+gh: Github returned a client error. (HTTP 404)
+```
 
-**Critérios para fechar a #27** (decisão de 28/11/2026), todos confirmados pela saída do passo 2: administradores incluídos (`bypass: []` e `admin_pode_contornar: "never"`), 1 aprovação, conversas resolvidas, force push bloqueado, exclusão bloqueada, check `testes-e-analise@15368` obrigatório, sem bypass. O passo 3 garante a fonte única.
+Lista de conferência:
+- [x] alvo `["~DEFAULT_BRANCH"]` e `ativo: "active"`
+- [x] administradores incluídos: `bypass: []` e `admin_pode_contornar: "never"`
+- [x] `aprovacoes: 1`
+- [x] `conversas_resolvidas: true`
+- [x] `force_push_bloqueado: true`
+- [x] `exclusao_bloqueada: true`
+- [x] `checks: ["testes-e-analise@15368"]`
+- [x] proteção clássica ausente (404), fonte única
 
-Efeito: nenhum push direto em `main`, nem do administrador; todo merge precisa de aprovação de outro integrante e do check verde. O PR #29 contém o workflow e já recebe o check. PRs abertos a partir de `main` antes do merge do #29 só recebem o check depois de atualizados com `main`.
+### Reaplicar ou corrigir
+Se a verificação divergir, a conta Admin reaplica o arquivo versionado e repete a verificação:
+```bash
+gh api -X PUT repos/romulorjr/Engenharia-de-Sistemas/rulesets/28239929 --input .github/ruleset-main.json
+```
+Mudanças de regra entram primeiro no arquivo, por PR revisado, e só depois são aplicadas. Não recriar proteção clássica nem usar `configure-github.ps1 -ProtectBranches`.
+
+Pendente (PR de acompanhamento depois do fechamento da #27): remover `.github/branch-protection-main.json` e a opção `-ProtectBranches` do script, que ficaram obsoletos.
 
 ## Script `configure-github.ps1`
-[repository-setup.json](../.github/repository-setup.json) define dez labels, os milestones M1–M5 e o vínculo de cada issue. [configure-github.ps1](../scripts/configure-github.ps1) aplica essa configuração com PowerShell 7 e GitHub CLI autenticado. Não colocar tokens nos arquivos.
+[repository-setup.json](../.github/repository-setup.json) define dez labels, os milestones M1–M5 e o vínculo de cada issue. [configure-github.ps1](../scripts/configure-github.ps1) aplica essa configuração com PowerShell 7 e GitHub CLI autenticado. Não colocar tokens nos arquivos. Executado pelo responsável em 29/11/2026 com `-Apply`, sem `-ProtectBranches`.
 
 **É idempotente? Pode ser reexecutado?** Sim, para labels, milestones e issues:
 - labels: cria só as que não existem (comparação por nome); não altera cor nem descrição das existentes; não apaga nenhuma;
@@ -83,10 +76,9 @@ Efeito: nenhum push direto em `main`, nem do administrador; todo merge precisa d
 
 Ressalvas:
 - Reexecutar recoloca as labels do JSON que alguém tenha removido à mão.
-- **Windows:** o script de `main` não fixa a codificação. O PowerShell decodifica a saída do `gh` com `[Console]::OutputEncoding`, que no Windows é a página de código OEM ([about_Character_Encoding](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_character_encoding)). Os títulos com acento ou travessão ("M1 – Base técnica", "prioridade:média") deixam de ser reconhecidos, o script tenta recriá-los, o GitHub recusa (HTTP 422) e o script para. Nada é apagado, mas as issues ficam sem labels. Antes de executar a versão de `main`, rodar na mesma sessão: `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`. A versão da branch `feature/4-18-persistence-errors` já faz isso. Esse comportamento foi deduzido da documentação e não foi testado, porque o ambiente do agente não tem PowerShell.
-- A versão de `main` ainda vincula #4 e #18 a M1; como elas já estão em M2, o script avisa "já tem outro milestone; preservado" e não as move. A versão da branch já tem M2 e inclui #30 e #31.
+- **Windows:** o PowerShell decodifica a saída do `gh` com `[Console]::OutputEncoding`, que no Windows é a página de código OEM ([about_Character_Encoding](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_character_encoding)). Sem UTF-8, títulos com acento ou travessão ("M1 – Base técnica", "prioridade:média") não são reconhecidos e o script para com HTTP 422. A versão do PR #32 fixa UTF-8; com a versão de `main`, rodar antes, na mesma sessão: `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`.
 
-**Mexe em proteção ou rulesets?** Nunca lê nem altera rulesets. Só mexe em proteção com `-ProtectBranches`: nesse caso cria proteção **clássica** com regras escritas no próprio script (não usa os arquivos JSON de proteção), e apenas se `main` não estiver protegida. Sem `-ProtectBranches`, não toca em proteção. Portanto `-Apply` pode ser executado antes, depois ou durante a correção do ruleset sem interferência. **Não usar `-ProtectBranches`**: contraria a fonte única no ruleset.
+**Mexe em proteção ou rulesets?** Nunca lê nem altera rulesets. Só mexe em proteção com `-ProtectBranches`, que cria proteção **clássica** com regras escritas no próprio script. **Não usar `-ProtectBranches`**: contraria a fonte única no ruleset.
 
 Comandos (PowerShell 7, raiz do repositório):
 ```powershell
@@ -106,3 +98,4 @@ Pré-requisitos:
 - 26/11/2026: o responsável assumiu a execução da proteção (#27) e do script; PRs #26 e #28 mesclados sem revisão.
 - 27/11/2026: o responsável criou o ruleset "Proteção da Main" com bypass para a integração do agente; o agente continuou sem permissão (HTTP 403) e preparou `ruleset-main.json`; o check `testes-e-analise` passou a existir.
 - 28/11/2026: proteção clássica aplicada pelo responsável e confirmada pelo agente; ruleset ainda sem alvo; decisão de fonte única no ruleset; #4 e #18 movidas para M2 (#31); #30 em M4; script corrigido para UTF-8 no Windows.
+- 29/11/2026: ruleset atualizado pelo responsável (13:20) com alvo, PR obrigatório, check obrigatório e sem bypass; proteção clássica removida; labels aplicadas pelo script; verificação do agente às 13:31 com todos os critérios atendidos e publicada na #27.
