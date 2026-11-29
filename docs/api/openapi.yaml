@@ -150,12 +150,14 @@ components:
             $ref: "#/components/schemas/Erro"
           examples:
             semHora:
-              summary: Data sem hora
+              summary: Data sem hora (erro de validação, com detalhes)
               value:
                 erro: DADOS_INVALIDOS
-                mensagem: "O parâmetro 'from' deve conter data e hora (ex.: 2026-11-01T00:00:00)."
+                mensagem: "Dados inválidos: 'from' tem formato inválido."
+                detalhes:
+                  - {campo: from, motivo: FORMATO_INVALIDO}
             periodoInvertido:
-              summary: from posterior a to
+              summary: from posterior a to (regra do relatório, sem detalhes)
               value:
                 erro: DADOS_INVALIDOS
                 mensagem: "O parâmetro 'from' deve ser anterior ou igual a 'to'."
@@ -173,7 +175,7 @@ components:
       type: number
       multipleOf: 0.01
       minimum: 0
-      description: Valor em reais com duas casas decimais (ADR 0005). Internamente, centavos inteiros.
+      description: Valor em reais com duas casas decimais (entrada ADR 0005, saída ADR 0007). Internamente, centavos inteiros.
       examples: [4.50]
     InstanteIso8601:
       type: string
@@ -195,12 +197,34 @@ components:
           description: Texto para pessoas.
         detalhes:
           type: array
-          description: Erros por campo, quando houver.
+          description: >-
+            Só em erros de validação da requisição (ADR 0003, adendo de
+            29/11/2026). Um item por problema, sem texto livre.
           items:
-            type: object
-            properties:
-              campo: {type: string}
-              mensagem: {type: string}
+            $ref: "#/components/schemas/DetalheErro"
+    DetalheErro:
+      type: object
+      required: [campo, motivo]
+      additionalProperties: false
+      properties:
+        campo:
+          type: string
+          description: >-
+            Nome do campo na requisição, sem a origem (body, query, path);
+            campos aninhados unidos por ponto; "corpo" para o corpo inteiro.
+        motivo:
+          type: string
+          description: Código estável do problema (lista fechada, spec da #18).
+          enum:
+            - CAMPO_OBRIGATORIO
+            - JSON_INVALIDO
+            - TIPO_INVALIDO
+            - ABAIXO_DO_MINIMO
+            - ACIMA_DO_MAXIMO
+            - CASAS_DECIMAIS
+            - VALOR_NAO_FINITO
+            - FORMATO_INVALIDO
+            - VALOR_INVALIDO
     Produto:
       type: object
       required: [id, nome, preco, tempoPreparoSegundos, disponivel]
