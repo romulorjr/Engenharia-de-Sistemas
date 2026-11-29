@@ -41,6 +41,7 @@ Uma linha por PR ou mudança relevante. Manter em ordem cronológica.
 | 28/11/2026 | [#32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) | #4, #18, #27, #31 | Specs de #4 e #18; re-escopo de M1 (#31); nomes de exceção; registro da lacuna de governança; estado e plano da proteção de `main`; correção de UTF-8 no `configure-github.ps1` | Kiro Agent | romulorjr | Pendente |
 | 29/11/2026 | [#32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) | #4, #18, #27 | ADR 0007, adendos aos ADRs 0001 e 0003, specs de #4 e #18 aprovadas, `DetalheErro` no OpenAPI, verificação e documentação do estado final da proteção; labels em #30 e #31 | Kiro Agent | romulorjr (decisões) | Pendente |
 | 29/11/2026 | issue [#33](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/33) | #33 | Issue "Interface web de demonstração" criada (M5, bloqueada); quadro de divisão de trabalho por título em `docs/plano-de-projeto.md` | Kiro Agent | romulorjr | — |
+| 29/11/2026 | [#32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) | #18 | Implementação do contrato de erros e do dinheiro na API: exceções de domínio, handlers, `ReaisEntrada`/`ReaisSaida`, `MoneyJSONResponse`, OpenAPI ajustado, 173 testes | Kiro Agent | romulorjr | Pendente |
 
 ## Declarações individuais (E06)
 Cada integrante preenche a própria seção com poucas linhas: módulos, testes e revisões, com links para PRs.

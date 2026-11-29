@@ -2,7 +2,7 @@
 
 Back-end de uma máquina de café automática para a disciplina Engenharia de Sistemas de Informação. O objetivo é entregar software funcional, testado e documentado, com evidências de participação de todos os integrantes.
 
-**Status em 29/11/2026: aplicação base e CI implementadas (#2, #3, [PR #29](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/29), aguardando revisão); specs de banco (#4) e contrato de erros (#18) aprovadas ([PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32)). A API inicia e publica o Swagger, mas nenhuma regra RN01–RN12 nem endpoint do PDF está implementado.** Situação detalhada em [CONTEXT](docs/CONTEXT.md#estado-atual) e mudanças no [CHANGELOG](CHANGELOG.md). A especificação oficial é [ESI - projeto maquina-cafe.pdf](ESI%20-%20projeto%20maquina-cafe.pdf). Sem interface gráfica ou hardware no escopo.
+**Status em 29/11/2026: aplicação base e CI em `main` (#2, #3, PR #29). Contrato de erros e dinheiro na API implementados (#18, [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32), em revisão); banco (#4) especificado, a implementar no mesmo PR. Nenhuma regra RN01–RN12 nem endpoint do PDF está implementado.** Situação detalhada em [CONTEXT](docs/CONTEXT.md#estado-atual) e mudanças no [CHANGELOG](CHANGELOG.md). A especificação oficial é [ESI - projeto maquina-cafe.pdf](ESI%20-%20projeto%20maquina-cafe.pdf). Sem interface gráfica ou hardware no escopo.
 
 ## Equipe
 | Integrante (ordem alfabética) | Papel | GitHub |
@@ -36,13 +36,19 @@ src/maquina_cafe/
   __init__.py           __version__ (lida do pyproject)
   config.py             Settings, InvalidSettingsError
   api/app.py            create_app (fábrica da aplicação FastAPI)
+  api/errors.py         contrato de erros: ERROR_MAP, handlers, Motivo, error_responses
+  api/money.py          ReaisEntrada, ReaisSaida (reais no JSON, centavos dentro)
+  api/responses.py      MoneyJSONResponse (dinheiro com duas casas)
+  api/openapi.py        OpenAPI com 400 Erro no lugar do 422 padrão
+  domain/errors.py      exceções de domínio (DomainError e subclasses)
+  domain/money.py       format_brl para mensagens
   services/             regras de negócio e transações (vazio)
-  domain/               entidades, receitas, estados (vazio)
+  domain/               entidades, receitas, estados (só erros e dinheiro por enquanto)
   persistence/          modelos, repositories e migrações (vazio; #4)
 tests/
   conftest.py           fixture settings
-  unit/                 config, camadas (test_architecture), scripts de CI
-  integration/          inicialização da aplicação (test_app_startup)
+  unit/                 config, camadas, scripts de CI, exceções, dinheiro, mapeamento de erros
+  integration/          inicialização, contrato de erros, dinheiro via HTTP, OpenAPI
 docs/
   CONTEXT.md            estado atual, nomenclatura, próximos passos, decisões, bloqueios
   plano-de-projeto.md   milestones, backlog, Definition of Done
@@ -164,7 +170,7 @@ Rotas sugeridas pelo PDF; nenhuma está implementada (só `/docs` e `/openapi.js
 Tabelas de receitas, capacidades, [decisões de interpretação](docs/requisitos.md#decisões-de-interpretação-25112026) e questões em aberto: [requisitos](docs/requisitos.md).
 
 ## Códigos de erro
-Contrato planejado ([ADR 0003](docs/adr/0003-modelo-de-erros.md) e adendo de 29/11); será implementado na #18 e documentado por rota no OpenAPI. Todo erro tem o corpo `{"erro": "CODIGO", "mensagem": "..."}`. Erros de validação trazem também `detalhes`, uma lista de `{"campo": "...", "motivo": "CODIGO"}` com motivos de uma lista fechada (ex.: `CAMPO_OBRIGATORIO`, `CASAS_DECIMAIS`). 503 é usado só para chamadas do cliente com a máquina indisponível; o operador no estado errado recebe 409.
+Contrato implementado na #18 (PR #32, em revisão), conforme o [ADR 0003](docs/adr/0003-modelo-de-erros.md) e o adendo de 29/11; cada rota do PDF documenta no OpenAPI os códigos que devolve. Todo erro tem o corpo `{"erro": "CODIGO", "mensagem": "..."}`. Erros de validação trazem também `detalhes`, uma lista de `{"campo": "...", "motivo": "CODIGO"}` com motivos de uma lista fechada (ex.: `CAMPO_OBRIGATORIO`, `CASAS_DECIMAIS`). 503 é usado só para chamadas do cliente com a máquina indisponível; o operador no estado errado recebe 409.
 
 | HTTP | `erro` | Quando |
 |---|---|---|
@@ -183,6 +189,7 @@ Contrato planejado ([ADR 0003](docs/adr/0003-modelo-de-erros.md) e adendo de 29/
 | 409 | `PEDIDO_NAO_CANCELAVEL` | Cancelar pedido CONCLUIDO ou CANCELADO |
 | 422 | `CAPACIDADE_EXCEDIDA` | Reabastecimento acima da capacidade |
 | 500 | `ERRO_INTERNO` | Erro não previsto; mensagem genérica, sem detalhes internos no corpo (detalhes só no log) |
+| outro | `ERRO_HTTP` (proposto, a aprovar) | Status HTTP de erro lançado pelo próprio framework que não seja 404 nem 405; mantém status e cabeçalhos |
 | 503 | `MAQUINA_EM_MANUTENCAO` / `LIMPEZA_PENDENTE` | Pedido ou crédito com a máquina em MANUTENCAO ou AGUARDANDO_LIMPEZA |
 
 ## Cronograma e entregas

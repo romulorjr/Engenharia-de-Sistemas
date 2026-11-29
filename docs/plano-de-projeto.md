@@ -265,13 +265,13 @@ Evidência planejada: test_price_update_and_snapshot.
 Evidência planejada: test_sales_report_period_and_cancellations; test_report_period_timezones_and_invalid_input (mesmo instante com e sem fuso dá o mesmo relatório; limites `from` e `to` exatos incluídos; data sem hora, valor inválido, ausente e `from` > `to` → 400).
 
 ### [#18](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/18) — Padronizar validação e erros da API
-- [ ] Envelope `erro`/`mensagem` e mapeamento do [ADR 0003](adr/0003-modelo-de-erros.md); validação do FastAPI convertida de 422 para 400.
-- [ ] Dinheiro conforme [ADR 0005](adr/0005-representacao-monetaria.md) (centavos internos, entrada) e [ADR 0007](adr/0007-saida-monetaria.md) (saída com duas casas em rotas comuns, teste de corpo bruto).
-- [ ] Adendo de 29/11 ao ADR 0003: 405 `METODO_NAO_PERMITIDO`; 500 `ERRO_INTERNO` sem detalhes internos no corpo e com log; `detalhes` como `{campo, motivo}` com motivos de lista fechada.
-- [ ] Contrato de erro consistente, com casos 400, 401, 402, 404, 409, 422 e 503 documentados.
-- [ ] Validação de açúcar, identificadores e dinheiro cobre entradas inválidas sem mutação.
+- [x] Envelope `erro`/`mensagem` e mapeamento do [ADR 0003](adr/0003-modelo-de-erros.md); validação do FastAPI convertida de 422 para 400.
+- [x] Dinheiro conforme [ADR 0005](adr/0005-representacao-monetaria.md) (centavos internos, entrada) e [ADR 0007](adr/0007-saida-monetaria.md) (saída com duas casas em rotas comuns, teste de corpo bruto).
+- [x] Adendo de 29/11 ao ADR 0003: 405 `METODO_NAO_PERMITIDO`; 500 `ERRO_INTERNO` sem detalhes internos no corpo e com log; `detalhes` como `{campo, motivo}` com motivos de lista fechada.
+- [x] Contrato de erro consistente, com casos 400, 401, 402, 404, 409, 422 e 503 documentados (401 entra com as exceções da #12).
+- [x] Validação de açúcar, identificadores e dinheiro cobre entradas inválidas sem mutação (rotas de teste; cada rota do PDF repete o teste na sua issue).
 
-Evidência planejada: test_error_contract.
+Evidência: PR #32, run [46300398169](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46300398169); `tests/integration/test_error_contract.py`, `test_money_api.py`, `test_openapi_errors.py`, `tests/unit/test_domain_errors.py`, `test_error_mapping.py`, `test_money.py`.
 
 ### [#19](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/19) — Validar persistência e recuperação
 - [ ] Reabrir banco conserva estoque, crédito, estado e pedidos.
