@@ -205,7 +205,7 @@ Cobertura esperada: 100% de linhas e ramos do código desta issue.
 3. Nomes `ProdutoNaoEncontradoError`, `PedidoNaoEncontradoError`, `DadosInvalidosError`, `MaquinaEmManutencaoError`, `LimpezaPendenteError`: aprovados. Exceções de autenticação ficam na #12.
 4. Validação: envelope do ADR 0003; `detalhes` como lista de `{campo, motivo}`, estruturada, sem texto livre.
 
-Interpretações do agente nesta revisão (a confirmar):
+Interpretações do agente nesta revisão, **aprovadas pelo responsável em 29/11/2026** e aplicadas no código:
 - "Sem texto livre em `detalhes`" foi lido como: `motivo` é um código de lista fechada, não uma frase. A frase para pessoas fica só em `mensagem`.
 - Com vários problemas, a `mensagem` diz "{n} problemas encontrados" em vez de "{n} campos", porque o Pydantic pode gerar mais de um erro para o mesmo campo.
 - Teto da entrada em 10¹⁴ centavos (antes: 2⁶³ − 1), para que toda saída caiba no limite verificado do ADR 0007.
