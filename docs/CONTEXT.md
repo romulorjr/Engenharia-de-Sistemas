@@ -1,6 +1,6 @@
 # Contexto do projeto
 
-Arquivo vivo. Atualizar "Estado atual", "Próximos passos", "Decisões" e "Bloqueios" ao fim de cada sessão de trabalho. Última atualização: 28/11/2026.
+Arquivo vivo. Atualizar "Estado atual", "Próximos passos", "Decisões" e "Bloqueios" ao fim de cada sessão de trabalho. Última atualização: 29/11/2026.
 
 Fonte normativa: [ESI - projeto maquina-cafe.pdf](../ESI%20-%20projeto%20maquina-cafe.pdf). Este documento registra estado e decisões; não substitui a especificação. Regras de trabalho do agente e da equipe: [.kiro/steering/project.md](../.kiro/steering/project.md).
 
@@ -15,10 +15,10 @@ Decidida pelo responsável em 27/11/2026; regra completa no [steering](../.kiro/
 - Português para nomes do domínio do PDF (bebida, pedido, credito, estoque, estado, receita, reservatorio).
 - Inglês para termos técnicos (Repository, Service, Controller, Settings, app factory), nomes de arquivos e módulos de código, nomes de testes e mensagens de commit.
 - Documentação, docstrings, comentários e mensagens ao usuário continuam em português.
-- **Exceções** (decidido em 28/11/2026). Exceções de domínio representam conceitos do domínio: português com sufixo `Error`. Decididas: `SaldoInsuficienteError`, `EstoqueInsuficienteError`, `MaquinaOcupadaError`, `PedidoNaoCancelavelError`, `CapacidadeExcedidaError`, `LimiteCreditoExcedidoError`, `EstadoInvalidoError`. Exceções técnicas ficam em inglês: `InvalidSettingsError` (configuração) e as de persistência e infraestrutura que surgirem. A regra N818 do Ruff (nome de exceção termina em `Error`) continua ativa. Nomes para os demais códigos do ADR 0003 estão propostos na [spec da #18](../.kiro/specs/18-contrato-erros/design.md).
+- **Exceções** (decidido em 28/11/2026). Exceções de domínio representam conceitos do domínio: português com sufixo `Error`. Decididas em 28/11: `SaldoInsuficienteError`, `EstoqueInsuficienteError`, `MaquinaOcupadaError`, `PedidoNaoCancelavelError`, `CapacidadeExcedidaError`, `LimiteCreditoExcedidoError`, `EstadoInvalidoError`; em 29/11: `ProdutoNaoEncontradoError`, `PedidoNaoEncontradoError`, `DadosInvalidosError`, `MaquinaEmManutencaoError`, `LimpezaPendenteError`. Exceções técnicas ficam em inglês: `InvalidSettingsError` (configuração), as de autenticação (#12) e as de persistência e infraestrutura que surgirem. A regra N818 do Ruff (nome de exceção termina em `Error`) continua ativa. Tabela completa (classe, código, HTTP, mensagem) na [spec da #18](../.kiro/specs/18-contrato-erros/design.md#exceções-de-domínio).
 
 ## Estado atual
-Relatório de estado produzido em 25/11/2026 e atualizado em 28/11/2026: #2 e #3 implementadas (PR #29), proteção clássica de `main` ativa, specs de #4 e #18 em rascunho.
+Relatório de estado produzido em 25/11/2026 e atualizado em 29/11/2026: #2 e #3 implementadas (PR #29, aguardando revisão), `main` protegida por ruleset como fonte única, specs de #4 e #18 aprovadas.
 
 **Feito**
 - Planejamento de 14/10 (PR #25).
@@ -31,13 +31,13 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 28/11/2026: #2 e #3
   - CI verde; o PR estava como rascunho porque marcar como pronto só existe na API GraphQL, que a integração do agente não alcança (HTTP 400). Em 28/11 o responsável informou que vai marcá-lo como pronto. Merge só com aprovação de outro integrante.
 - CI do PR #29: run verde [46014939322](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46014939322) com 46 testes, cobertura 100% (linhas 33/33, ramos 4/4), Ruff sem erros, Radon CC média A (2,2) sem avisos e MI A em todos os módulos, fumaça OK. Run vermelho provocado [46015179174](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46015179174) prova que um teste quebrado falha o job.
 - No GitHub: milestones M1–M5 e vínculos; `develop` arquivada; #22 fechada; [#30](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/30) (aviso de depreciação do Starlette) em M4; [#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31) registra o re-escopo de M1 (#4 e #18 movidas para M2 em 28/11).
-- Proteção clássica de `main` aplicada pelo responsável e confirmada pelo agente em 28/11: administradores incluídos, 1 aprovação, conversas resolvidas, force push e exclusão bloqueados; **ainda sem check obrigatório**. O ruleset "Proteção da Main" continua sem alvo ([configuração do GitHub](configuracao-github.md#estado-atual)).
-- Specs de #4 (`.kiro/specs/4-banco-inicializacao/`) e #18 (`.kiro/specs/18-contrato-erros/`) em rascunho no [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) (branch `feature/4-18-persistence-errors`, empilhada sobre o PR #29; mesclar depois do #29). Implementação só depois de confirmada a proteção.
+- **Proteção de `main` completa em 29/11:** o responsável atualizou o ruleset 28239929 com `.github/ruleset-main.json` (13:20) e removeu a proteção clássica. Verificação do agente às 13:31, publicada na [#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27): alvo `main`, sem bypass, administradores incluídos, 1 aprovação, conversas resolvidas, force push e exclusão bloqueados, check `testes-e-analise` obrigatório; proteção clássica ausente (404). A #27 fica aberta até o responsável colar a própria verificação.
+- Labels do plano aplicadas em 29/11 pelo `configure-github.ps1 -Apply` do responsável; #30 e #31, ausentes do JSON de `main`, receberam as labels pelo agente.
+- Specs de #4 (`.kiro/specs/4-banco-inicializacao/`) e #18 (`.kiro/specs/18-contrato-erros/`) **aprovadas em 29/11** no [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) (rascunho; branch `feature/4-18-persistence-errors`, empilhada sobre o PR #29; mesclar depois do #29). Decisões registradas antes do código: ADR 0007 (saída monetária), adendo ao ADR 0003 (405, 500, `detalhes`), adendo ao ADR 0001 (um único processo), `motivo` em `docs/api/openapi.yaml`. Implementação depois da confirmação do responsável.
 
 **Não existe ainda**
 - Regras RN01–RN12, endpoints do PDF, banco e migrações (#4), contrato de erro (#18), coleção Postman.
-- CI obrigatória em `main` e fonte única da proteção no ruleset (#27).
-- Labels do plano. Histórico do Git com um único autor humano (romulorjr) e nenhuma revisão de PR registrada.
+- Histórico do Git com um único autor humano (romulorjr) e nenhuma revisão de PR registrada (0 revisões em #26, #28 e #29 em 29/11).
 
 **Situação frente à especificação**
 | Item do PDF | Situação |
@@ -45,8 +45,8 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 28/11/2026: #2 e #3
 | RN01–RN12 | Nenhuma implementada; interpretações decididas |
 | 14 endpoints mínimos | 0 implementados; 2 descritos no contrato parcial |
 | Estados PRONTA / PREPARANDO / AGUARDANDO_LIMPEZA / MANUTENCAO | Não implementados |
-| Persistência | Não implementada; SQLAlchemy + Alembic decididos (ADR 0002); spec da #4 em rascunho |
-| Validação e erros padronizados | Não implementados; contrato decidido (ADR 0003); nomes de exceção decididos; spec da #18 em rascunho |
+| Persistência | Não implementada; SQLAlchemy + Alembic decididos (ADR 0002); spec da #4 aprovada |
+| Validação e erros padronizados | Não implementados; contrato decidido (ADR 0003 e adendo), nomes de exceção decididos, spec da #18 aprovada |
 | Swagger/OpenAPI ou Postman | Swagger da aplicação base em `/docs`; contrato parcial planejado em `docs/api/openapi.yaml` |
 | Testes e cobertura ≥ 75% | 46 testes na CI, cobertura 100% do código atual (aplicação base) |
 | Análise estática com métricas | Ruff e Radon na CI com limites; relatório em [quality-report.md](quality-report.md) |
@@ -59,17 +59,17 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 28/11/2026: #2 e #3
 | E06 declarações | Esqueleto em [contributions.md](contributions.md) |
 | E07 vídeo | Ausente |
 
-**Prazos:** em 28/11 faltam 11 dias para 09/12. M1 venceu em 27/11 sem fechar: #2 e #3 em revisão (PR #29), #27 aguardando o administrador, #1 aguardando revisão retroativa do PR #26. #4 e #18 foram para M2 (vence 01/12), que passa de 6 para 8 issues.
+**Prazos:** em 29/11 faltam 10 dias para 09/12. M1 venceu em 27/11 sem fechar: #2 e #3 em revisão (PR #29), #27 aguardando o administrador, #1 aguardando revisão retroativa do PR #26. #4 e #18 foram para M2 (vence 01/12), que passa de 6 para 8 issues.
 
 ## Próximos passos
-1. Responsável: marcar o [PR #29](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/29) como "Ready for review". Outro integrante: revisar e aprovar; só então mesclar.
-2. Responsável: corrigir o ruleset, verificar e remover a proteção clássica pelos passos de [configuração do GitHub](configuracao-github.md#passos-responsável-conta-admin); colar as saídas na [#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27).
-3. Responsável: executar `scripts/configure-github.ps1 -Apply` (no Windows, com a codificação UTF-8; ver [script](configuracao-github.md#script-configure-githubps1)) e registrar o resultado.
-4. Outros integrantes: deixar revisão retroativa nos PRs #26 e #28 (pedido feito nos PRs em 28/11).
-5. Responsável: revisar as specs de #4 e #18 (oito questões no [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32)). Agente: implementar depois da aprovação e da confirmação da proteção.
+1. Responsável: colar a própria verificação na [#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27) e confirmar o estado da proteção. Com isso o agente fecha a #27 (ou o responsável fecha).
+2. Responsável: marcar o [PR #29](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/29) como "Ready for review". Outro integrante: revisar e aprovar; só então mesclar (o ruleset exige aprovação e o check).
+3. Responsável, depois do item 1: marcar o [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) como "Ready for review" (o agente não consegue: só existe na API GraphQL) e confirmar as quatro interpretações do agente registradas no design da #18.
+4. Agente, depois dos itens 1 e 3: implementar a #18 e depois a #4 no PR #32, verificar na CI e atualizar a documentação.
+5. Outros integrantes: revisão retroativa nos PRs #26 e #28 (pedido em 28/11, ainda sem resposta em 29/11).
 6. Integrante com Windows: executar os comandos de PowerShell do README e registrar no PR #29.
 7. Grupo: preencher [checkpoint-18-11.md](checkpoint-18-11.md); distribuir as issues de M2 (#4, #5, #7, #8, #9, #10, #11, #18).
-8. Depois da #27 confirmada: PR de acompanhamento que remove `.github/branch-protection-main.json` e a opção `-ProtectBranches` do script.
+8. Depois de fechada a #27: PR de acompanhamento que remove `.github/branch-protection-main.json` e a opção `-ProtectBranches` do script.
 
 ## Decisões
 | Data | Decisão | Registro |
@@ -111,21 +111,29 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 28/11/2026: #2 e #3
 | 28/11/2026 | Lacuna de governança dos PRs #26 e #28 registrada; revisão retroativa pedida aos outros integrantes | [contribuições](contributions.md#lacuna-de-governança-prs-26-e-28-registrada-em-28112026) |
 | 28/11/2026 | Desvios da implementação de #2/#3 aprovados (`InvalidSettingsError`, artefatos `pytest-junit.xml` e `radon-gate.json`, teste de camadas fora das camadas, ruleset como arquivo principal, commits em inglês) | PR #29 |
 | 28/11/2026 | Specs de #4 e #18 podem ser escritas; implementação só depois de confirmada a proteção de `main` | este arquivo |
+| 29/11/2026 | Saída monetária: opção B (tipo `Reais` vira `float` no JSON, `MoneyJSONResponse` escreve duas casas, `float` só para dinheiro, teste de corpo bruto por rota); substitui a parte de saída do ADR 0005 | [ADR 0007](adr/0007-saida-monetaria.md) |
+| 29/11/2026 | Códigos `METODO_NAO_PERMITIDO` (405) e `ERRO_INTERNO` (500, sem detalhes internos no corpo, detalhes no log); `detalhes` como lista de `{campo, motivo}` sem texto livre | [ADR 0003, adendo](adr/0003-modelo-de-erros.md#adendo-de-29112026) |
+| 29/11/2026 | Nomes `ProdutoNaoEncontradoError`, `PedidoNaoEncontradoError`, `DadosInvalidosError`, `MaquinaEmManutencaoError`, `LimpezaPendenteError`; exceções de autenticação na #12 | [Nomenclatura](#nomenclatura-naming), spec da #18 |
+| 29/11/2026 | Esquema da #4: só máquina e seis reservatórios; preços na #5 e pedidos na #9; cardápio (nomes, receitas, tempos) como constantes no código | spec da #4 |
+| 29/11/2026 | Migrações na inicialização com um único processo; aviso se `WEB_CONCURRENCY` > 1 | [ADR 0001, adendo](adr/0001-escolha-da-stack.md#adendo-de-29112026--um-único-processo) |
+| 29/11/2026 | Limitação da entrada monetária (literais com mais de 15 algarismos arredondados pelo parser JSON) aceita como conhecida; sem parser próprio | ADR 0007 |
+| 29/11/2026 | #4 e #18 implementadas juntas no PR #32; ordem de merge #29 e depois #32 | PR #32 |
+| 29/11/2026 | Proteção de `main` aplicada como ruleset único, sem bypass; proteção clássica removida; verificada pelo agente | [configuração do GitHub](configuracao-github.md#proteção-de-main), #27 |
+| 29/11/2026 | `configure-github.ps1 -Apply` executado pelo responsável sem `-ProtectBranches` | [configuração do GitHub](configuracao-github.md#script-configure-githubps1) |
 
 **Decisões pendentes (aguardando o responsável)**
-1. Questões das specs de #4 e #18 ([PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32)).
+1. Quatro interpretações do agente no design da #18 (`motivo` como código; mensagem "{n} problemas encontrados"; teto de 10¹⁴ centavos na entrada; `FORMATO_INVALIDO` já na lista).
 2. Distribuição das issues entre os cinco integrantes.
 3. Conteúdo do registro do checkpoint: o que foi apresentado e o retorno do docente.
 
 ## Bloqueios
 | Bloqueio | Efeito | Mitigação |
 |---|---|---|
-| **Hooks do Kiro não estão ativos (não verificados)**. Conferido em 25/11, 26/11, 27/11 e **28/11/2026**: continua sem efeito | Nenhuma evidência de carregamento até 28/11: nenhuma saída de hook apareceu nesta sessão. O Kiro lê os hooks ao iniciar a sessão, e os de `.kiro/hooks/` foram criados durante uma sessão aberta. No Kiro Web o workspace é `/projects/sandbox` e o repositório fica na subpasta `Engenharia-de-Sistemas/`: executados a partir da raiz do workspace, `python scripts/kiro/docs_guard.py` e `python scripts/kiro/quality_check.py` não encontram os arquivos e terminam com código 2, sem efeito em gatilhos Stop (testado em 26/11). | **Até corrigir, testes e análise estática devem ser executados à mão** na raiz do repositório (comandos do README) e a CI (`testes-e-analise`) é a verificação obrigatória. Verificar em sessão nova: no Kiro IDE, abrir a pasta do repositório como raiz e conferir os hooks no painel do Kiro; no Kiro Web, conferir se uma alteração em `src/` sem CHANGELOG faz o `docs-guard` manter o agente trabalhando. Se não carregarem, ajustar o diretório dos comandos e registrar aqui |
-| Proteção de `main` incompleta (28/11) | Proteção clássica ativa (aprovação obrigatória, administradores incluídos), mas sem check de CI obrigatório; ruleset sem alvo; o agente recebe HTTP 403 em qualquer escrita de proteção | Responsável executa os passos da #27 (ruleset, verificação, remoção da clássica) |
+| **Hooks do Kiro não estão ativos (não verificados)**. Conferido em 25/11, 26/11, 27/11, 28/11 e **29/11/2026**: continua sem efeito | Nenhuma evidência de carregamento até 29/11: nenhuma saída de hook apareceu nesta sessão. O Kiro lê os hooks ao iniciar a sessão, e os de `.kiro/hooks/` foram criados durante uma sessão aberta. No Kiro Web o workspace é `/projects/sandbox` e o repositório fica na subpasta `Engenharia-de-Sistemas/`: executados a partir da raiz do workspace, `python scripts/kiro/docs_guard.py` e `python scripts/kiro/quality_check.py` não encontram os arquivos e terminam com código 2, sem efeito em gatilhos Stop (testado em 26/11). | **Até corrigir, testes e análise estática devem ser executados à mão** na raiz do repositório (comandos do README) e a CI (`testes-e-analise`) é a verificação obrigatória. Verificar em sessão nova: no Kiro IDE, abrir a pasta do repositório como raiz e conferir os hooks no painel do Kiro; no Kiro Web, conferir se uma alteração em `src/` sem CHANGELOG faz o `docs-guard` manter o agente trabalhando. Se não carregarem, ajustar o diretório dos comandos e registrar aqui |
 | Ambiente do agente (Kiro Web) sem acesso ao PyPI | O agente não instala FastAPI, Radon nem pytest-cov; roda localmente só Ruff e os testes unitários que não dependem de FastAPI | CI do GitHub Actions, cujos logs e artefatos o agente lê pela API. A stack não muda por causa disso (ADR 0002) |
-| API GraphQL indisponível para o agente | O agente não marca PRs como prontos para revisão (`gh pr ready` e `markPullRequestReadyForReview` retornam HTTP 400) | Responsável marca pela interface |
-| PowerShell indisponível no ambiente do agente | `scripts/configure-github.ps1` alterado e não executado pelo agente; a correção de UTF-8 de 28/11 não foi testada | Responsável tem PowerShell 7 desde 28/11 e executa localmente ([script](configuracao-github.md#script-configure-githubps1)) |
-| Prazo de 11 dias, sem regra de negócio implementada; M2 com 8 issues até 01/12 | Risco de não cobrir RN01–RN12 com testes | Fluxo vertical primeiro; linha de corte no plano |
+| API GraphQL indisponível para o agente | O agente não marca PRs como prontos para revisão (`gh pr ready` e `markPullRequestReadyForReview` retornam HTTP 400) | Responsável marca pela interface (PRs #29 e #32) |
+| PowerShell indisponível no ambiente do agente | O agente não executa `scripts/configure-github.ps1` | Responsável executa localmente; executado com `-Apply` em 29/11 ([script](configuracao-github.md#script-configure-githubps1)) |
+| Prazo de 10 dias, sem regra de negócio implementada; M2 com 8 issues até 01/12 | Risco de não cobrir RN01–RN12 com testes | Fluxo vertical primeiro; linha de corte no plano |
 | Participação concentrada em uma conta e sem revisões | Risco para E05/E06 | Revisões dos PRs #26, #28 e #29 por outros integrantes; distribuir as issues de M2 |
 
 ## Trabalho contínuo

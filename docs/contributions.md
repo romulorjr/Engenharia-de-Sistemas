@@ -19,8 +19,7 @@ As contas abaixo são colaboradoras do repositório. A correspondência com os n
 **O que aconteceu.** Em 26/11/2026 o PR #26 foi mesclado em `main` às 16:47 e o PR #28 às 16:49 (horário de Brasília), com dois minutos de diferença, ambos pela mesma conta (romulorjr), que também solicitou o trabalho do agente. Nenhum dos dois teve aprovação ou comentário de revisão de outro integrante (0 revisões no GitHub). Na época, `main` não tinha proteção ativa, então nada impediu o merge. O PR #28 ainda foi mesclado na branch do #26, que já estava em `main`, e as specs só chegam a `main` pelo PR #29.
 
 **O que muda para não repetir.**
-- Proteção clássica de `main` aplicada pelo responsável e confirmada pelo agente em 28/11/2026 (`GET /branches/main/protection`): vale também para administradores, exige 1 aprovação, descarta aprovações após novo push, exige conversas resolvidas, bloqueia force push e exclusão. Ainda **não exige** o check da CI.
-- Decidido e ainda não aplicado ([#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27)): o ruleset de `.github/ruleset-main.json` passa a ser a única fonte da proteção, com o check `testes-e-analise` obrigatório e **sem bypass**. A proteção clássica é removida depois que o ruleset for confirmado.
+- Desde 29/11/2026 `main` é protegida só pelo ruleset de `.github/ruleset-main.json` ([#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27)): vale também para administradores (sem bypass), exige 1 aprovação, descarta aprovações após novo push, exige conversas resolvidas e o check `testes-e-analise`, bloqueia force push e exclusão. A proteção clássica, ativa entre 28 e 29/11, foi removida.
 - Regra de trabalho mantida: nenhum PR é mesclado sem aprovação de outro integrante, inclusive os gerados pelo agente.
 
 **Revisão retroativa.** Em 28/11/2026 foi pedido aos outros quatro integrantes, por comentário nos PRs #26 e #28, que deixem uma revisão (tipo "Comment") nesses PRs. Quando houver, anotar o revisor na coluna "Revisor" abaixo.
@@ -40,6 +39,7 @@ Uma linha por PR ou mudança relevante. Manter em ordem cronológica.
 | 26/11/2026 | [#28](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/28) | #2, #3 | Specs da aplicação base e da CI (requisitos, design, tarefas) e ADR 0006 proposto; sem código | Kiro Agent | romulorjr | Mesclado sem revisão |
 | 27/11/2026 | [#29](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/29) | #2, #3, #27 | Aplicação base, CI `testes-e-analise`, scripts de Radon/fumaça/resumo, teste de camadas, specs aprovadas, ADR 0006 aceito, ruleset recomendado | Kiro Agent | romulorjr | Pendente |
 | 28/11/2026 | [#32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) | #4, #18, #27, #31 | Specs de #4 e #18; re-escopo de M1 (#31); nomes de exceção; registro da lacuna de governança; estado e plano da proteção de `main`; correção de UTF-8 no `configure-github.ps1` | Kiro Agent | romulorjr | Pendente |
+| 29/11/2026 | [#32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) | #4, #18, #27 | ADR 0007, adendos aos ADRs 0001 e 0003, specs de #4 e #18 aprovadas, `DetalheErro` no OpenAPI, verificação e documentação do estado final da proteção; labels em #30 e #31 | Kiro Agent | romulorjr (decisões) | Pendente |
 
 ## Declarações individuais (E06)
 Cada integrante preenche a própria seção com poucas linhas: módulos, testes e revisões, com links para PRs.

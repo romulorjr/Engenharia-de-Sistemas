@@ -19,9 +19,10 @@ Se o PDF for ambíguo, registrar a dúvida em `docs/requisitos.md` e perguntar a
 ## Arquitetura
 - Camadas em `src/maquina_cafe/`: `api/` (controllers: recebem requisição, validam formato, chamam serviço, produzem resposta HTTP), `services/` (coordenam regras RN01–RN12 e transações), `domain/` (entidades, receitas, estados, transições, valores), `persistence/` (repositories e acesso ao banco).
 - Regras de negócio nunca ficam em controllers nem em SQL/repositories.
-- Dinheiro em centavos inteiros internamente; reais com duas casas no JSON (`docs/adr/0005-representacao-monetaria.md`). Relógio injetável; testes sem `sleep`.
+- Dinheiro em centavos inteiros internamente; reais com duas casas no JSON (`docs/adr/0005-representacao-monetaria.md`; saída em `docs/adr/0007-saida-monetaria.md`: tipo `Reais` e `MoneyJSONResponse`, `float` só para dinheiro, teste de corpo bruto em toda rota que devolve dinheiro). Relógio injetável; testes sem `sleep`.
 - Operações que alteram crédito, estoque, pedido e estado são atômicas (uma transação), com as fronteiras do `docs/adr/0002-persistencia-e-atomicidade.md`. Repositories não fazem commit.
-- Erros no envelope `{"erro", "mensagem"}` e mapeamento HTTP do `docs/adr/0003-modelo-de-erros.md`; serviços lançam exceções de domínio, só `api/` conhece HTTP.
+- Erros no envelope `{"erro", "mensagem", "detalhes"?}` e mapeamento HTTP do `docs/adr/0003-modelo-de-erros.md` (adendo de 29/11: 405, 500 sem detalhes internos, `detalhes` como `{campo, motivo}`); serviços lançam exceções de domínio, só `api/` conhece HTTP.
+- Um único processo do uvicorn (`docs/adr/0001-escolha-da-stack.md`, adendo de 29/11): as migrações rodam na inicialização.
 - Operador autenticado por JWT de 1 hora (`docs/adr/0004-autenticacao-operador-jwt.md`).
 - Decisões de interpretação do PDF (D-4a a D-4f) em `docs/requisitos.md` valem como requisito.
 - Padrões de projeto só com problema real, justificados em ADR e no documento de projeto.
@@ -33,7 +34,7 @@ Decidida pelo responsável em 27/11/2026.
 - **Inglês:** termos técnicos (Repository, Service, Controller, Settings, app factory, `create_app`), nomes de arquivos e módulos em `src/`, `tests/` e `scripts/`, nomes de testes e mensagens de commit.
 - Sem mudança: documentação, docstrings, comentários e mensagens exibidas ao usuário (ex.: `mensagem` dos erros) continuam em português. Arquivos de documentação já existentes mantêm o nome.
 - Exceções (decidido em 28/11/2026; regra N818 do Ruff ativa, todo nome termina em `Error`):
-  - de domínio, em português: `SaldoInsuficienteError`, `EstoqueInsuficienteError`, `MaquinaOcupadaError`, `PedidoNaoCancelavelError`, `CapacidadeExcedidaError`, `LimiteCreditoExcedidoError`, `EstadoInvalidoError` e as demais definidas na spec da #18;
+  - de domínio, em português: `SaldoInsuficienteError`, `EstoqueInsuficienteError`, `MaquinaOcupadaError`, `PedidoNaoCancelavelError`, `CapacidadeExcedidaError`, `LimiteCreditoExcedidoError`, `EstadoInvalidoError`, `ProdutoNaoEncontradoError`, `PedidoNaoEncontradoError`, `DadosInvalidosError`, `MaquinaEmManutencaoError`, `LimpezaPendenteError` (tabela na spec da #18);
   - técnicas (configuração, persistência, infraestrutura), em inglês: `InvalidSettingsError`.
 
 ## Regras de documentação (obrigatórias em toda mudança)
@@ -51,7 +52,7 @@ Decidida pelo responsável em 27/11/2026.
 Sempre atualizar a documentação junto com a mudança, no mesmo PR. Não declarar como implementado, testado ou medido o que não foi.
 
 ## Branches, commits e PRs
-- `main` é a única branch de longa duração; nunca commitar direto nela (proteção no GitHub: issue #27). Não existe `develop` (arquivada como tag `archive/develop`).
+- `main` é a única branch de longa duração; nunca commitar direto nela. Protegida desde 29/11/2026 pelo ruleset de `.github/ruleset-main.json` (fonte única, sem bypass, 1 aprovação, check `testes-e-analise`); mudanças de proteção passam primeiro pelo arquivo, em PR. Não existe `develop` (arquivada como tag `archive/develop`).
 - Branches partem de `main`: `feature/<issue>-<resumo>`, `fix/<issue>-<resumo>`, `docs/<resumo>`, `test/<issue>-<resumo>`. PR sempre para `main`.
 - Milestones M1–M5 são fixos: re-escopo exige issue nova, nunca mover issues de milestone silenciosamente.
 - Conventional Commits **em inglês** (desde 27/11/2026; commits anteriores estão em português): `feat(credito): validate accepted denominations`, rodapé `Refs #7`. O escopo pode ser um nome do domínio. Tipos: feat, fix, docs, test, refactor, chore, ci.

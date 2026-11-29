@@ -7,6 +7,11 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 ## [Unreleased]
 
 ### Added
+- ADR 0007 (saída monetária no JSON): tipo `Reais` serializado como número, `MoneyJSONResponse` com duas casas, `float` só para dinheiro, teste de corpo bruto por rota; registra a limitação conhecida da entrada (#18).
+- Adendo ao ADR 0003: `METODO_NAO_PERMITIDO` (405), `ERRO_INTERNO` (500, sem detalhes internos no corpo) e formato de `detalhes` como `{campo, motivo}` (#18).
+- Adendo ao ADR 0001: execução com um único processo, por causa das migrações na inicialização, com aviso se `WEB_CONCURRENCY` > 1 (#4).
+- Schema `DetalheErro` com `motivo` em lista fechada no contrato parcial `docs/api/openapi.yaml` (#18).
+- Verificação da proteção de `main` registrada em `docs/configuracao-github.md` e na #27 (#27).
 - Specs da #4 (`.kiro/specs/4-banco-inicializacao/`) e da #18 (`.kiro/specs/18-contrato-erros/`), em rascunho para revisão no PR #32; nenhum código (#4, #18).
 - Issue #31 com o re-escopo de M1: #4 e #18 passam para M2 (#31).
 - Registro da lacuna de governança dos PRs #26 e #28 (mesclados sem revisão) em `docs/contributions.md` e `docs/configuracao-github.md`, com pedido de revisão retroativa (#1, #27).
@@ -41,6 +46,11 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Seção "Como executar" em `docs/configuracao-github.md`, com pré-requisitos (GitHub CLI com papel Admin, PowerShell 7) e comandos (#27).
 
 ### Changed
+- Specs de #4 e #18 aprovadas com as respostas do responsável de 29/11: esquema mínimo, cardápio como constantes, aviso de workers (#4); opção B da saída monetária, códigos 405/500, nomes das cinco exceções restantes, `detalhes` estruturado, teto de 10¹⁴ centavos na entrada (#18).
+- ADR 0005: ponteiro para o ADR 0007, que substitui a parte de saída (#18).
+- Proteção de `main`: ruleset como fonte única desde 29/11/2026, sem bypass e com o check `testes-e-analise`; proteção clássica removida; `docs/configuracao-github.md`, README, steering e CONTEXT descrevem o estado final (#27).
+- README: códigos 404 de rota, 405 e 500, formato de `detalhes`, regra de um único processo (#4, #18).
+- Labels do plano aplicadas a todas as issues planejadas, incluindo #30 e #31 (#27).
 - Nomenclatura: exceções de domínio em português com sufixo `Error`; exceções técnicas em inglês; regra N818 do Ruff mantida (CONTEXT, steering) (#18).
 - Proteção de `main`: fonte única no ruleset, remoção da proteção clássica depois da confirmação; `docs/configuracao-github.md` registra o estado de 28/11 (proteção clássica ativa sem CI obrigatória; ruleset sem alvo) e responde se `configure-github.ps1` é idempotente e se mexe em proteção (#27).
 - `scripts/configure-github.ps1` fixa UTF-8 na leitura da saída do `gh`, para reconhecer títulos com acento no Windows, e deixa de sugerir `-ProtectBranches` (#27).

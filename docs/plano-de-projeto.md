@@ -116,6 +116,8 @@ Evidência: runs [46014939322](https://github.com/romulorjr/Engenharia-de-Sistem
 ### [#4](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/4) — Criar banco, migrações e inicialização idempotente
 - [x] Opção de persistência do [ADR 0002](adr/0002-persistencia-e-atomicidade.md) escolhida e ADR aceito antes do código (26/11: opção A).
 - [ ] Migrações Alembic com `render_as_batch=True`; só `persistence/` importa `sqlalchemy` e `alembic`.
+- [ ] Esquema só com máquina e seis reservatórios; cardápio como constantes no código (spec aprovada em 29/11).
+- [ ] Migrações na inicialização; aviso no log se `WEB_CONCURRENCY` > 1 (ADR 0001, adendo de 29/11).
 - [ ] Transações de escrita com `BEGIN IMMEDIATE`; repositories não fazem commit.
 - [ ] Estoque inicial cheio apenas na primeira inicialização.
 - [ ] Migrações reproduzíveis; reiniciar não restaura crédito, estoque ou estado indevidamente.
@@ -219,7 +221,8 @@ Evidência planejada: test_sales_report_period_and_cancellations; test_report_pe
 
 ### [#18](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/18) — Padronizar validação e erros da API
 - [ ] Envelope `erro`/`mensagem` e mapeamento do [ADR 0003](adr/0003-modelo-de-erros.md); validação do FastAPI convertida de 422 para 400.
-- [ ] Dinheiro conforme [ADR 0005](adr/0005-representacao-monetaria.md): reais com duas casas no JSON, centavos internamente.
+- [ ] Dinheiro conforme [ADR 0005](adr/0005-representacao-monetaria.md) (centavos internos, entrada) e [ADR 0007](adr/0007-saida-monetaria.md) (saída com duas casas em rotas comuns, teste de corpo bruto).
+- [ ] Adendo de 29/11 ao ADR 0003: 405 `METODO_NAO_PERMITIDO`; 500 `ERRO_INTERNO` sem detalhes internos no corpo e com log; `detalhes` como `{campo, motivo}` com motivos de lista fechada.
 - [ ] Contrato de erro consistente, com casos 400, 401, 402, 404, 409, 422 e 503 documentados.
 - [ ] Validação de açúcar, identificadores e dinheiro cobre entradas inválidas sem mutação.
 
@@ -265,8 +268,8 @@ Evidência planejada: checklist de evidências.
 Evidência planejada: ensaio final em ambiente limpo.
 
 ### [#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27) — Aplicar proteção da branch main
-- [ ] Ruleset de `.github/ruleset-main.json` (ou proteção clássica de `.github/branch-protection-main.json`) aplicado por administrador e verificado; push direto em `main` recusado.
-- [ ] Check `testes-e-analise` exigido. O check existe desde 27/11 e já está no `ruleset-main.json`; os passos (a) e (b) podem ser aplicados juntos.
+- [x] Ruleset de `.github/ruleset-main.json` aplicado pelo administrador em 29/11 e verificado pelo agente; proteção clássica removida (fonte única).
+- [x] Check `testes-e-analise` exigido (verificação de 29/11, 13:31). Falta a verificação do próprio responsável para fechar a issue.
 
 Evidência planejada: saída do comando de verificação registrada em configuracao-github.md.
 
