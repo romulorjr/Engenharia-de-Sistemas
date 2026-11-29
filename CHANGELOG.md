@@ -7,6 +7,8 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 ## [Unreleased]
 
 ### Added
+- Issue #33 "Interface web de demonstração" (extra, M5, bloqueada até o fluxo do cliente); linha P28 no backlog (#33).
+- Seção "Divisão de trabalho — quadro por título" em `docs/plano-de-projeto.md`: issues abertas por título, milestone, dependências por título, tamanho e regras de negócio; regra de usar títulos como chave registrada no steering (#31).
 - ADR 0007 (saída monetária no JSON): tipo `Reais` serializado como número, `MoneyJSONResponse` com duas casas, `float` só para dinheiro, teste de corpo bruto por rota; registra a limitação conhecida da entrada (#18).
 - Adendo ao ADR 0003: `METODO_NAO_PERMITIDO` (405), `ERRO_INTERNO` (500, sem detalhes internos no corpo) e formato de `detalhes` como `{campo, motivo}` (#18).
 - Adendo ao ADR 0001: execução com um único processo, por causa das migrações na inicialização, com aviso se `WEB_CONCURRENCY` > 1 (#4).

@@ -294,6 +294,15 @@
         "tipo:docs",
         "prioridade:alta"
       ]
+    },
+    {
+      "number": 33,
+      "milestone": "M5 – Entrega",
+      "labels": [
+        "tipo:feature",
+        "prioridade:baixa",
+        "status:bloqueado"
+      ]
     }
   ]
 }

@@ -55,6 +55,7 @@ Sempre atualizar a documentação junto com a mudança, no mesmo PR. Não declar
 - `main` é a única branch de longa duração; nunca commitar direto nela. Protegida desde 29/11/2026 pelo ruleset de `.github/ruleset-main.json` (fonte única, sem bypass, 1 aprovação, check `testes-e-analise`); mudanças de proteção passam primeiro pelo arquivo, em PR. Não existe `develop` (arquivada como tag `archive/develop`).
 - Branches partem de `main`: `feature/<issue>-<resumo>`, `fix/<issue>-<resumo>`, `docs/<resumo>`, `test/<issue>-<resumo>`. PR sempre para `main`.
 - Milestones M1–M5 são fixos: re-escopo exige issue nova, nunca mover issues de milestone silenciosamente.
+- Em qualquer tabela usada pela equipe para dividir trabalho, a chave é o **título** da issue, exatamente como no GitHub, com o número entre parênteses só como referência (decisão de 29/11/2026). Dependências também por título. Quadro atual em `docs/plano-de-projeto.md`, seção "Divisão de trabalho".
 - Conventional Commits **em inglês** (desde 27/11/2026; commits anteriores estão em português): `feat(credito): validate accepted denominations`, rodapé `Refs #7`. O escopo pode ser um nome do domínio. Tipos: feat, fix, docs, test, refactor, chore, ci.
 - Commits pequenos e atômicos. Um PR por issue quando possível, usando `.github/PULL_REQUEST_TEMPLATE.md`.
 - PR revisado por outro integrante e com CI verde antes do merge.

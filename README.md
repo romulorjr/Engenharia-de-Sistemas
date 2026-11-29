@@ -194,7 +194,7 @@ Replanejamento aprovado em 25/11/2026; milestones no GitHub. As Fases 1–6 de o
 | M2 – Fluxo do cliente | 01/12/2026 | #4, #18, #5, #7, #8, #9, #10, #11 | Banco e contrato de erro; exemplo do PDF (cappuccino, R$ 10,00, troco R$ 3,50) em teste e no Swagger |
 | M3 – Operador e manutenção | 03/12/2026 | #6, #12, #13, #14, #15, #16, #17, #19 | Rotas do operador com JWT, limpeza, reposição, relatório, recuperação após reinício; congelamento de funcionalidades |
 | M4 – Qualidade e documentação | 06/12/2026 | #20, #21 | Relatório de qualidade, documento de projeto, OpenAPI e Postman |
-| M5 – Entrega | 09/12/2026 | #23, #24 | Declarações, vídeo, ensaio em ambiente limpo e release |
+| M5 – Entrega | 09/12/2026 | #23, #24, #33 | Declarações, vídeo, ensaio em ambiente limpo e release; interface web de demonstração (extra, bloqueada até o fluxo do cliente) |
 
 **Checkpoint: realizado em 18/11/2026 ([registro](docs/checkpoint-18-11.md)). Entrega final: 09/12/2026.** O [plano](docs/plano-de-projeto.md) detalha backlog, critérios de aceite, linha de corte, riscos e as sete entregas: repositório, API, relatório de qualidade, documento de projeto, histórico de contribuições, declarações individuais e vídeo. Re-escopo de milestone exige uma issue nova.
 

@@ -7,9 +7,9 @@ Conferido pelo agente em 29/11/2026, 13:31 (Brasília), com `gh api` só de leit
 |---|---|---|
 | Issues #1–#24 | Criadas em 14/10/2026 | Conector |
 | Milestones M1–M5 | **Criados** em 25/11/2026 (números 1–5 no GitHub) | `gh api` pelo agente |
-| Vínculo issue → milestone | **Aplicado** para #1–#21, #23, #24, #27, #30 (M4) e #31 (M1); #22 sem milestone. #4 e #18 passaram de M1 para M2 em 28/11 ([#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31)) | `gh api` pelo agente |
+| Vínculo issue → milestone | **Aplicado** para #1–#21, #23, #24, #27, #30 (M4), #31 (M1) e #33 (M5); #22 sem milestone. #4 e #18 passaram de M1 para M2 em 28/11 ([#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31)) | `gh api` pelo agente |
 | Branch `develop` | **Arquivada** como tag `archive/develop` (ce5eca4) e removida em 25/11/2026 | `git push` pelo agente |
-| **Proteção de `main`** | **Ruleset "Proteção da Main" (id 28239929), fonte única.** Atualizado pelo responsável em 29/11/2026 às 13:20 com `.github/ruleset-main.json`. Verificação abaixo: todos os critérios atendidos | Responsável, `PUT .../rulesets/28239929` |
+| **Proteção de `main`** | **Ruleset "Proteção da Main" (id 28239929), fonte única.** Atualizado pelo responsável em 29/11/2026 às 13:20 com `.github/ruleset-main.json`. Verificação abaixo: todos os critérios atendidos. Confirmada pelo responsável e #27 fechada em 29/11/2026, 15:37 | Responsável, `PUT .../rulesets/28239929` |
 | Proteção clássica de `main` | **Removida.** `GET /branches/main/protection` responde 404; `GET /branches/main` mostra `protected: true` e `protection.enabled: false` | Responsável, `DELETE .../branches/main/protection` |
 | Check obrigatório `testes-e-analise` | **Exigido** pelo ruleset, do app GitHub Actions (id 15368), com a branch atualizada em relação a `main` | Ruleset |
 | Labels do plano | **Aplicadas** em 29/11/2026: dez labels criadas e aplicadas a #1–#24 e #27 pelo `configure-github.ps1 -Apply` do responsável. #30 e #31 não estavam no `repository-setup.json` de `main` e receberam as labels pelo agente, via API, conforme o JSON do PR #32 | Responsável (script) e agente (#30, #31) |
@@ -98,4 +98,4 @@ Pré-requisitos:
 - 26/11/2026: o responsável assumiu a execução da proteção (#27) e do script; PRs #26 e #28 mesclados sem revisão.
 - 27/11/2026: o responsável criou o ruleset "Proteção da Main" com bypass para a integração do agente; o agente continuou sem permissão (HTTP 403) e preparou `ruleset-main.json`; o check `testes-e-analise` passou a existir.
 - 28/11/2026: proteção clássica aplicada pelo responsável e confirmada pelo agente; ruleset ainda sem alvo; decisão de fonte única no ruleset; #4 e #18 movidas para M2 (#31); #30 em M4; script corrigido para UTF-8 no Windows.
-- 29/11/2026: ruleset atualizado pelo responsável (13:20) com alvo, PR obrigatório, check obrigatório e sem bypass; proteção clássica removida; labels aplicadas pelo script; verificação do agente às 13:31 com todos os critérios atendidos e publicada na #27.
+- 29/11/2026: ruleset atualizado pelo responsável (13:20) com alvo, PR obrigatório, check obrigatório e sem bypass; proteção clássica removida; labels aplicadas pelo script; verificação do agente às 13:31 com todos os critérios atendidos e publicada na #27; confirmação do responsável e #27 fechada às 15:37; PR #29 mesclado às 16:03 com aprovação de pedro-henryk, primeiro merge sob o ruleset; #33 criada em M5.

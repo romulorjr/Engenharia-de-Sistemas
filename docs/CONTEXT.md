@@ -120,6 +120,11 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 29/11/2026: #2 e #3
 | 29/11/2026 | #4 e #18 implementadas juntas no PR #32; ordem de merge #29 e depois #32 | PR #32 |
 | 29/11/2026 | Proteção de `main` aplicada como ruleset único, sem bypass; proteção clássica removida; verificada pelo agente | [configuração do GitHub](configuracao-github.md#proteção-de-main), #27 |
 | 29/11/2026 | `configure-github.ps1 -Apply` executado pelo responsável sem `-ProtectBranches` | [configuração do GitHub](configuracao-github.md#script-configure-githubps1) |
+| 29/11/2026 | #27 fechada pelo responsável depois da própria verificação; ruleset é a fonte única da proteção | #27 |
+| 29/11/2026 | As quatro interpretações do design da #18 aprovadas (`motivo` em lista fechada; "Dados inválidos: {n} problemas encontrados."; teto de 10¹⁴ centavos; `FORMATO_INVALIDO`) | spec da #18 |
+| 29/11/2026 | Issue [#33](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/33) "Interface web de demonstração": extra, M5, `prioridade:baixa`, `status:bloqueado`; não substitui testes nem duplica regras | #33 |
+| 29/11/2026 | Tabelas de divisão de trabalho usam o título da issue como chave e o número só como referência | [plano](plano-de-projeto.md#divisão-de-trabalho--quadro-por-título-atualizado-em-29112026), steering |
+| 29/11/2026 | Proposta do agente, a confirmar: `GET /status` em [P07] e `GET /pedidos/{id}` em [P10]; o plano não atribuía essas rotas | plano, #33 |
 
 **Decisões pendentes (aguardando o responsável)**
 1. Quatro interpretações do agente no design da #18 (`motivo` como código; mensagem "{n} problemas encontrados"; teto de 10¹⁴ centavos na entrada; `FORMATO_INVALIDO` já na lista).
