@@ -20,7 +20,6 @@ authors = [
 # Só as dependências diretas são fixadas com "=="; as indiretas são resolvidas
 # pelo pip e registradas no artefato pip-freeze.txt de cada execução da CI.
 # Lock completo com hashes está fora do escopo (ADR 0006).
-# SQLAlchemy e Alembic entram na #4.
 dependencies = [
   "fastapi==0.165.0",
   "pydantic==2.14.4",

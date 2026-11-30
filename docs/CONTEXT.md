@@ -53,7 +53,7 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, 11:00: 
 | RN01–RN12 | Nenhuma implementada; interpretações decididas |
 | 14 endpoints mínimos | 0 implementados; 2 descritos no contrato parcial |
 | Estados PRONTA / PREPARANDO / AGUARDANDO_LIMPEZA / MANUTENCAO | Não implementados |
-| Persistência | Parte 1 da #4 em PR (30/11): conexão com `BEGIN IMMEDIATE`, migração `0001` e inicialização idempotente; a API ainda não abre o banco. Partes 2 (CLI, modelos) e 3 (unidade de trabalho, `create_app`) a seguir |
+| Persistência | Parte 1 da #4 em `main` (PR #41, 30/11): conexão com `BEGIN IMMEDIATE`, migração `0001`, inicialização idempotente. Parte 2 (CLI do Alembic, modelos ORM, migrações no wheel) em PR. A API ainda não abre o banco: parte 3 (unidade de trabalho, `create_app`) |
 | Validação e erros padronizados | Implementados na #18 (PR #32, em revisão), com rotas de teste; cada rota do PDF usará o contrato |
 | Swagger/OpenAPI ou Postman | Swagger da aplicação base em `/docs`; contrato planejado das 14 rotas em `docs/api/openapi.yaml` no PR #44 |
 | Testes e cobertura ≥ 75% | 219 testes na CI do PR #32, cobertura 100% do código atual (aplicação base, erros e dinheiro) |

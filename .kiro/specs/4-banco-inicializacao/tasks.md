@@ -1,6 +1,6 @@
 # Tarefas — #4 Criar banco, migrações e inicialização idempotente
 
-Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: spec aprovada em 29/11/2026. Implementação em três PRs a partir de 30/11/2026 ([desvios](design.md#desvios-da-implementação-30112026)): parte 1 em PR; partes 2 e 3 depois da mesclagem da anterior.
+Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: spec aprovada em 29/11/2026. Implementação em três PRs a partir de 30/11/2026 ([desvios](design.md#desvios-da-implementação-30112026)): parte 1 em `main` (PR #41, 30/11); parte 2 em PR; parte 3 depois.
 
 ## Parte 1 — `feature/banco-esquema-inicializacao`
 - [x] 1. Domínio da máquina e do estoque
@@ -19,7 +19,7 @@ Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). 
 ## Parte 2 — `feature/banco-migracoes-cli`
 Código e testes na branch desde 30/11/2026 (283 linhas pela regra da rodada); PR depois do merge do #41, com a branch atualizada e README (CLI do Alembic, como criar migração).
 - [x] 5. CLI do Alembic: `alembic.ini` (formatação da revisão nova pelo Ruff), `database_url_from_env`, `script.py.mako`, ramo da CLI e recusa do modo offline no `env.py`. Testes `test_alembic_cli_uses_settings`, `test_alembic_offline_mode_is_rejected`, `test_database_url_from_env*`. _Requisito 2.3_
-- [ ] 6. `persistence/models.py` como `target_metadata`; `package-data` e etapa do wheel na CI; apagar do `pyproject.toml` o comentário "SQLAlchemy e Alembic entram na #4", que a parte 1 mantém para não conflitar com o PR #40. _Requisitos 2.5, 5.2_
+- [x] 6. `persistence/models.py` como `target_metadata`; `package-data` e etapa do wheel na CI; apagar do `pyproject.toml` o comentário "SQLAlchemy e Alembic entram na #4", que a parte 1 mantém para não conflitar com o PR #40. _Requisitos 2.5, 5.2_
 - [x] 7. `test_concurrent_initialization`, `test_business_limits_are_not_database_constraints`. _Requisitos 3.4, 5.2_
 
 ## Parte 3 — `feature/banco-unidade-de-trabalho`
