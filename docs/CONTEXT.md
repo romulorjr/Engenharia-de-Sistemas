@@ -96,7 +96,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P15] Registrar limpeza obrigatória (#15):** spec e código (RN07 na conclusão, `POST /operador/limpeza`) em branch `feature/registrar-limpeza`, PR depois da [P14] parte 2.
 
-**[P16] Alterar preço de bebida (#16):** sem spec.
+**[P16] Alterar preço de bebida (#16):** spec e código (`validar_preco`, `PUT /operador/produtos/{id}/preco`) em branch `feature/alterar-preco`, PR depois da [P15].
 
 **[P17] Consultar relatório por período (#17):** sem spec.
 

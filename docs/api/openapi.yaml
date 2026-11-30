@@ -6,7 +6,7 @@
 #
 # Extensões:
 #   x-status: planned      rota ainda não está em main;
-#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5; GET /status e POST /credito, #7; POST /troco, #8; POST /pedidos, #9; GET /pedidos/{id}, #10; POST /pedidos/{id}/cancelar, #11; POST /operador/manutencao, #13; GET /operador/estoque, #6; POST /operador/estoque/reabastecer, #14; POST /operador/limpeza, #15);
+#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5; GET /status e POST /credito, #7; POST /troco, #8; POST /pedidos, #9; GET /pedidos/{id}, #10; POST /pedidos/{id}/cancelar, #11; POST /operador/manutencao, #13; GET /operador/estoque, #6; POST /operador/estoque/reabastecer, #14; POST /operador/limpeza, #15; PUT /operador/produtos/{id}/preco, #16);
 #                          muda para implemented no PR que a implementa.
 #   x-issue: "#n"          issue dona da rota.
 #   x-spec: caminho        spec com o design; ausente = rota ainda sem spec,
@@ -400,13 +400,14 @@ paths:
     put:
       tags: [operador]
       operationId: alterarPreco
-      x-status: planned
+      x-status: implemented
       x-issue: "#16"
+      x-spec: .kiro/specs/16-alterar-preco/design.md
       summary: Altera o preço de uma bebida
       description: >-
         Preço maior que zero, com até duas casas (RN10, D-4e); sem restrição
         de estado (D-4f). Pedidos já aceitos mantêm o preço cobrado (D-4b).
-        Formato da resposta proposto; confirmado na spec da #16.
+        Resposta no formato de GET /produtos.
       security:
         - bearerAuth: []
       parameters:
