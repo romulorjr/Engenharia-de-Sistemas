@@ -34,12 +34,14 @@ pyproject.toml          pacote, dependências fixadas, pytest, coverage, Ruff
 .env.example            variáveis de ambiente documentadas
 src/maquina_cafe/
   __init__.py           __version__ (lida do pyproject)
-  config.py             Settings, InvalidSettingsError
+  config.py             Settings (credenciais do operador e JWT_SECRET obrigatórios, #12), InvalidSettingsError
   api/app.py            create_app (fábrica da aplicação FastAPI)
   api/errors.py         contrato de erros: ERROR_MAP, handlers, Motivo, error_responses
   api/money.py          ReaisEntrada, ReaisSaida (reais no JSON, centavos dentro)
   api/responses.py      MoneyJSONResponse (dinheiro com duas casas)
   api/openapi.py        OpenAPI com 400 Erro no lugar do 422 padrão
+  api/auth.py           TokenService (JWT HS256 do operador) e exceções de autenticação (#12)
+  services/clock.py     Clock, SystemClock: relógio injetável (#12)
   domain/errors.py      exceções de domínio (DomainError e subclasses)
   domain/money.py       format_brl para mensagens
   domain/machine.py     EstadoMaquina, Maquina, MAQUINA_INICIAL (#4)
@@ -48,7 +50,7 @@ src/maquina_cafe/
   domain/               entidades, receitas, estados (erros, dinheiro, máquina e estoque por enquanto)
   persistence/          database.py (SQLite com BEGIN IMMEDIATE), initialization.py, migrations/ (Alembic, 0001_initial_schema) (#4); repositories na parte 3
 tests/
-  conftest.py           fixture settings
+  conftest.py           fixtures settings, clock (FakeClock) e operator_env (#12)
   unit/                 config, camadas, scripts de CI, exceções, dinheiro, mapeamento de erros
   integration/          inicialização, contrato de erros, dinheiro via HTTP, OpenAPI, banco e migrações (#4)
 docs/
@@ -105,9 +107,30 @@ Swagger em <http://127.0.0.1:8000/docs> e OpenAPI em <http://127.0.0.1:8000/open
 
 **Um único processo.** Execute o uvicorn sem `--workers` (ou com `--workers 1`) e sem `WEB_CONCURRENCY` maior que 1. A partir da #4, a API aplica as migrações do banco ao iniciar, e isso supõe um processo só ([ADR 0001, adendo de 29/11](docs/adr/0001-escolha-da-stack.md#adendo-de-29112026--um-único-processo)). A aplicação avisa no log quando `WEB_CONCURRENCY` > 1, mas não consegue detectar `--workers N` na linha de comando.
 
-Configuração por variável de ambiente ([.env.example](.env.example)); a aplicação não lê arquivos `.env`. Variável opcional `MAQUINA_CAFE_DATABASE_URL` (padrão `sqlite:///maquina_cafe.db`; vazia impede a inicialização). Para definir:
-- Linux/macOS: `export MAQUINA_CAFE_DATABASE_URL=sqlite:///maquina_cafe.db`
-- PowerShell: `$env:MAQUINA_CAFE_DATABASE_URL = "sqlite:///maquina_cafe.db"`
+Configuração por variável de ambiente ([.env.example](.env.example)); a aplicação não lê arquivos `.env`. Defina as variáveis no mesmo terminal, antes do `uvicorn`:
+
+| Variável | Obrigatória | Regra |
+|---|---|---|
+| `OPERADOR_USUARIO` | sim | não vazia |
+| `OPERADOR_SENHA` | sim | não vazia |
+| `JWT_SECRET` | sim | pelo menos 32 bytes |
+| `MAQUINA_CAFE_DATABASE_URL` | não | padrão `sqlite:///maquina_cafe.db`; vazia impede a inicialização |
+
+Sem as três obrigatórias, a API não inicia e a mensagem de erro nomeia as que faltam (#12, [ADR 0004](docs/adr/0004-autenticacao-operador-jwt.md)). Exemplo com valores de teste:
+
+Linux/macOS:
+```bash
+export OPERADOR_USUARIO=operador
+export OPERADOR_SENHA=troque-esta-senha
+export JWT_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+```
+
+Windows PowerShell:
+```powershell
+$env:OPERADOR_USUARIO = "operador"
+$env:OPERADOR_SENHA = "troque-esta-senha"
+$env:JWT_SECRET = python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
 
 Os comandos de Linux foram executados na CI (instalação e teste de fumaça com uvicorn). Os comandos de Windows ainda não foram executados por um integrante. Não versionar credenciais nem o banco local.
 
@@ -117,7 +140,7 @@ Comandos iguais aos da CI ([workflow](.github/workflows/ci.yml)), com o ambiente
 python -m pytest --cov=src/maquina_cafe --cov-branch --cov-report=term-missing --cov-fail-under=75
 python scripts/ci/smoke.py
 ```
-- `tests/unit/`: configuração, regras de camadas (`test_architecture.py`) e scripts de CI.
+- `tests/unit/`: configuração, token do operador (`test_auth.py`), regras de camadas (`test_architecture.py`) e scripts de CI. O `tests/conftest.py` define um relógio falso (`FakeClock`) e as variáveis de teste do operador.
 - `tests/integration/`: aplicação completa via `TestClient` (`test_app_startup.py`).
 - Para rodar só um arquivo, sem o limite de cobertura: `python -m pytest tests/unit/test_config.py`.
 
