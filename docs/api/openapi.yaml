@@ -321,7 +321,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Erro"
-              example: {erro: CREDENCIAIS_INVALIDAS, mensagem: Usuário ou senha incorretos.}
+              example: {erro: CREDENCIAIS_INVALIDAS, mensagem: Usuário ou senha inválidos.}
   /operador/estoque:
     get:
       tags: [operador]
