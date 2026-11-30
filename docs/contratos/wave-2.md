@@ -488,7 +488,7 @@ Conflitos previstos e como resolver. Quem for mesclado depois atualiza a branch 
 
 | Arquivo | Issues | Conflito | Resolução |
 |---|---|---|---|
-| `pyproject.toml` (dependências) | [P04] parte 1 (#41), [P12] parte 1 (#40) | as duas acrescentam entre `pydantic` e `uvicorn` e mudam o comentário acima da lista | manter as quatro dependências em ordem alfabética; apagar o comentário "entram na #4/#12" |
+| `pyproject.toml` (dependências) | [P04] parte 1 (#41), [P12] parte 1 (#40) | evitado: o #40 acrescenta `pyjwt` antes de `uvicorn` e o #41 acrescenta `alembic` e `sqlalchemy` depois (merge simulado sem conflito em 30/11) | próximas dependências entram no fim da lista; a [P04] parte 2 apaga o comentário desatualizado |
 | `api/routes/__init__.py` (`ROUTERS`) | [P05], [P07], [P09], [P13] | cada uma acrescenta um router na mesma tupla | manter todos, em ordem de merge |
 | `services/unit_of_work.py`, `persistence/unit_of_work.py` | [P05] (`precos`), [P09] (`pedidos`) | uma linha cada, no mesmo lugar | manter as duas; a [P09] depende da [P05] |
 | `api/routes/orders.py`, `services/orders.py` | [P09], [P10], [P11] | rotas e métodos novos no fim | sequenciais pela dependência; cada uma acrescenta no fim |
