@@ -1,12 +1,15 @@
 """RN11, ADR 0004 (#12): login do operador e rotas protegidas via HTTP."""
 
 import logging
+from typing import Annotated
 
 import pytest
+from fastapi import Depends
 from fastapi.testclient import TestClient
 
 from maquina_cafe.api.app import create_app
-from maquina_cafe.api.dependencies import Operador
+from maquina_cafe.api.dependencies import Operador, get_clock
+from maquina_cafe.services.clock import Clock
 
 NAO_AUTORIZADO = {"erro": "NAO_AUTORIZADO", "mensagem": "Token ausente ou inválido."}
 
@@ -105,3 +108,15 @@ def test_openapi_documents_login_and_its_401(client):
     assert {"200", "400", "401"} <= set(operacao["responses"])
     exemplos = operacao["responses"]["401"]["content"]["application/json"]["examples"]
     assert set(exemplos) == {"CREDENCIAIS_INVALIDAS"}
+
+
+def test_get_clock_dependency_returns_app_clock(settings, clock):
+    """C-05: as rotas recebem o relógio da aplicação por ``get_clock``."""
+    app = create_app(settings, clock=clock)
+
+    def agora(relogio: Annotated[Clock, Depends(get_clock)]) -> dict:
+        return {"agora": relogio.now().isoformat()}
+
+    app.add_api_route("/teste/relogio", agora, methods=["GET"])
+    with TestClient(app) as client:
+        assert client.get("/teste/relogio").json() == {"agora": clock.now().isoformat()}
