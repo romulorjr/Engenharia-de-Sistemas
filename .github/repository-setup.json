@@ -303,6 +303,39 @@
         "prioridade:baixa",
         "status:bloqueado"
       ]
+    },
+    {
+      "number": 34,
+      "milestone": "M4 – Qualidade e documentação",
+      "labels": [
+        "tipo:docs",
+        "prioridade:alta"
+      ]
+    },
+    {
+      "number": 35,
+      "milestone": "M5 – Entrega",
+      "labels": [
+        "tipo:docs",
+        "prioridade:alta"
+      ]
+    },
+    {
+      "number": 36,
+      "milestone": "M2 – Fluxo do cliente",
+      "labels": [
+        "tipo:test",
+        "prioridade:alta",
+        "status:bloqueado"
+      ]
+    },
+    {
+      "number": 37,
+      "milestone": "M2 – Fluxo do cliente",
+      "labels": [
+        "tipo:docs",
+        "prioridade:alta"
+      ]
     }
   ]
 }

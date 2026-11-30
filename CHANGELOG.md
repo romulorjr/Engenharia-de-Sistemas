@@ -7,19 +7,26 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 ## [Unreleased]
 
 ### Added
+- `docs/kickoff.md`: quem pode começar o quê na onda 2, com estratégia (code now, code against contract, spec now, docs now), arquivo inicial, critério de aceite, branch e contratos de cada issue; convenções de branch e PR, uso do Kiro e rotina diária de revisão (#1).
+- Registro dos sete PRs da rodada de 30/11 (#38 a #44) em `docs/contributions.md` e no CONTEXT, com a ordem de merge, os bloqueios de revisão e o risco de M2 (#1).
 - Contrato de erros da API (#18): exceções de domínio em `domain/errors.py` (`DomainError` e 12 subclasses); `api/errors.py` com `ERROR_MAP`, tradutores para erros de domínio, validação (400 `DADOS_INVALIDOS` com `detalhes` `{campo, motivo}`), 404 `NAO_ENCONTRADO`, 405 `METODO_NAO_PERMITIDO` e 500 `ERRO_INTERNO` sem detalhes internos; `error_responses` para documentar os erros de cada rota (#18).
 - Dinheiro na API (#18, ADRs 0005 e 0007): `ReaisEntrada` (reais → centavos, com motivos de recusa) e `ReaisSaida` (centavos → reais), `MoneyJSONResponse` como resposta padrão com duas casas decimais, `format_brl` para mensagens (#18).
 - OpenAPI ajustado ao contrato: 400 `Erro` no lugar do 422 padrão do FastAPI, 422 declarados pelas rotas mantidos, `DetalheErro` com `motivo` em lista fechada (#18).
 - 173 testes novos (unitários e de integração) para a #18; cobertura continua em 100% (#18).
+- Issues divididas em 30/11/2026: Documento de projeto e diagrama (E04) (#34, de #21), Vídeo de demonstração (E07) (#35, de #23), Testar pedidos concorrentes com conexões independentes (#36, de #9) e o re-escopo de RN07 de [P10] para [P15] (#37); linhas P29–P32 no backlog e critérios de aceite novos (#37).
 - Issue #33 "Interface web de demonstração" (extra, M5, bloqueada até o fluxo do cliente); linha P28 no backlog (#33).
 - Seção "Divisão de trabalho — quadro por título" em `docs/plano-de-projeto.md`: issues abertas por título, milestone, dependências por título, tamanho e regras de negócio; regra de usar títulos como chave registrada no steering (#31).
 - ADR 0007 (saída monetária no JSON): tipo `Reais` serializado como número, `MoneyJSONResponse` com duas casas, `float` só para dinheiro, teste de corpo bruto por rota; registra a limitação conhecida da entrada (#18).
+- Specs da onda 2, em rascunho para aprovação, com interfaces públicas, mudanças no modelo de dados, contrato HTTP e lista exata de testes (86, um critério por teste): `.kiro/specs/5-cardapio-disponibilidade/`, `7-credito-limites/`, `9-aceitar-pedido/`, `10-concluir-preparo/`, `11-cancelar-pedido/` e `13-manutencao/`; índice em `docs/specs/wave-2/README.md` (#5, #7, #9, #10, #11, #13).
+- ADR 0008 (Proposto): controle de estados com enum e tabela de transições em `domain/state.py`, sem padrão State (#9, #10).
 - Adendo ao ADR 0003: `METODO_NAO_PERMITIDO` (405), `ERRO_INTERNO` (500, sem detalhes internos no corpo) e formato de `detalhes` como `{campo, motivo}` (#18).
 - Adendo ao ADR 0001: execução com um único processo, por causa das migrações na inicialização, com aviso se `WEB_CONCURRENCY` > 1 (#4).
 - Schema `DetalheErro` com `motivo` em lista fechada no contrato parcial `docs/api/openapi.yaml` (#18).
+- Contratos da onda 2 em `docs/contratos/wave-2.md`: C-01 a C-15 com assinatura, issue dona, consumidoras, situação e risco de integração; tabela das 14 rotas com dona e corpo; arquivos alterados por mais de uma issue e como resolver o conflito (#4, #5, #7, #9, #10, #11, #12, #13).
 - Verificação da proteção de `main` registrada em `docs/configuracao-github.md` e na #27 (#27).
 - Specs da #4 (`.kiro/specs/4-banco-inicializacao/`) e da #18 (`.kiro/specs/18-contrato-erros/`), em rascunho para revisão no PR #32; nenhum código (#4, #18).
 - Issue #31 com o re-escopo de M1: #4 e #18 passam para M2 (#31).
+- Rascunhos dos entregáveis: `docs/api/openapi.yaml` com as 14 rotas do PDF (`x-status: planned`, `x-issue`, `x-spec`), corpos, erros e exemplos (E02); `docs/documento-de-projeto.md`, primeiro rascunho completo com Repository/Unit of Work, State (não aplicado; ADR 0008), Strategy e Factory (não aplicados), relógio injetado, diagrama de componentes e de estados em Mermaid (E04); modelos de declaração individual em `docs/contribuicoes/` para os cinco integrantes (E06) (#21, #23, #34).
 - Registro da lacuna de governança dos PRs #26 e #28 (mesclados sem revisão) em `docs/contributions.md` e `docs/configuracao-github.md`, com pedido de revisão retroativa (#1, #27).
 - Comando de verificação do ruleset em `docs/configuracao-github.md`, testado contra o ruleset atual e contra `ruleset-main.json`, com os critérios para fechar a #27 (#27).
 - Aplicação base instalável: `pyproject.toml` (Python ≥ 3.12, dependências diretas fixadas), pacote `maquina_cafe` com as camadas `api`, `services`, `domain` e `persistence`, `config.Settings` lido de `MAQUINA_CAFE_DATABASE_URL` (valor vazio rejeitado com `InvalidSettingsError`), fábrica `api.app.create_app` sem efeito na importação, Swagger em `/docs`, `.env.example` (#2).
@@ -28,6 +35,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Testes unitários da configuração e testes de integração da inicialização (`test_app_startup` e outros 4) (#2).
 - CI no GitHub Actions (`.github/workflows/ci.yml`, job `testes-e-analise`, Python 3.12): Ruff lint e formatação, pytest com cobertura de linhas e ramos ≥ 75%, Radon (falha em CC classe D+ e MI abaixo de A, aviso em CC classe C), teste de fumaça com uvicorn, resumo do job e artefato `relatorios-qualidade` (#3).
 - `scripts/ci/radon_gate.py`, `scripts/ci/smoke.py`, `scripts/ci/summary.py` e seus testes; teste de camadas `tests/unit/test_architecture.py` (#3).
+- Banco, parte 1 (#4, ADR 0002): `domain/machine.py` (`EstadoMaquina`, `Maquina`, `MAQUINA_INICIAL`) e `domain/stock.py` (`ItemEstoque`, `CAPACIDADES` do EST01); `persistence/database.py` (`create_engine_from`: SQLite com chaves estrangeiras, espera de 5 s e `BEGIN IMMEDIATE`); migração Alembic `0001_initial_schema` (tabelas `maquina` e `reservatorio` com restrições de integridade e carga do EST01, com `downgrade`); `persistence/initialization.py` (`initialize_database`, idempotente); dependências `sqlalchemy==2.1.9` e `alembic==1.20.1`; testes `test_database.py`, `test_migrations.py` e `test_domain_machine_stock.py`. A aplicação ainda não abre o banco (parte 3) (#4).
 - Primeira medição real no relatório de qualidade: 46 testes, cobertura 100% do código atual, Radon CC média A (2,2) (#3, #20).
 - `.github/ruleset-main.json` com a proteção recomendada de `main` (PR obrigatório, check `testes-e-analise` do GitHub Actions, sem bypass), a aplicar pelo administrador (#27).
 - Diagrama do código implementado em `docs/arquitetura.md` (#2).
@@ -54,18 +62,22 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Seção "Como executar" em `docs/configuracao-github.md`, com pré-requisitos (GitHub CLI com papel Admin, PowerShell 7) e comandos (#27).
 
 ### Changed
+- Branches passam a usar um resumo do título da issue, sem número (steering, README, plano); steering ganha a seção "Onda 2" sobre kickoff e contratos; CONTEXT registra o plano de execução paralela de 30/11 (#1).
 - `create_app` registra o contrato de erros, a resposta padrão com dinheiro em duas casas e o OpenAPI ajustado (#18).
 - ADR 0007: nota de implementação sobre os dois tipos de dinheiro (#18).
 - README, arquitetura, relatório de qualidade, matriz, plano e spec da #18 com o código implementado e os números da CI (#18).
+- Quadro por título revisado: [P18] removida (fechada), divisões aplicadas, tamanhos de [P10], [P15], [P21] e [P23] ajustados; critérios de [P09], [P10], [P15], [P21] e [P23] e matriz de rastreabilidade atualizados; `.github/repository-setup.json` com #34–#37 (#37).
 - Specs de #4 e #18 aprovadas com as respostas do responsável de 29/11: esquema mínimo, cardápio como constantes, aviso de workers (#4); opção B da saída monetária, códigos 405/500, nomes das cinco exceções restantes, `detalhes` estruturado, teto de 10¹⁴ centavos na entrada (#18).
 - ADR 0005: ponteiro para o ADR 0007, que substitui a parte de saída (#18).
 - Proteção de `main`: ruleset como fonte única desde 29/11/2026, sem bypass e com o check `testes-e-analise`; proteção clássica removida; `docs/configuracao-github.md`, README, steering e CONTEXT descrevem o estado final (#27).
+- Índice de ADRs: 0008 proposto; o tema "controle de estados" deixa de estar só pendente (#10).
 - README: códigos 404 de rota, 405 e 500, formato de `detalhes`, regra de um único processo (#4, #18).
 - Labels do plano aplicadas a todas as issues planejadas, incluindo #30 e #31 (#27).
 - Nomenclatura: exceções de domínio em português com sufixo `Error`; exceções técnicas em inglês; regra N818 do Ruff mantida (CONTEXT, steering) (#18).
 - Proteção de `main`: fonte única no ruleset, remoção da proteção clássica depois da confirmação; `docs/configuracao-github.md` registra o estado de 28/11 (proteção clássica ativa sem CI obrigatória; ruleset sem alvo) e responde se `configure-github.ps1` é idempotente e se mexe em proteção (#27).
 - `scripts/configure-github.ps1` fixa UTF-8 na leitura da saída do `gh`, para reconhecer títulos com acento no Windows, e deixa de sugerir `-ProtectBranches` (#27).
 - `.github/repository-setup.json`: #4 e #18 em M2; #30 em M4; #31 em M1 (#31).
+- README (rotas) e `docs/contributions.md` apontam para o contrato das 14 rotas e para as páginas individuais (#21, #23).
 - Plano, README e matriz de rastreabilidade com o re-escopo de M1 e #30 em M4 (#31, #30).
 - README: seções Executar localmente (Linux/macOS e PowerShell), Testes e Análise estática com os comandos da CI; estrutura de pastas e status de 27/11 (#2, #3).
 - `.github/branch-protection-main.json` passa a exigir o check `testes-e-analise` do app GitHub Actions (alternativa ao ruleset) (#27).
@@ -73,6 +85,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - `docs/configuracao-github.md` registra o ruleset criado pelo responsável e como completá-lo (#27).
 - `.gitignore` inclui os relatórios gerados pela CI (#3).
 - Mensagens de commit passam a ser em inglês a partir de 27/11/2026 (steering, plano, README) (#2).
+- Cobertura medida por pasta (`--cov=src/maquina_cafe`) na CI, no README, no relatório de qualidade e no `pyproject.toml`, para incluir `env.py` e as revisões do Alembic; limite de 75% inalterado. Spec da #4: implementação em três partes, nota do SQLAlchemy 2.1.9 e teste de bloqueio corrigido (#4).
 - Specs de #2 e #3 aprovadas; exceção de configuração renomeada de `ConfiguracaoInvalida` para `InvalidSettingsError` na spec da #2, pela convenção de nomes e pela regra N818 do Ruff (#2).
 - `docs/CONTEXT.md` reorganizado nas seções Estado atual, Próximos passos, Decisões e Bloqueios (#1).
 - `docs/rastreabilidade.md` passa a ter as colunas Implementação e Documentação (#1).

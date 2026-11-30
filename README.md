@@ -19,7 +19,7 @@ Contas confirmadas em 26/11/2026. Histórico e declarações individuais em [con
 Cinco bebidas com receitas, preços e preparo simulado; estoque e alertas; crédito e troco; pedidos e cancelamento; operador autenticado, limpeza, reposição e relatórios. Estados: PRONTA, PREPARANDO, AGUARDANDO_LIMPEZA e MANUTENCAO. Banco preserva estoque, crédito, estado e pedidos após reiniciar.
 
 ## Stack e arquitetura
-Stack de referência: Python 3.12, FastAPI, Pydantic, Uvicorn, SQLAlchemy 2.x, Alembic e SQLite. Testes: pytest/pytest-cov e HTTPX. Qualidade: Ruff e Radon. Versões fixadas no `pyproject.toml` (só as dependências diretas, [ADR 0006](docs/adr/0006-estrategia-de-testes.md)); SQLAlchemy e Alembic entram na #4. Autenticação do operador: JWT com PyJWT ([ADR 0004](docs/adr/0004-autenticacao-operador-jwt.md)). A escolha está no [ADR 0001](docs/adr/0001-escolha-da-stack.md). SQLAlchemy + Alembic confirmados em 26/11/2026 no [ADR 0002](docs/adr/0002-persistencia-e-atomicidade.md), com transações `BEGIN IMMEDIATE` abertas e fechadas pelos serviços.
+Stack de referência: Python 3.12, FastAPI, Pydantic, Uvicorn, SQLAlchemy 2.x, Alembic e SQLite. Testes: pytest/pytest-cov e HTTPX. Qualidade: Ruff e Radon. Versões fixadas no `pyproject.toml` (só as dependências diretas, [ADR 0006](docs/adr/0006-estrategia-de-testes.md)); SQLAlchemy 2.1.9 e Alembic 1.20.1 entraram na #4 (parte 1, 30/11/2026: conexão, esquema e inicialização; a API passa a abrir o banco na parte 3). Autenticação do operador: JWT com PyJWT ([ADR 0004](docs/adr/0004-autenticacao-operador-jwt.md)). A escolha está no [ADR 0001](docs/adr/0001-escolha-da-stack.md). SQLAlchemy + Alembic confirmados em 26/11/2026 no [ADR 0002](docs/adr/0002-persistencia-e-atomicidade.md), com transações `BEGIN IMMEDIATE` abertas e fechadas pelos serviços.
 
 Convenções da API, decididas em 25 e 26/11/2026:
 - Dinheiro: reais com duas casas no JSON (`4.50`), centavos inteiros internamente ([ADR 0005](docs/adr/0005-representacao-monetaria.md); saída no [ADR 0007](docs/adr/0007-saida-monetaria.md)).
@@ -44,13 +44,15 @@ src/maquina_cafe/
   services/clock.py     Clock, SystemClock: relógio injetável (#12)
   domain/errors.py      exceções de domínio (DomainError e subclasses)
   domain/money.py       format_brl para mensagens
+  domain/machine.py     EstadoMaquina, Maquina, MAQUINA_INICIAL (#4)
+  domain/stock.py       ItemEstoque, CAPACIDADES do EST01 (#4)
   services/             regras de negócio e transações (vazio)
-  domain/               entidades, receitas, estados (só erros e dinheiro por enquanto)
-  persistence/          modelos, repositories e migrações (vazio; #4)
+  domain/               entidades, receitas, estados (erros, dinheiro, máquina e estoque por enquanto)
+  persistence/          database.py (SQLite com BEGIN IMMEDIATE), initialization.py, migrations/ (Alembic, 0001_initial_schema) (#4); repositories na parte 3
 tests/
   conftest.py           fixtures settings, clock (FakeClock) e operator_env (#12)
   unit/                 config, camadas, scripts de CI, exceções, dinheiro, mapeamento de erros
-  integration/          inicialização, contrato de erros, dinheiro via HTTP, OpenAPI
+  integration/          inicialização, contrato de erros, dinheiro via HTTP, OpenAPI, banco e migrações (#4)
 docs/
   CONTEXT.md            estado atual, nomenclatura, próximos passos, decisões, bloqueios
   plano-de-projeto.md   milestones, backlog, Definition of Done
@@ -135,7 +137,7 @@ Os comandos de Linux foram executados na CI (instalação e teste de fumaça com
 ## Testes
 Comandos iguais aos da CI ([workflow](.github/workflows/ci.yml)), com o ambiente ativado:
 ```bash
-python -m pytest --cov=maquina_cafe --cov-branch --cov-report=term-missing --cov-fail-under=75
+python -m pytest --cov=src/maquina_cafe --cov-branch --cov-report=term-missing --cov-fail-under=75
 python scripts/ci/smoke.py
 ```
 - `tests/unit/`: configuração, token do operador (`test_auth.py`), regras de camadas (`test_architecture.py`) e scripts de CI. O `tests/conftest.py` define um relógio falso (`FakeClock`) e as variáveis de teste do operador.
@@ -155,7 +157,7 @@ python scripts/ci/radon_gate.py src
 A CI publica os relatórios (`coverage.xml`, `pytest-junit.xml`, `radon-*.txt`, `radon-gate.json`, `pip-freeze.txt`) no artefato `relatorios-qualidade` e um resumo na página do run.
 
 ## Endpoints principais planejados
-Rotas sugeridas pelo PDF; nenhuma está implementada (só `/docs` e `/openapi.json` existem). O contrato parcial de `GET /produtos` e `GET /operador/relatorio`, com descrições e exemplos, está em [docs/api/openapi.yaml](docs/api/openapi.yaml). Operações `/operador/*` exigem `Authorization: Bearer <token>`, exceto login, que recebe as credenciais e devolve um JWT válido por 1 hora. Valores monetários em reais com duas casas. OpenAPI será publicado com a aplicação.
+Rotas sugeridas pelo PDF; nenhuma está implementada (só `/docs` e `/openapi.json` existem). O contrato planejado das 14 rotas, com corpos, erros e exemplos, está em [docs/api/openapi.yaml](docs/api/openapi.yaml) (30/11/2026; cada rota tem `x-status: planned` até ser implementada e `x-issue` com a issue dona). Operações `/operador/*` exigem `Authorization: Bearer <token>`, exceto login, que recebe as credenciais e devolve um JWT válido por 1 hora. Valores monetários em reais com duas casas. OpenAPI será publicado com a aplicação.
 
 | Método | Rota | Finalidade |
 |---|---|---|
@@ -233,7 +235,7 @@ Leia [contexto](docs/CONTEXT.md) e [plano](docs/plano-de-projeto.md). Trabalhe e
 
 ### Branching
 - `main` é a única branch de longa duração. Não há `develop` (arquivada em 25/11/2026 como a tag `archive/develop`).
-- Crie a branch a partir de `main` atualizada: `feature/<issue>-<resumo>`, `fix/<issue>-<resumo>`, `docs/<resumo>` ou `test/<issue>-<resumo>`. Exemplo: `git switch main && git pull && git switch -c feature/7-inserir-credito`.
+- Crie a branch a partir de `main` atualizada, com um resumo do título da issue: `feature/<resumo>`, `fix/<resumo>`, `docs/<resumo>` ou `test/<resumo>`. Exemplo: `git switch main && git pull && git switch -c feature/inserir-credito`. Nome sugerido para cada issue e estratégia de início em [docs/kickoff.md](docs/kickoff.md).
 - Abra PR para `main` usando o template. `main` é protegida pelo ruleset "Proteção da Main" desde 29/11/2026 ([#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27)): sem push direto, nem de administrador; PR com 1 aprovação de outro integrante; conversas resolvidas; check `testes-e-analise` verde com a branch atualizada; sem force push nem exclusão. Fonte única: `.github/ruleset-main.json`.
 - Commits no padrão Conventional Commits, em inglês, com `Refs #n` no rodapé. Nomes do domínio em português e termos técnicos em inglês: ver [Nomenclatura](docs/CONTEXT.md#nomenclatura-naming).
 

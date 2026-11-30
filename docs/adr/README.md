@@ -19,10 +19,11 @@ Um ADR por decisão significativa: stack, banco, autenticação, modelo de erros
 | [0005](0005-representacao-monetaria.md) | Representação monetária | Aceito; saída substituída pelo 0007 em 29/11/2026 | 25/11/2026 |
 | [0006](0006-estrategia-de-testes.md) | Estratégia de testes, análise estática e medição de cobertura | Aceito em 27/11/2026 | 26/11/2026 |
 | [0007](0007-saida-monetaria.md) | Saída monetária no JSON | Aceito em 29/11/2026 | 29/11/2026 |
+| [0008](0008-controle-de-estados.md) | Controle de estados da máquina: enum + tabela de transições | Proposto (specs da onda 2) | 30/11/2026 |
 
 ## Decisões que ainda precisam de ADR
 Lista mantida até cada decisão ser tomada; ver issue indicada.
 
 | Tema | Issue | Situação |
 |---|---|---|
-| Controle de estados: padrão State ou enum + tabela de transições | #10 | A propor na spec de #10 |
+| Controle de estados: padrão State ou enum + tabela de transições | #10, #9 | Proposto no [ADR 0008](0008-controle-de-estados.md) em 30/11/2026; sai desta lista quando for aceito |
