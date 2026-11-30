@@ -102,7 +102,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P19] Validar persistência e recuperação (#19):** sem spec.
 
-**Testar pedidos concorrentes com conexões independentes (#36):** bloqueada até a [P09].
+**Testar pedidos concorrentes com conexões independentes (#36):** teste em branch `test/pedidos-concorrentes`, PR depois da [P09]; falha se o `BEGIN IMMEDIATE` for trocado por `BEGIN` (verificado em 30/11).
 
 **[P20] Consolidar testes de caixa-preta e relatório de qualidade (#20):** relatório de qualidade atualizado a cada PR; documento de caixa-preta ainda não iniciado.
 
