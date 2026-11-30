@@ -53,12 +53,16 @@ Sempre atualizar a documentação junto com a mudança, no mesmo PR. Não declar
 
 ## Branches, commits e PRs
 - `main` é a única branch de longa duração; nunca commitar direto nela. Protegida desde 29/11/2026 pelo ruleset de `.github/ruleset-main.json` (fonte única, sem bypass, 1 aprovação, check `testes-e-analise`); mudanças de proteção passam primeiro pelo arquivo, em PR. Não existe `develop` (arquivada como tag `archive/develop`).
-- Branches partem de `main`: `feature/<issue>-<resumo>`, `fix/<issue>-<resumo>`, `docs/<resumo>`, `test/<issue>-<resumo>`. PR sempre para `main`.
+- Branches partem de `main` e levam um resumo do **título** da issue, sem número (decisão de 30/11/2026): `feature/<resumo-do-título>`, `fix/…`, `docs/…`, `test/…`. Nomes sugeridos por issue em `docs/kickoff.md`. PR sempre para `main`.
 - Milestones M1–M5 são fixos: re-escopo exige issue nova, nunca mover issues de milestone silenciosamente.
 - Em qualquer tabela usada pela equipe para dividir trabalho, a chave é o **título** da issue, exatamente como no GitHub, com o número entre parênteses só como referência (decisão de 29/11/2026). Dependências também por título. Quadro atual em `docs/plano-de-projeto.md`, seção "Divisão de trabalho".
 - Conventional Commits **em inglês** (desde 27/11/2026; commits anteriores estão em português): `feat(credito): validate accepted denominations`, rodapé `Refs #7`. O escopo pode ser um nome do domínio. Tipos: feat, fix, docs, test, refactor, chore, ci.
 - Commits pequenos e atômicos. Um PR por issue quando possível, usando `.github/PULL_REQUEST_TEMPLATE.md`.
 - PR revisado por outro integrante e com CI verde antes do merge.
+
+## Onda 2 (a partir de 30/11/2026)
+- `docs/kickoff.md` diz quem pode começar o quê e com qual estratégia; `docs/contratos/wave-2.md` fixa as interfaces públicas entre issues (C-01 a C-15). Não mude uma assinatura de contrato sem atualizar o arquivo de contratos no mesmo PR e avisar as issues consumidoras.
+- Peça ao agente uma issue por sessão; não implemente issues de outras pessoas nem dependências ainda não mescladas, exceto stubs exatamente iguais ao contrato.
 
 ## Specs
 Cada funcionalidade ou refatoração tem spec em `.kiro/specs/<issue>-<resumo>/` com `requirements.md` (histórias e critérios EARS citando RNxx e a issue), `design.md` (camadas, modelos, erros, testes) e `tasks.md` (tarefas com referência aos requisitos). A spec é versionada no mesmo PR da implementação.

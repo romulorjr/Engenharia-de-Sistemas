@@ -361,7 +361,7 @@ Evidência planejada: `test_order_atomicity_and_concurrency`.
 Decisão do responsável em 25/11/2026 (decisão 2): `develop` foi abandonada.
 
 - `main` é a única branch de longa duração e contém a versão revisada.
-- Branches de trabalho partem de `main`: `feature/<issue>-<resumo>`, `fix/<issue>-<resumo>`, `docs/<resumo>`, `test/<issue>-<resumo>`.
+- Branches de trabalho partem de `main` e levam um resumo do título da issue, sem número (30/11/2026): `feature/<resumo>`, `fix/<resumo>`, `docs/<resumo>`, `test/<resumo>`. Nomes por issue em [kickoff](kickoff.md). Branches criadas antes dessa data mantêm o nome antigo (`feature/<issue>-<resumo>`).
 - Todo PR mira `main`, segue o [template](../.github/PULL_REQUEST_TEMPLATE.md) e precisa de aprovação de outro integrante.
 - Proteção de `main` decidida: PR obrigatório com 1 aprovação, aprovações descartadas após novo push, conversas resolvidas, regras valendo também para administradores, sem force push e sem exclusão. Configuração em `.github/branch-protection-main.json`. **Ainda não aplicada:** a integração do agente recebeu HTTP 403 (sem permissão de administração). Aplicação manual pelo administrador na [#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27) (M1). Até lá, a regra vale por acordo da equipe.
 - CI verde obrigatória: o check será exigido assim que o workflow da #3 existir e passar uma vez (passo 2 da #27). Antes disso não há nome de check para cadastrar.
