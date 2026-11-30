@@ -14,7 +14,7 @@ Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). 
   - `migrations/env.py` (só conexão compartilhada), `versions/0001_initial_schema.py` (tabelas, carga e `downgrade`), `persistence/initialization.py`.
   - Testes `test_initial_state_full_stock`, `test_initialization_idempotent`, `test_restart_preserves_state`, `test_database_constraints`, `test_migration_seed_matches_domain_capacities`, `test_migrations_downgrade_and_upgrade`, `test_migrations_require_shared_connection`.
   - _Requisitos: 2.1, 2.4, 3.1–3.3, 5.1_
-- [ ] 4. CI verde; números no relatório de qualidade.
+- [x] 4. CI verde (run [46441507430](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46441507430): 243 testes, 100%); números no relatório de qualidade.
 
 ## Parte 2 — `feature/banco-migracoes-cli`
 - [ ] 5. CLI do Alembic: `alembic.ini` (formatação da revisão nova pelo Ruff), `database_url_from_env`, `script.py.mako`, ramo da CLI e recusa do modo offline no `env.py`. Testes `test_alembic_cli_uses_settings`, `test_alembic_offline_mode_is_rejected`, `test_database_url_from_env*`. _Requisito 2.3_
