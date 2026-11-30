@@ -181,8 +181,8 @@ Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planeja
 | Método | Rota | Finalidade | Situação |
 |---|---|---|---|
 | GET | `/produtos` | Cardápio, preço, tempo e disponibilidade (estoque para uma unidade e 1 copo; crédito e estado não contam) | implementada (#5) |
-| GET | `/status` | Estado e crédito | planejada |
-| POST | `/credito` | Inserir crédito | planejada |
+| GET | `/status` | Estado e crédito | implementada (#7) |
+| POST | `/credito` | Inserir crédito (0,50; 1; 2; 5; 10; 20; saldo até R$ 50,00; só em PRONTA) | implementada (#7) |
 | POST | `/troco` | Devolver saldo | planejada |
 | POST | `/pedidos` | Criar pedido | planejada |
 | GET | `/pedidos/{id}` | Consultar preparo | planejada |

@@ -6,7 +6,7 @@
 #
 # Extensões:
 #   x-status: planned      rota ainda não está em main;
-#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5);
+#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5; GET /status e POST /credito, #7);
 #                          muda para implemented no PR que a implementa.
 #   x-issue: "#n"          issue dona da rota.
 #   x-spec: caminho        spec com o design; ausente = rota ainda sem spec,
@@ -70,7 +70,7 @@ paths:
     get:
       tags: [cliente]
       operationId: consultarStatus
-      x-status: planned
+      x-status: implemented
       x-issue: "#7"
       x-spec: .kiro/specs/7-credito-limites/design.md
       summary: Estado da máquina e crédito atual
@@ -89,7 +89,7 @@ paths:
     post:
       tags: [cliente]
       operationId: inserirCredito
-      x-status: planned
+      x-status: implemented
       x-issue: "#7"
       x-spec: .kiro/specs/7-credito-limites/design.md
       summary: Insere valor de crédito
