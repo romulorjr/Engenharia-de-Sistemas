@@ -42,6 +42,11 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+# migrations/ e versions/ entram como pacotes de namespace; o modelo do Alembic
+# não é .py e precisa ser declarado (#4).
+[tool.setuptools.package-data]
+"maquina_cafe.persistence.migrations" = ["script.py.mako"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config"

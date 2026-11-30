@@ -1,10 +1,11 @@
 """ENG-PERSIST, EST01 (#4): conexão, inicialização idempotente e integridade.
 
-SQLite em arquivo temporário (ADR 0006); o banco é lido com SQL direto. Partes 2
-e 3 da #4: inicialização simultânea, CLI, unidade de trabalho e ``create_app``.
+SQLite em arquivo temporário (ADR 0006); o banco é lido com SQL direto. A unidade
+de trabalho e a integração com ``create_app`` entram na parte 3 da #4.
 """
 
 import sqlite3
+import threading
 from collections.abc import Iterator
 
 import pytest
@@ -69,6 +70,34 @@ def test_restart_preserves_state(engine, database_path):
         restarted.dispose()
 
 
+def test_concurrent_initialization(database_path):
+    """Duas inicializações simultâneas no mesmo arquivo: sem erro, uma máquina, versão 0001."""
+    barrier = threading.Barrier(2)
+    errors: list[BaseException] = []
+
+    def start() -> None:
+        engine = create_engine_from(f"sqlite:///{database_path}")
+        try:
+            barrier.wait()
+            initialize_database(engine)
+        except BaseException as error:  # reportado pelo assert abaixo
+            errors.append(error)
+        finally:
+            engine.dispose()
+
+    threads = [threading.Thread(target=start) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert errors == []
+    with sqlite3.connect(database_path) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM maquina").fetchone() == (1,)
+        assert connection.execute("SELECT version_num FROM alembic_version").fetchall() == [
+            ("0001",)
+        ]
+
+
 def test_connection_enables_foreign_keys_and_lock_timeout(engine):
     """Toda conexão ativa chaves estrangeiras e espera 5 s por um bloqueio."""
     with engine.connect() as connection:
@@ -110,3 +139,12 @@ def test_database_constraints(engine, statement):
     initialize_database(engine)
     with pytest.raises(IntegrityError), engine.begin() as connection:
         connection.execute(text(statement))
+
+
+def test_business_limits_are_not_database_constraints(engine):
+    """Crédito acima de R$ 50,00 e estoque acima da capacidade são regras do domínio."""
+    initialize_database(engine)
+    with engine.begin() as connection:
+        connection.execute(text("UPDATE maquina SET credito_centavos = 5001"))
+        connection.execute(text("UPDATE reservatorio SET quantidade = 2001 WHERE item = 'agua'"))
+    assert read_state(engine) == (("PRONTA", 5001, 0), {**ESTOQUE_CHEIO, "agua": 2001})
