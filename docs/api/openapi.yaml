@@ -5,7 +5,8 @@
 # (docs/contratos/wave-2.md).
 #
 # Extensões:
-#   x-status: planned      rota ainda não está em main (todas, em 30/11/2026);
+#   x-status: planned      rota ainda não está em main;
+#   x-status: implemented  rota em main (POST /operador/login, #12);
 #                          muda para implemented no PR que a implementa.
 #   x-issue: "#n"          issue dona da rota.
 #   x-spec: caminho        spec com o design; ausente = rota ainda sem spec,
@@ -290,7 +291,7 @@ paths:
     post:
       tags: [operador]
       operationId: loginOperador
-      x-status: planned
+      x-status: implemented
       x-issue: "#12"
       x-spec: .kiro/specs/12-autenticar-operador/design.md
       summary: Autentica o operador e devolve o token

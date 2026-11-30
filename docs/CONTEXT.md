@@ -51,7 +51,7 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, 11:00: 
 | Item do PDF | Situação |
 |---|---|
 | RN01–RN12 | Nenhuma implementada; interpretações decididas |
-| 14 endpoints mínimos | 0 implementados; 2 descritos no contrato parcial |
+| 14 endpoints mínimos | 1 implementado (`POST /operador/login`, #12); os 14 descritos em `docs/api/openapi.yaml` |
 | Estados PRONTA / PREPARANDO / AGUARDANDO_LIMPEZA / MANUTENCAO | Não implementados |
 | Persistência | Parte 1 da #4 em PR (30/11): conexão com `BEGIN IMMEDIATE`, migração `0001` e inicialização idempotente; a API ainda não abre o banco. Partes 2 (CLI, modelos) e 3 (unidade de trabalho, `create_app`) a seguir |
 | Validação e erros padronizados | Implementados na #18 (PR #32, em revisão), com rotas de teste; cada rota do PDF usará o contrato |

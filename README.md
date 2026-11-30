@@ -41,6 +41,10 @@ src/maquina_cafe/
   api/responses.py      MoneyJSONResponse (dinheiro com duas casas)
   api/openapi.py        OpenAPI com 400 Erro no lugar do 422 padrão
   api/auth.py           TokenService (JWT HS256 do operador) e exceções de autenticação (#12)
+  api/dependencies.py   require_operator, Operador, get_clock, get_token_service (#12)
+  api/schemas.py        ApiModel: snake_case no Python, camelCase no JSON (#12)
+  api/time.py           format_instant: instantes com -03:00 e segundos (#12)
+  api/routes/           um módulo por recurso; ROUTERS; login.py (POST /operador/login) (#12)
   services/clock.py     Clock, SystemClock: relógio injetável (#12)
   domain/errors.py      exceções de domínio (DomainError e subclasses)
   domain/money.py       format_brl para mensagens
@@ -157,24 +161,24 @@ python scripts/ci/radon_gate.py src
 A CI publica os relatórios (`coverage.xml`, `pytest-junit.xml`, `radon-*.txt`, `radon-gate.json`, `pip-freeze.txt`) no artefato `relatorios-qualidade` e um resumo na página do run.
 
 ## Endpoints principais planejados
-Rotas sugeridas pelo PDF; nenhuma está implementada (só `/docs` e `/openapi.json` existem). O contrato planejado das 14 rotas, com corpos, erros e exemplos, está em [docs/api/openapi.yaml](docs/api/openapi.yaml) (30/11/2026; cada rota tem `x-status: planned` até ser implementada e `x-issue` com a issue dona). Operações `/operador/*` exigem `Authorization: Bearer <token>`, exceto login, que recebe as credenciais e devolve um JWT válido por 1 hora. Valores monetários em reais com duas casas. OpenAPI será publicado com a aplicação.
+Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planejada. O contrato planejado das 14 rotas, com corpos, erros e exemplos, está em [docs/api/openapi.yaml](docs/api/openapi.yaml) (30/11/2026; cada rota tem `x-status: planned` até ser implementada e `x-issue` com a issue dona). Operações `/operador/*` exigem `Authorization: Bearer <token>`, exceto login, que recebe as credenciais e devolve um JWT válido por 1 hora. Valores monetários em reais com duas casas. OpenAPI será publicado com a aplicação.
 
-| Método | Rota | Finalidade |
-|---|---|---|
-| GET | `/produtos` | Cardápio, preço, tempo e disponibilidade (estoque para uma unidade e 1 copo; crédito e estado não contam) |
-| GET | `/status` | Estado e crédito |
-| POST | `/credito` | Inserir crédito |
-| POST | `/troco` | Devolver saldo |
-| POST | `/pedidos` | Criar pedido |
-| GET | `/pedidos/{id}` | Consultar preparo |
-| POST | `/pedidos/{id}/cancelar` | Cancelar em preparo |
-| POST | `/operador/login` | Obter token |
-| GET | `/operador/estoque` | Estoque e alertas |
-| POST | `/operador/estoque/reabastecer` | Repor insumo em manutenção |
-| PUT | `/operador/produtos/{id}/preco` | Alterar preço |
-| POST | `/operador/manutencao` | Entrar/sair da manutenção |
-| POST | `/operador/limpeza` | Registrar limpeza |
-| GET | `/operador/relatorio?from=...&to=...` | Vendas e faturamento por período; `from` e `to` obrigatórios, ISO 8601 (`2026-11-01T00:00:00`), inclusivos; sem fuso = UTC−03:00, `Z` e deslocamentos aceitos |
+| Método | Rota | Finalidade | Situação |
+|---|---|---|---|
+| GET | `/produtos` | Cardápio, preço, tempo e disponibilidade (estoque para uma unidade e 1 copo; crédito e estado não contam) | planejada |
+| GET | `/status` | Estado e crédito | planejada |
+| POST | `/credito` | Inserir crédito | planejada |
+| POST | `/troco` | Devolver saldo | planejada |
+| POST | `/pedidos` | Criar pedido | planejada |
+| GET | `/pedidos/{id}` | Consultar preparo | planejada |
+| POST | `/pedidos/{id}/cancelar` | Cancelar em preparo | planejada |
+| POST | `/operador/login` | Obter token | implementada (#12) |
+| GET | `/operador/estoque` | Estoque e alertas | planejada |
+| POST | `/operador/estoque/reabastecer` | Repor insumo em manutenção | planejada |
+| PUT | `/operador/produtos/{id}/preco` | Alterar preço | planejada |
+| POST | `/operador/manutencao` | Entrar/sair da manutenção | planejada |
+| POST | `/operador/limpeza` | Registrar limpeza | planejada |
+| GET | `/operador/relatorio?from=...&to=...` | Vendas e faturamento por período; `from` e `to` obrigatórios, ISO 8601 (`2026-11-01T00:00:00`), inclusivos; sem fuso = UTC−03:00, `Z` e deslocamentos aceitos | planejada |
 
 ## Regras de negócio
 | Regra | Resumo |
@@ -195,15 +199,15 @@ Rotas sugeridas pelo PDF; nenhuma está implementada (só `/docs` e `/openapi.js
 Tabelas de receitas, capacidades, [decisões de interpretação](docs/requisitos.md#decisões-de-interpretação-25112026) e questões em aberto: [requisitos](docs/requisitos.md).
 
 ## Códigos de erro
-Contrato implementado na #18 (PR #32, em revisão), conforme o [ADR 0003](docs/adr/0003-modelo-de-erros.md) e o adendo de 29/11; cada rota do PDF documenta no OpenAPI os códigos que devolve. Todo erro tem o corpo `{"erro": "CODIGO", "mensagem": "..."}`. Erros de validação trazem também `detalhes`, uma lista de `{"campo": "...", "motivo": "CODIGO"}` com motivos de uma lista fechada (ex.: `CAMPO_OBRIGATORIO`, `CASAS_DECIMAIS`). 503 é usado só para chamadas do cliente com a máquina indisponível; o operador no estado errado recebe 409.
+Contrato implementado na #18 (PR #32), conforme o [ADR 0003](docs/adr/0003-modelo-de-erros.md) e o adendo de 29/11; cada rota do PDF documenta no OpenAPI os códigos que devolve. Todo erro tem o corpo `{"erro": "CODIGO", "mensagem": "..."}`. Erros de validação trazem também `detalhes`, uma lista de `{"campo": "...", "motivo": "CODIGO"}` com motivos de uma lista fechada (ex.: `CAMPO_OBRIGATORIO`, `CASAS_DECIMAIS`). 503 é usado só para chamadas do cliente com a máquina indisponível; o operador no estado errado recebe 409.
 
 | HTTP | `erro` | Quando |
 |---|---|---|
 | 400 | `DADOS_INVALIDOS` | Açúcar fora de 0–3, valor de crédito não aceito, mais de duas casas decimais, preço ≤ 0, campo ausente, `from`/`to` ausente ou inválido |
 | 400 | `LIMITE_CREDITO_EXCEDIDO` | Inserção levaria o crédito acima de R$ 50,00; rejeitada inteira, saldo inalterado |
 | 400 | `DADOS_INVALIDOS` com `detalhes` | Erro de validação da requisição: um item `{campo, motivo}` por problema |
-| 401 | `NAO_AUTORIZADO` | Token do operador ausente, inválido ou expirado |
-| 401 | `CREDENCIAIS_INVALIDAS` | Login com usuário ou senha errados |
+| 401 | `NAO_AUTORIZADO` | Token do operador ausente, inválido ou expirado; resposta com `WWW-Authenticate: Bearer` |
+| 401 | `CREDENCIAIS_INVALIDAS` | Login com usuário ou senha errados; resposta com `WWW-Authenticate: Bearer` |
 | 402 | `CREDITO_INSUFICIENTE` | Crédito não cobre o preço |
 | 404 | `PRODUTO_NAO_ENCONTRADO` / `PEDIDO_NAO_ENCONTRADO` | Bebida ou pedido inexistente |
 | 404 | `NAO_ENCONTRADO` | Rota inexistente |

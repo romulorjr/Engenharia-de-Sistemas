@@ -1,13 +1,13 @@
 # Arquitetura
 
-Status: atualizado em 29/11/2026 com o código da #18. A parte "Implementado" descreve o código atual; a parte "Planejado" orienta as próximas issues e deve virar código ou ser corrigida.
+Status: atualizado em 30/11/2026 com o código de #18, #4 (partes 1 e 2) e #12. A parte "Implementado" descreve o código atual; a parte "Planejado" orienta as próximas issues e deve virar código ou ser corrigida.
 
-## Implementado (#2, #3, #18, #4 parte 1)
-Atualizado em 29/11/2026 com o código da #18 (PR #32) e em 30/11/2026 com a parte 1 da #4 (branch `feature/banco-esquema-inicializacao`).
+## Implementado (#2, #3, #18, #4 partes 1 e 2, #12)
+Atualizado em 29/11/2026 com o código da #18 (PR #32) e em 30/11/2026 com a #4 (PRs #41 e #45) e a #12 (PR #40 e este).
 
 ```mermaid
 flowchart LR
-  Uvicorn["uvicorn --factory"] --> CreateApp["api.app.create_app(settings)"]
+  Uvicorn["uvicorn --factory"] --> CreateApp["api.app.create_app(settings, clock)"]
   TestClient["TestClient (testes)"] --> CreateApp
   CreateApp --> FastAPI["FastAPI: /docs, /openapi.json"]
   CreateApp --> Settings["config.Settings"]
@@ -19,6 +19,12 @@ flowchart LR
   Handlers --> Resp
   Money["api.money: ReaisEntrada, ReaisSaida"] --> Handlers
   DomainErr --> Brl["domain.money.format_brl"]
+  CreateApp --> Routers["api.routes.ROUTERS: login"]
+  Routers --> Tokens["api.auth.TokenService"]
+  CreateApp --> Clock["services.clock.Clock (app.state.clock)"]
+  Tokens --> Clock
+  Deps["api.dependencies: require_operator, get_clock"] --> Tokens
+  Handlers --> Auth401["401 NAO_AUTORIZADO / CREDENCIAIS_INVALIDAS"]
   Init["persistence.initialization.initialize_database(engine)"] --> Engine["persistence.database.create_engine_from(url)"]
   Init --> Mig["Alembic: migrations/env.py, versions/0001_initial_schema"]
   Engine --> Banco[("SQLite: maquina, reservatorio")]
@@ -29,7 +35,10 @@ flowchart LR
 - `api.app.create_app` é o ponto de composição: recebe `Settings` (ou lê do ambiente), define `MoneyJSONResponse` como resposta padrão, registra os tradutores de exceção e o OpenAPI ajustado. As próximas issues registram aqui routers e a unidade de trabalho (#4).
 - `domain.errors` define as exceções que os serviços vão lançar; `api.errors` é o único lugar que as traduz para status e `erro` (ADR 0003). O domínio não conhece HTTP.
 - `api.money` converte reais (JSON) em centavos na entrada e centavos em reais na saída; `MoneyJSONResponse` escreve todo `float` com duas casas (ADR 0007).
-- `config.Settings` é imutável; `InvalidSettingsError` impede a inicialização com variável vazia.
+- `config.Settings` é imutável; `InvalidSettingsError` impede a inicialização com variável vazia ou sem `OPERADOR_USUARIO`, `OPERADOR_SENHA` e `JWT_SECRET` (#12).
+- `services.clock.Clock` é a única fonte da hora; `create_app(settings, *, clock)` guarda o relógio em `app.state.clock` e os testes passam um relógio falso (ADR 0006).
+- `api.auth.TokenService` emite e confere o JWT HS256 de 1 hora (ADR 0004); `api.dependencies.require_operator` protege as rotas `/operador/*`; `api.routes.ROUTERS` lista os routers que `create_app` inclui. Cada módulo de rota recebe dependências do FastAPI e chama um serviço; regras ficam em `services`/`domain`.
+- `api.schemas.ApiModel` converte nomes para camelCase no JSON; `api.time.format_instant` escreve instantes com deslocamento −03:00 e precisão de segundos (contrato C-12).
 - `persistence.database.create_engine_from(url)` cria o engine do SQLite com chaves estrangeiras, espera de 5 s por bloqueio e `BEGIN IMMEDIATE` em toda transação (receita do SQLAlchemy para pysqlite, ADR 0002). `persistence.initialization.initialize_database(engine)` aplica as migrações numa única transação; a `0001` cria `maquina` e `reservatorio` e grava a carga do EST01. Ninguém chama `initialize_database` ainda: `create_app` passa a chamá-la na parte 3 da #4, junto com a unidade de trabalho.
 - `domain.machine` (`EstadoMaquina`, `Maquina`, `MAQUINA_INICIAL`) e `domain.stock` (`ItemEstoque`, `CAPACIDADES`) são os tipos que os repositories vão devolver.
 - `services` existe como pacote vazio, com a responsabilidade descrita na docstring.
