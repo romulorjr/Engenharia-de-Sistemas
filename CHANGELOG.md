@@ -17,6 +17,8 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Issue #33 "Interface web de demonstração" (extra, M5, bloqueada até o fluxo do cliente); linha P28 no backlog (#33).
 - Seção "Divisão de trabalho — quadro por título" em `docs/plano-de-projeto.md`: issues abertas por título, milestone, dependências por título, tamanho e regras de negócio; regra de usar títulos como chave registrada no steering (#31).
 - ADR 0007 (saída monetária no JSON): tipo `Reais` serializado como número, `MoneyJSONResponse` com duas casas, `float` só para dinheiro, teste de corpo bruto por rota; registra a limitação conhecida da entrada (#18).
+- Specs da onda 2, em rascunho para aprovação, com interfaces públicas, mudanças no modelo de dados, contrato HTTP e lista exata de testes (86, um critério por teste): `.kiro/specs/5-cardapio-disponibilidade/`, `7-credito-limites/`, `9-aceitar-pedido/`, `10-concluir-preparo/`, `11-cancelar-pedido/` e `13-manutencao/`; índice em `docs/specs/wave-2/README.md` (#5, #7, #9, #10, #11, #13).
+- ADR 0008 (Proposto): controle de estados com enum e tabela de transições em `domain/state.py`, sem padrão State (#9, #10).
 - Adendo ao ADR 0003: `METODO_NAO_PERMITIDO` (405), `ERRO_INTERNO` (500, sem detalhes internos no corpo) e formato de `detalhes` como `{campo, motivo}` (#18).
 - Adendo ao ADR 0001: execução com um único processo, por causa das migrações na inicialização, com aviso se `WEB_CONCURRENCY` > 1 (#4).
 - Schema `DetalheErro` com `motivo` em lista fechada no contrato parcial `docs/api/openapi.yaml` (#18).
@@ -66,6 +68,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Specs de #4 e #18 aprovadas com as respostas do responsável de 29/11: esquema mínimo, cardápio como constantes, aviso de workers (#4); opção B da saída monetária, códigos 405/500, nomes das cinco exceções restantes, `detalhes` estruturado, teto de 10¹⁴ centavos na entrada (#18).
 - ADR 0005: ponteiro para o ADR 0007, que substitui a parte de saída (#18).
 - Proteção de `main`: ruleset como fonte única desde 29/11/2026, sem bypass e com o check `testes-e-analise`; proteção clássica removida; `docs/configuracao-github.md`, README, steering e CONTEXT descrevem o estado final (#27).
+- Índice de ADRs: 0008 proposto; o tema "controle de estados" deixa de estar só pendente (#10).
 - README: códigos 404 de rota, 405 e 500, formato de `detalhes`, regra de um único processo (#4, #18).
 - Labels do plano aplicadas a todas as issues planejadas, incluindo #30 e #31 (#27).
 - Nomenclatura: exceções de domínio em português com sufixo `Error`; exceções técnicas em inglês; regra N818 do Ruff mantida (CONTEXT, steering) (#18).
