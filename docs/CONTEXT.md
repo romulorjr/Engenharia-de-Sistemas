@@ -78,7 +78,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P06] Consultar estoque e alertas (#6):** sem spec.
 
-**[P07] Inserir crédito e validar limites (#7):** spec em `main` (dona de `GET /status`, decidido em 30/11); código ainda não iniciado.
+**[P07] Inserir crédito e validar limites (#7):** parte 1 (domínio: denominações, estado, limite, `exigir_pronta`) em PR; parte 2 (esboço de `atualizar_preparo`, `CreditoService`, `POST /credito`, `GET /status`) depois da [P04] parte 3b e da [P12] parte 2. Dona de `GET /status` (decidido em 30/11).
 
 **[P08] Devolver troco (#8):** sem spec.
 
