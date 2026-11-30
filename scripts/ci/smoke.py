@@ -1,5 +1,8 @@
 """Teste de fumaça: a API inicia com uvicorn e responde 200 em /openapi.json.
 
+O banco fica numa pasta temporária, a menos que ``MAQUINA_CAFE_DATABASE_URL``
+esteja definida, para não criar ``maquina_cafe.db`` na pasta da CI (#4).
+
 Uso, na raiz do repositório e com o projeto instalado: ``python scripts/ci/smoke.py``.
 Falha (código 1) se não houver resposta 200 em até 15 segundos e mostra a saída
 do servidor.
@@ -9,6 +12,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -50,7 +54,9 @@ def main() -> int:
     port = free_port()
     command = [sys.executable, "-m", "uvicorn", APP, "--factory"]
     command += ["--host", "127.0.0.1", "--port", str(port)]
-    env = {**SMOKE_ENV, **os.environ}
+    pasta = tempfile.mkdtemp(prefix="fumaca-")
+    banco = {"MAQUINA_CAFE_DATABASE_URL": f"sqlite:///{os.path.join(pasta, 'fumaca.db')}"}
+    env = {**SMOKE_ENV, **banco, **os.environ}
     process = subprocess.Popen(
         command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env
     )

@@ -10,6 +10,7 @@ from maquina_cafe.config import (
     JWT_SECRET_ENV,
     OPERADOR_SENHA_ENV,
     OPERADOR_USUARIO_ENV,
+    WEB_CONCURRENCY_ENV,
     InvalidSettingsError,
     Settings,
 )
@@ -78,3 +79,12 @@ def test_settings_repr_hides_password_and_secret(settings):
 def test_settings_is_immutable(settings):
     with pytest.raises(dataclasses.FrozenInstanceError):
         settings.database_url = "sqlite:///alterado.db"  # type: ignore[misc]
+
+
+@pytest.mark.parametrize(
+    ("valor", "esperado"), [("2", 2), ("1", 1), ("", None), ("abc", None), (None, None)]
+)
+def test_settings_reads_web_concurrency(valor, esperado):
+    """ADR 0001 (adendo de 29/11): inteiro ou None; nunca impede a inicialização."""
+    environ = dict(BASE) if valor is None else {**BASE, WEB_CONCURRENCY_ENV: valor}
+    assert Settings.from_env(environ).web_concurrency == esperado

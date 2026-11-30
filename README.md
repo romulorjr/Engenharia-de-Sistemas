@@ -50,12 +50,15 @@ src/maquina_cafe/
   domain/money.py       format_brl para mensagens
   domain/machine.py     EstadoMaquina, Maquina, MAQUINA_INICIAL (#4)
   domain/stock.py       ItemEstoque, CAPACIDADES do EST01 (#4)
-  services/             regras de negócio e transações (vazio)
+  services/             regras de negócio e transações
   domain/               entidades, receitas, estados (erros, dinheiro, máquina e estoque por enquanto)
-  persistence/          database.py (SQLite com BEGIN IMMEDIATE), models.py, initialization.py, migrations/ (Alembic, 0001_initial_schema) (#4); repositories na parte 3
+  persistence/          database.py (SQLite com BEGIN IMMEDIATE), models.py, initialization.py, migrations/ (Alembic, 0001_initial_schema),
+                        repositories.py, unit_of_work.py (SqlAlchemyUnitOfWork), runtime.py (Database) (#4)
+  services/unit_of_work.py  UnitOfWork, repositories e UnitOfWorkFactory como Protocols (#4)
 alembic.ini             CLI do Alembic (#4); a URL vem de MAQUINA_CAFE_DATABASE_URL
 tests/
   conftest.py           fixtures settings, clock (FakeClock) e operator_env (#12)
+  integration/conftest.py  client, auth_headers (#12) e uow_factory (#4)
   unit/                 config, camadas, scripts de CI, exceções, dinheiro, mapeamento de erros
   integration/          inicialização, contrato de erros, dinheiro via HTTP, OpenAPI, banco e migrações (#4)
 docs/
@@ -110,7 +113,7 @@ uvicorn maquina_cafe.api.app:create_app --factory --reload
 
 Swagger em <http://127.0.0.1:8000/docs> e OpenAPI em <http://127.0.0.1:8000/openapi.json>. Nesta versão só existem essas rotas.
 
-**Um único processo.** Execute o uvicorn sem `--workers` (ou com `--workers 1`) e sem `WEB_CONCURRENCY` maior que 1. A partir da #4, a API aplica as migrações do banco ao iniciar, e isso supõe um processo só ([ADR 0001, adendo de 29/11](docs/adr/0001-escolha-da-stack.md#adendo-de-29112026--um-único-processo)). A aplicação avisa no log quando `WEB_CONCURRENCY` > 1, mas não consegue detectar `--workers N` na linha de comando.
+**Um único processo.** Execute o uvicorn sem `--workers` (ou com `--workers 1`) e sem `WEB_CONCURRENCY` maior que 1. A API aplica as migrações do banco ao iniciar (#4), e isso supõe um processo só ([ADR 0001, adendo de 29/11](docs/adr/0001-escolha-da-stack.md#adendo-de-29112026--um-único-processo)). A aplicação avisa no log quando `WEB_CONCURRENCY` > 1, mas não consegue detectar `--workers N` na linha de comando.
 
 Configuração por variável de ambiente ([.env.example](.env.example)); a aplicação não lê arquivos `.env`. Defina as variáveis no mesmo terminal, antes do `uvicorn`:
 
@@ -138,7 +141,7 @@ $env:JWT_SECRET = python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
 ### Banco de dados e migrações
-O banco é um arquivo SQLite. Com a URL padrão, `maquina_cafe.db` fica na pasta onde o comando é executado. O esquema muda só por migrações Alembic em `src/maquina_cafe/persistence/migrations/versions/`, numeradas (`0001_initial_schema`; `0002` reservada para preços, #5; `0003` para pedidos, #9; [contrato C-02](docs/contratos/wave-2.md#c-02--esquema-migrações-e-inicialização)). Comandos na raiz do repositório, com o ambiente ativado; eles leem só `MAQUINA_CAFE_DATABASE_URL`, sem as variáveis do operador:
+O banco é um arquivo SQLite. Com a URL padrão, `maquina_cafe.db` fica na pasta onde o comando é executado. A API cria o arquivo e aplica as migrações pendentes ao iniciar; na primeira vez, a máquina fica PRONTA, sem crédito e com os seis reservatórios cheios (EST01). Se a pasta do banco não existir, a API não inicia e a mensagem mostra a URL. O esquema muda só por migrações Alembic em `src/maquina_cafe/persistence/migrations/versions/`, numeradas (`0001_initial_schema`; `0002` reservada para preços, #5; `0003` para pedidos, #9; [contrato C-02](docs/contratos/wave-2.md#c-02--esquema-migrações-e-inicialização)). Comandos na raiz do repositório, com o ambiente ativado; eles leem só `MAQUINA_CAFE_DATABASE_URL`, sem as variáveis do operador:
 
 ```bash
 alembic upgrade head                                 # aplica as migrações pendentes

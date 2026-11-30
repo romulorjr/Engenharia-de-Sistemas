@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from maquina_cafe.api.app import create_app
 from maquina_cafe.config import Settings
+from maquina_cafe.services.unit_of_work import UnitOfWorkFactory
 
 
 @pytest.fixture
@@ -23,3 +24,13 @@ def auth_headers(client: TestClient, settings: Settings) -> dict[str, str]:
     resposta = client.post("/operador/login", json=credenciais)
     assert resposta.status_code == 200, resposta.text
     return {"Authorization": f"Bearer {resposta.json()['token']}"}
+
+
+@pytest.fixture
+def uow_factory(client: TestClient) -> UnitOfWorkFactory:
+    """Unidades de trabalho no banco de teste já inicializado pelo ``client`` (contrato C-03).
+
+    Use para preparar o estado antes da requisição (crédito, estoque, estado) e para
+    conferir o banco depois dela.
+    """
+    return client.app.state.unit_of_work_factory
