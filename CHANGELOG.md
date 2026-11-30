@@ -23,6 +23,8 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Registro da lacuna de governança dos PRs #26 e #28 (mesclados sem revisão) em `docs/contributions.md` e `docs/configuracao-github.md`, com pedido de revisão retroativa (#1, #27).
 - Comando de verificação do ruleset em `docs/configuracao-github.md`, testado contra o ruleset atual e contra `ruleset-main.json`, com os critérios para fechar a #27 (#27).
 - Aplicação base instalável: `pyproject.toml` (Python ≥ 3.12, dependências diretas fixadas), pacote `maquina_cafe` com as camadas `api`, `services`, `domain` e `persistence`, `config.Settings` lido de `MAQUINA_CAFE_DATABASE_URL` (valor vazio rejeitado com `InvalidSettingsError`), fábrica `api.app.create_app` sem efeito na importação, Swagger em `/docs`, `.env.example` (#2).
+- Autenticação do operador, parte 1 (#12, ADR 0004): `Settings` passa a exigir `OPERADOR_USUARIO`, `OPERADOR_SENHA` e `JWT_SECRET` (≥ 32 bytes; senha e segredo fora do `repr`); relógio injetável `services/clock.py` (`Clock`, `SystemClock`); `api/auth.py` com `TokenService` (login HS256 válido por 1 h, verificação de assinatura, `sub` e expiração pelo relógio injetado) e as exceções `AuthenticationError`, `InvalidCredentialsError`, `InvalidTokenError`; `create_app(settings, *, clock)`; dependência `pyjwt==2.15.1`. Rota de login e rotas protegidas na parte 2 (#12).
+- Spec da #12 (`.kiro/specs/12-autenticar-operador/`) e testes `tests/unit/test_auth.py`, `FakeClock` e fixtures `clock`, `settings`, `operator_env` em `tests/conftest.py` (#12).
 - Testes unitários da configuração e testes de integração da inicialização (`test_app_startup` e outros 4) (#2).
 - CI no GitHub Actions (`.github/workflows/ci.yml`, job `testes-e-analise`, Python 3.12): Ruff lint e formatação, pytest com cobertura de linhas e ramos ≥ 75%, Radon (falha em CC classe D+ e MI abaixo de A, aviso em CC classe C), teste de fumaça com uvicorn, resumo do job e artefato `relatorios-qualidade` (#3).
 - `scripts/ci/radon_gate.py`, `scripts/ci/smoke.py`, `scripts/ci/summary.py` e seus testes; teste de camadas `tests/unit/test_architecture.py` (#3).
@@ -67,6 +69,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Plano, README e matriz de rastreabilidade com o re-escopo de M1 e #30 em M4 (#31, #30).
 - README: seções Executar localmente (Linux/macOS e PowerShell), Testes e Análise estática com os comandos da CI; estrutura de pastas e status de 27/11 (#2, #3).
 - `.github/branch-protection-main.json` passa a exigir o check `testes-e-analise` do app GitHub Actions (alternativa ao ruleset) (#27).
+- A API não inicia sem as três variáveis do operador; `.env.example`, README (Executar localmente, com comandos Linux/macOS e PowerShell) e o teste de fumaça (`scripts/ci/smoke.py`) passam a defini-las (#12).
 - `docs/configuracao-github.md` registra o ruleset criado pelo responsável e como completá-lo (#27).
 - `.gitignore` inclui os relatórios gerados pela CI (#3).
 - Mensagens de commit passam a ser em inglês a partir de 27/11/2026 (steering, plano, README) (#2).
