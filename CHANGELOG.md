@@ -10,6 +10,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - `docs/kickoff.md`: quem pode começar o quê na onda 2, com estratégia (code now, code against contract, spec now, docs now), arquivo inicial, critério de aceite, branch e contratos de cada issue; convenções de branch e PR, uso do Kiro e rotina diária de revisão (#1).
 - Registro dos sete PRs da rodada de 30/11 (#38 a #44) em `docs/contributions.md` e no CONTEXT, com a ordem de merge, os bloqueios de revisão e o risco de M2 (#1).
 - Contrato de erros da API (#18): exceções de domínio em `domain/errors.py` (`DomainError` e 12 subclasses); `api/errors.py` com `ERROR_MAP`, tradutores para erros de domínio, validação (400 `DADOS_INVALIDOS` com `detalhes` `{campo, motivo}`), 404 `NAO_ENCONTRADO`, 405 `METODO_NAO_PERMITIDO` e 500 `ERRO_INTERNO` sem detalhes internos; `error_responses` para documentar os erros de cada rota (#18).
+- Cardápio, parte 1 (#5, CAT01, RN10, contrato C-08): `domain/catalog.py` com `Receita`, `CARDAPIO` (cinco bebidas do PDF, ids 1 a 5), `PORCAO_ACUCAR_G`, `MAX_PORCOES_ACUCAR`, `obter_receita` (`ProdutoNaoEncontradoError`), `consumo` (receita + açúcar + 1 copo) e `disponivel` (D-Q3); testes `tests/unit/test_catalog.py` (#5).
 - Dinheiro na API (#18, ADRs 0005 e 0007): `ReaisEntrada` (reais → centavos, com motivos de recusa) e `ReaisSaida` (centavos → reais), `MoneyJSONResponse` como resposta padrão com duas casas decimais, `format_brl` para mensagens (#18).
 - OpenAPI ajustado ao contrato: 400 `Erro` no lugar do 422 padrão do FastAPI, 422 declarados pelas rotas mantidos, `DetalheErro` com `motivo` em lista fechada (#18).
 - 173 testes novos (unitários e de integração) para a #18; cobertura continua em 100% (#18).
@@ -26,6 +27,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Verificação da proteção de `main` registrada em `docs/configuracao-github.md` e na #27 (#27).
 - Specs da #4 (`.kiro/specs/4-banco-inicializacao/`) e da #18 (`.kiro/specs/18-contrato-erros/`), em rascunho para revisão no PR #32; nenhum código (#4, #18).
 - Issue #31 com o re-escopo de M1: #4 e #18 passam para M2 (#31).
+- Seção "Andamento por issue" em `docs/CONTEXT.md`, uma linha por issue (#1).
 - Rascunhos dos entregáveis: `docs/api/openapi.yaml` com as 14 rotas do PDF (`x-status: planned`, `x-issue`, `x-spec`), corpos, erros e exemplos (E02); `docs/documento-de-projeto.md`, primeiro rascunho completo com Repository/Unit of Work, State (não aplicado; ADR 0008), Strategy e Factory (não aplicados), relógio injetado, diagrama de componentes e de estados em Mermaid (E04); modelos de declaração individual em `docs/contribuicoes/` para os cinco integrantes (E06) (#21, #23, #34).
 - Registro da lacuna de governança dos PRs #26 e #28 (mesclados sem revisão) em `docs/contributions.md` e `docs/configuracao-github.md`, com pedido de revisão retroativa (#1, #27).
 - Comando de verificação do ruleset em `docs/configuracao-github.md`, testado contra o ruleset atual e contra `ruleset-main.json`, com os critérios para fechar a #27 (#27).
@@ -66,6 +68,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Seção "Como executar" em `docs/configuracao-github.md`, com pré-requisitos (GitHub CLI com papel Admin, PowerShell 7) e comandos (#27).
 
 ### Changed
+- Decisões do responsável de 30/11 registradas: `GET /status` na #7, `GET /pedidos/{id}` na #10, instantes com −03:00 e segundos, `services/preparation.py`, interface web (#33) no produto final; specs da onda 2 aprovadas e ADR 0008 aceito (CONTEXT, specs, contratos, OpenAPI, plano, índice de ADRs) (#7, #10, #33).
 - Branches passam a usar um resumo do título da issue, sem número (steering, README, plano); steering ganha a seção "Onda 2" sobre kickoff e contratos; CONTEXT registra o plano de execução paralela de 30/11 (#1).
 - `create_app` registra o contrato de erros, a resposta padrão com dinheiro em duas casas e o OpenAPI ajustado (#18).
 - ADR 0007: nota de implementação sobre os dois tipos de dinheiro (#18).

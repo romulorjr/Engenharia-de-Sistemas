@@ -1,6 +1,6 @@
 # ADR 0008 — Controle de estados da máquina: enum + tabela de transições
 
-Data: 30/11/2026. Status: **Proposto** (aguarda confirmação do responsável; proposto nas specs da onda 2).
+Data: 30/11/2026. Status: **Aceito** em 30/11/2026: PR #42 aprovado por outro integrante (pedro-henryk), regra 3 de `docs/adr/README.md`; specs da onda 2 confirmadas pelo responsável.
 Requisitos: RN02, RN04, RN05, RN07, RN08, ENG-DOC (decisão sobre padrão de projeto). Issues: #9 (implementa), #10 (dona do tema na lista de ADRs pendentes), #11, #13, #15, #34 (documento de projeto). PR: `docs/specs/wave-2`.
 
 ## Contexto

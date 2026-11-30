@@ -138,7 +138,7 @@ Critérios do quadro:
 
 Notas:
 - [P18] Padronizar validação e erros da API está em `main` desde 30/11 (PR #32). [P04] está em implementação pelo agente, em duas partes: esquema e inicialização; unidade de trabalho e integração com a aplicação.
-- Rotas sem issue dona no plano original, atribuídas por proposta do agente em 29/11/2026, a confirmar: `GET /status` em [P07] Inserir crédito e validar limites; `GET /pedidos/{id}` em [P10] Concluir preparo e controlar estados. As specs da onda 2 já as incluem.
+- Rotas sem issue dona no plano original, atribuídas pelo responsável em 30/11/2026: `GET /status` em [P07] Inserir crédito e validar limites (#7) e `GET /pedidos/{id}` em [P10] Concluir preparo e controlar estados (#10).
 - Divisões aplicadas em 30/11/2026, pela regra de re-escopo:
   - [P21] fica com E02 (OpenAPI e Postman); E04 foi para Documento de projeto e diagrama (E04) ([#34](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/34)).
   - [P23] fica com E05 e E06; E07 foi para Vídeo de demonstração (E07) ([#35](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/35)).

@@ -69,6 +69,55 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, 11:00: 
 
 **Prazos:** em 30/11 faltam 9 dias para 09/12. M2 vence em 01/12 e **não será cumprida**: das 8 issues, só a #18 está em `main`; a #4 tem a parte 1 de 3 em PR, e as seis do fluxo do cliente têm spec, mas não código. Caminho mais longo: [P04] (3 PRs) → [P05] → [P09] → [P10] → [P11]/[P15] → [P19], cada passo com uma aprovação.
 
+## Andamento por issue
+Uma linha por issue, separada por linha em branco: cada PR altera só a linha da própria issue (evita conflito entre PRs paralelos). Título da issue como chave. Situação em 30/11/2026, depois do merge dos PRs #38 a #44.
+
+**[P04] Criar banco, migrações e inicialização idempotente (#4):** parte 1 em `main` ([#41](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/41)); parte 2 (CLI, modelos) em PR [#45](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/45); partes 3a (unidade de trabalho) e 3b (`create_app` com banco) em branch, PR depois do #45.
+
+**[P05] Implementar cardápio e disponibilidade (#5):** parte 1 (domínio: receitas, consumo, disponibilidade) em PR; parte 2 (preço no banco, migração `0002`, `GET /produtos`) depois da [P04] parte 3b e da [P12] parte 2.
+
+**[P06] Consultar estoque e alertas (#6):** sem spec.
+
+**[P07] Inserir crédito e validar limites (#7):** spec em `main` (dona de `GET /status`, decidido em 30/11); código ainda não iniciado.
+
+**[P08] Devolver troco (#8):** sem spec.
+
+**[P09] Aceitar pedido e debitar atomicamente (#9):** spec em `main`; código ainda não iniciado.
+
+**[P10] Concluir preparo e controlar estados (#10):** spec em `main` (dona de `GET /pedidos/{id}`, decidido em 30/11); código ainda não iniciado.
+
+**[P11] Cancelar pedido sem repor ingredientes (#11):** spec em `main`; código ainda não iniciado.
+
+**[P12] Autenticar e autorizar operador (#12):** parte 1 em `main` ([#40](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/40)); parte 2 (login, `require_operator`) em PR [#46](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/46).
+
+**[P13] Entrar e sair da manutenção (#13):** spec em `main`; código ainda não iniciado.
+
+**[P14] Reabastecer reservatórios (#14):** sem spec.
+
+**[P15] Registrar limpeza obrigatória (#15):** sem spec; inclui RN07 desde 30/11 (#37).
+
+**[P16] Alterar preço de bebida (#16):** sem spec.
+
+**[P17] Consultar relatório por período (#17):** sem spec.
+
+**[P19] Validar persistência e recuperação (#19):** sem spec.
+
+**Testar pedidos concorrentes com conexões independentes (#36):** bloqueada até a [P09].
+
+**[P20] Consolidar testes de caixa-preta e relatório de qualidade (#20):** relatório de qualidade atualizado a cada PR; documento de caixa-preta ainda não iniciado.
+
+**[P21] Documentar API, arquitetura e padrões (#21):** contrato das 14 rotas em `main` (#44); coleção Postman ainda não iniciada.
+
+**Documento de projeto e diagrama (E04) (#34):** rascunho completo em `main` (#44).
+
+**[P23] Reunir contribuições, declarações e vídeo (#23):** modelos por integrante em `main` (#44); nenhum preenchido.
+
+**Vídeo de demonstração (E07) (#35):** não iniciado.
+
+**Interface web de demonstração (#33):** sem spec; começa depois do fluxo do cliente estável (decisão de 30/11).
+
+**[P24] Auditar e entregar os sete artefatos (#24):** não iniciado.
+
 ## Próximos passos
 1. Integrantes: aprovar e mesclar na ordem: #38 (kickoff) → #39 (divisões) → #42 e #43 (specs e contratos) → #44 (rascunhos) → #40 ([P12] parte 1) → #41 ([P04] parte 1). Revisor do dia pelo rodízio do [kickoff](kickoff.md#rotina-diária). Depois de cada merge, a branch do próximo PR precisa ser atualizada e reaprovada (ruleset "strict" e "dismiss stale").
 2. Responsável: marcar o #40 como "Ready for review" (o agente não consegue: API GraphQL); aprovar ou mudar as specs do #42 e o ADR 0008; responder sobre `ERRO_HTTP` e as donas de `GET /status` e `GET /pedidos/{id}`.
@@ -133,6 +182,13 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, 11:00: 
 | 29/11/2026 | Issue [#33](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/33) "Interface web de demonstração": extra, M5, `prioridade:baixa`, `status:bloqueado`; não substitui testes nem duplica regras | #33 |
 | 29/11/2026 | Tabelas de divisão de trabalho usam o título da issue como chave e o número só como referência | [plano](plano-de-projeto.md#divisão-de-trabalho--quadro-por-título-atualizado-em-29112026), steering |
 | 29/11/2026 | Proposta do agente, a confirmar: `GET /status` em [P07] e `GET /pedidos/{id}` em [P10]; o plano não atribuía essas rotas | plano, #33 |
+| 30/11/2026 | `GET /status` é da #7; `GET /pedidos/{id}` é da #10 | decisão do responsável; specs da #7 e da #10 |
+| 30/11/2026 | Instantes na API com deslocamento −03:00 e precisão de segundos | decisão do responsável; contrato C-12 |
+| 30/11/2026 | Módulo do preparo: `services/preparation.py` | decisão do responsável; contrato C-07 |
+| 30/11/2026 | Specs de [P05], [P07], [P09], [P10], [P11], [P13] aprovadas; ADR 0008 aceito (enum + tabela de transições) | PR #42, [ADR 0008](adr/0008-controle-de-estados.md) |
+| 30/11/2026 | A interface web de demonstração (#33) faz parte do produto final pretendido; a API funcional, testada e documentada continua sendo a prioridade. A interface consome só a API, sem regra de negócio, e começa depois do fluxo do cliente estável (cardápio, crédito, pedido, preparo, cancelamento, troco) | decisão do responsável; #33 |
+| 30/11/2026 | PRs #38 a #44 mesclados em `main` (#41 primeiro); atualizar a branch com `main` pela API não descartou as aprovações | este arquivo |
+| 30/11/2026 | Seção "Andamento por issue" no CONTEXT: uma linha por issue, cada PR altera só a própria | este arquivo |
 | 29/11/2026 | Implementação da #18: dois tipos de dinheiro (`ReaisEntrada`, `ReaisSaida`) em vez de um, para não confundir centavos com reais nos modelos de resposta; decisão do ADR 0007 inalterada | [design da #18](../.kiro/specs/18-contrato-erros/design.md#desvios-da-implementação-29112026) |
 | 30/11/2026 | Rodada paralela: vazão máxima sem cortar escopo nem afrouxar verificações; sete PRs no mesmo dia, ordem de merge fixa | este arquivo, [kickoff](kickoff.md) |
 | 30/11/2026 | Limite de 400 linhas por PR de código, contando src/, tests/, scripts/ e configuração (pyproject, alembic.ini, workflows), sem Markdown; acima disso, dividir antes de abrir. [P12] em 2 PRs (395 linhas na parte 1); [P04] em 3 PRs (396 na parte 1), em sequência, sem PRs empilhados | [kickoff](kickoff.md), spec da #4 (desvios) |
@@ -142,11 +198,8 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, 11:00: 
 
 **Decisões pendentes (aguardando o responsável)**
 1. `ERRO_HTTP` como código para status HTTP de erro do framework que não sejam 404 nem 405 (proposto na implementação da #18).
-2. Donas das rotas `GET /status` ([P07]) e `GET /pedidos/{id}` ([P10]), propostas pelo agente.
-3. ADR 0008 (controle de estados) e as seis specs do PR #42.
-4. Instantes da API com −03:00 e precisão de segundos (spec da [P09], contrato C-12).
-5. Distribuição das issues entre os cinco integrantes.
-6. Conteúdo do registro do checkpoint.
+2. Distribuição das issues entre os cinco integrantes.
+3. Conteúdo do registro do checkpoint.
 
 ## Bloqueios
 | Bloqueio | Efeito | Mitigação |

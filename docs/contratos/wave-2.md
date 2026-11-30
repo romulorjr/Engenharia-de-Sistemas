@@ -23,7 +23,7 @@ Fonte das assinaturas: specs em `.kiro/specs/` ([índice](../specs/wave-2/README
 | C-07 | `atualizar_preparo` | esboço [P07], corpo [P10] | spec | P07, P08, P09, P10, P11, P13, P14, P15, P19 |
 | C-08 | Cardápio, consumo, disponibilidade, preços | [P05] | spec (PR #42) | P09, P10, P11, P16, P17 |
 | C-09 | Crédito e guarda do cliente | [P07] | spec (PR #42) | P08, P09 |
-| C-10 | Tabela de transições de estado | [P09] | spec (PR #42), ADR 0008 proposto | P10, P11, P13, P15 |
+| C-10 | Tabela de transições de estado | [P09] | spec, ADR 0008 aceito | P10, P11, P13, P15 |
 | C-11 | Pedido, aceite, repository, `POST /pedidos` | [P09] | spec (PR #42) | P10, P11, P17, P19, #36 |
 | C-12 | Formato dos instantes na API | [P12] parte 2 | em branch | P09, P10, P11, P17 |
 | C-13 | Conclusão do preparo e `GET /pedidos/{id}` | [P10] | spec (PR #42) | P11, P15, P19 |
@@ -283,7 +283,7 @@ def exigir_pronta(estado: EstadoMaquina) -> None: ...
 ```
 **Risco se mudar:** `exigir_pronta` define os códigos 409/503 do cliente em `POST /credito` e `POST /pedidos` (D-4a); mudar a tradução muda os dois endpoints de uma vez.
 
-## C-10 — Transições de estado (ADR 0008, proposto)
+## C-10 — Transições de estado (ADR 0008, aceito)
 Dona: [P09] Aceitar pedido e debitar atomicamente (#9). Consumidoras: [P10], [P11], [P13], [P15].
 ```python
 # domain/state.py
@@ -467,11 +467,11 @@ class CreditoService:
 | Método e rota | Dona | Contrato | Corpo de entrada → saída (sucesso) | Situação em 30/11 |
 |---|---|---|---|---|
 | `GET /produtos` | [P05] | C-08 | — → 200 `[{id, nome, preco, tempoPreparoSegundos, disponivel}]` | spec |
-| `GET /status` | [P07] (atribuição a confirmar) | C-15 | — → 200 `{estado, credito}` | spec |
+| `GET /status` | [P07] (decidido em 30/11) | C-15 | — → 200 `{estado, credito}` | spec |
 | `POST /credito` | [P07] | C-15 | `{valor}` → 200 `{credito}` | spec |
 | `POST /troco` | [P08] | C-15 | — → 200 `{valorDevolvido, credito}` | sem spec |
 | `POST /pedidos` | [P09] | C-11 | `{produtoId, acucar}` → 201 `{id, produto, acucar, status, preco, creditoRestante, previsaoTermino}` | spec |
-| `GET /pedidos/{id}` | [P10] (atribuição a confirmar) | C-13 | — → 200 `{id, produto, acucar, status, preco, previsaoTermino}` | spec |
+| `GET /pedidos/{id}` | [P10] (decidido em 30/11) | C-13 | — → 200 `{id, produto, acucar, status, preco, previsaoTermino}` | spec |
 | `POST /pedidos/{id}/cancelar` | [P11] | — | — → 200 `{id, status, valorDevolvido, credito}` | spec |
 | `POST /operador/login` | [P12] parte 2 | C-06 | `{usuario, senha}` → 200 `{token, tipo, expiraEm}` | em branch |
 | `GET /operador/estoque` | [P06] | — | — → 200 `{reservatorios: [{item, atual, capacidade, nivelBaixo}]}` (exemplo 9 do PDF) | sem spec |
