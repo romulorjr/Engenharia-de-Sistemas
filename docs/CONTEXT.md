@@ -69,6 +69,55 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, 11:00: 
 
 **Prazos:** em 30/11 faltam 9 dias para 09/12. M2 vence em 01/12 e **não será cumprida**: das 8 issues, só a #18 está em `main`; a #4 tem a parte 1 de 3 em PR, e as seis do fluxo do cliente têm spec, mas não código. Caminho mais longo: [P04] (3 PRs) → [P05] → [P09] → [P10] → [P11]/[P15] → [P19], cada passo com uma aprovação.
 
+## Andamento por issue
+Uma linha por issue, separada por linha em branco: cada PR altera só a linha da própria issue (evita conflito entre PRs paralelos). Título da issue como chave. Situação em 30/11/2026, depois do merge dos PRs #38 a #44.
+
+**[P04] Criar banco, migrações e inicialização idempotente (#4):** parte 1 em `main` ([#41](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/41)); parte 2 (CLI, modelos) em PR [#45](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/45); partes 3a (unidade de trabalho) e 3b (`create_app` com banco) em branch, PR depois do #45.
+
+**[P05] Implementar cardápio e disponibilidade (#5):** spec em `main`; código ainda não iniciado.
+
+**[P06] Consultar estoque e alertas (#6):** sem spec.
+
+**[P07] Inserir crédito e validar limites (#7):** spec em `main` (dona de `GET /status`, decidido em 30/11); código ainda não iniciado.
+
+**[P08] Devolver troco (#8):** sem spec.
+
+**[P09] Aceitar pedido e debitar atomicamente (#9):** spec em `main`; código ainda não iniciado.
+
+**[P10] Concluir preparo e controlar estados (#10):** spec em `main` (dona de `GET /pedidos/{id}`, decidido em 30/11); código ainda não iniciado.
+
+**[P11] Cancelar pedido sem repor ingredientes (#11):** spec em `main`; código ainda não iniciado.
+
+**[P12] Autenticar e autorizar operador (#12):** parte 1 em `main` ([#40](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/40)); parte 2 (login, `require_operator`) em PR [#46](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/46).
+
+**[P13] Entrar e sair da manutenção (#13):** spec em `main`; código ainda não iniciado.
+
+**[P14] Reabastecer reservatórios (#14):** sem spec.
+
+**[P15] Registrar limpeza obrigatória (#15):** sem spec; inclui RN07 desde 30/11 (#37).
+
+**[P16] Alterar preço de bebida (#16):** sem spec.
+
+**[P17] Consultar relatório por período (#17):** sem spec.
+
+**[P19] Validar persistência e recuperação (#19):** sem spec.
+
+**Testar pedidos concorrentes com conexões independentes (#36):** bloqueada até a [P09].
+
+**[P20] Consolidar testes de caixa-preta e relatório de qualidade (#20):** relatório de qualidade atualizado a cada PR; documento de caixa-preta ainda não iniciado.
+
+**[P21] Documentar API, arquitetura e padrões (#21):** contrato das 14 rotas em `main` (#44); coleção Postman ainda não iniciada.
+
+**Documento de projeto e diagrama (E04) (#34):** rascunho completo em `main` (#44).
+
+**[P23] Reunir contribuições, declarações e vídeo (#23):** modelos por integrante em `main` (#44); nenhum preenchido.
+
+**Vídeo de demonstração (E07) (#35):** não iniciado.
+
+**Interface web de demonstração (#33):** sem spec; começa depois do fluxo do cliente estável (decisão de 30/11).
+
+**[P24] Auditar e entregar os sete artefatos (#24):** não iniciado.
+
 ## Próximos passos
 1. Integrantes: aprovar e mesclar na ordem: #38 (kickoff) → #39 (divisões) → #42 e #43 (specs e contratos) → #44 (rascunhos) → #40 ([P12] parte 1) → #41 ([P04] parte 1). Revisor do dia pelo rodízio do [kickoff](kickoff.md#rotina-diária). Depois de cada merge, a branch do próximo PR precisa ser atualizada e reaprovada (ruleset "strict" e "dismiss stale").
 2. Responsável: marcar o #40 como "Ready for review" (o agente não consegue: API GraphQL); aprovar ou mudar as specs do #42 e o ADR 0008; responder sobre `ERRO_HTTP` e as donas de `GET /status` e `GET /pedidos/{id}`.
