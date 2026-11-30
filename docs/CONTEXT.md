@@ -37,9 +37,14 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, 11:00: 
 - Specs de #4 (`.kiro/specs/4-banco-inicializacao/`) e #18 (`.kiro/specs/18-contrato-erros/`) **aprovadas em 29/11** no [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) (rascunho; branch `feature/4-18-persistence-errors`, empilhada sobre o PR #29; mesclar depois do #29). Decisões registradas antes do código: ADR 0007 (saída monetária), adendo ao ADR 0003 (405, 500, `detalhes`), adendo ao ADR 0001 (um único processo), `motivo` em `docs/api/openapi.yaml`. Implementação depois da confirmação do responsável.
 - **#18 implementada em 29/11** no [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32): exceções de domínio (`domain/errors.py`), `format_brl`, contrato de erros (`api/errors.py`), dinheiro (`api/money.py`, `api/responses.py`), OpenAPI ajustado (`api/openapi.py`), registro em `create_app`. CI verde no run [46300398169](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46300398169): 219 testes (152 unitários, 67 de integração), cobertura 100% (linhas 285/285, ramos 66/66), Ruff sem erros, Radon CC média A (2,24), maior B (8), sem avisos C, MI A em todos os módulos.
 - Issue [#33](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/33) "Interface web de demonstração" criada em M5 (extra, bloqueada) e quadro de divisão de trabalho por título no [plano](plano-de-projeto.md#divisão-de-trabalho--quadro-por-título-atualizado-em-29112026).
+- **Rodada paralela de 30/11/2026** (todos os PRs abaixo aguardam 1 aprovação de outro integrante; ordem de merge na seção "Estado atual"):
+  - [#38](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/38) kickoff da onda 2 (`docs/kickoff`); [#39](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/39) quatro divisões de issue (`docs/issues-divididas`; issues #34, #35, #36 e #37);
+  - [#42](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/42) specs de [P05], [P07], [P09], [P10], [P11], [P13] e ADR 0008 proposto; [#43](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/43) contratos C-01 a C-15; [#44](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/44) rascunhos de E02 (OpenAPI das 14 rotas), E04 (documento de projeto) e E06 (modelos de declaração);
+  - [#40](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/40) [P12] parte 1 (configuração, relógio, `TokenService`), rascunho, CI verde: 254 testes, 100%; [#41](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/41) [P04] parte 1 (conexão, migração `0001`, inicialização), CI verde: 243 testes, 100%.
+  - Verificação do SQLAlchemy 2.1.9: a receita `BEGIN IMMEDIATE` da spec da #4 continua válida; o teste de bloqueio foi corrigido (desvios na spec da #4).
 
 **Não existe ainda**
-- Regras RN01–RN12, endpoints do PDF, banco e migrações (#4), coleção Postman.
+- Regras RN01–RN12, endpoints do PDF, banco em uso pela aplicação (#4 parte 3), coleção Postman. Nada da rodada de 30/11 está em `main` antes das aprovações.
 - Commits de um único autor humano (romulorjr). Revisões: uma (pedro-henryk, PR #29); #26 e #28 ainda sem revisão retroativa.
 
 **Situação frente à especificação**
@@ -50,27 +55,27 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, 11:00: 
 | Estados PRONTA / PREPARANDO / AGUARDANDO_LIMPEZA / MANUTENCAO | Não implementados |
 | Persistência | Não implementada; SQLAlchemy + Alembic decididos (ADR 0002); spec da #4 aprovada |
 | Validação e erros padronizados | Implementados na #18 (PR #32, em revisão), com rotas de teste; cada rota do PDF usará o contrato |
-| Swagger/OpenAPI ou Postman | Swagger da aplicação base em `/docs`; contrato parcial planejado em `docs/api/openapi.yaml` |
+| Swagger/OpenAPI ou Postman | Swagger da aplicação base em `/docs`; contrato planejado das 14 rotas em `docs/api/openapi.yaml` no PR #44 |
 | Testes e cobertura ≥ 75% | 219 testes na CI do PR #32, cobertura 100% do código atual (aplicação base, erros e dinheiro) |
 | Análise estática com métricas | Ruff e Radon na CI com limites; relatório em [quality-report.md](quality-report.md) |
-| Padrões de projeto e diagrama | Repository e unidade de trabalho decididos (ADR 0002); diagrama do implementado em [arquitetura](arquitetura.md); State a decidir em #10 |
+| Padrões de projeto e diagrama | Repository e unidade de trabalho decididos (ADR 0002); diagrama do implementado em [arquitetura](arquitetura.md); controle de estados por tabela de transições proposto no ADR 0008 (PR #42) |
 | E01 README | Instruções de execução, testes e análise estática; comandos de Windows não executados por um integrante |
-| E02 API + documentação | Aplicação base com Swagger; sem endpoints do PDF |
+| E02 API + documentação | Aplicação base com Swagger; sem endpoints do PDF; contrato das 14 rotas em rascunho (PR #44) |
 | E03 relatório de qualidade | Duas medições reais em [quality-report.md](quality-report.md) |
-| E04 documento de projeto | Ausente |
+| E04 documento de projeto | Primeiro rascunho completo em `docs/documento-de-projeto.md` (PR #44) |
 | E05 histórico de contribuições | Um autor humano; uma revisão (PR #29) |
-| E06 declarações | Esqueleto em [contributions.md](contributions.md) |
+| E06 declarações | Esqueleto em [contributions.md](contributions.md); modelo por integrante em `docs/contribuicoes/` (PR #44), nenhum preenchido |
 | E07 vídeo | Ausente |
 
-**Prazos:** em 29/11 faltam 10 dias para 09/12. M1 venceu em 27/11; restam abertas #1 (aguarda revisão retroativa do PR #26) e #31 (fecha com o PR #32). M2 vence em 01/12 com 8 issues, das quais só #18 está implementada; as outras seis do fluxo do cliente ainda não têm responsável. Caminho mais longo até a entrega: 10 issues em sequência (ver plano, quadro por título).
+**Prazos:** em 30/11 faltam 9 dias para 09/12. M2 vence em 01/12 e **não será cumprida**: das 8 issues, só a #18 está em `main`; a #4 tem a parte 1 de 3 em PR, e as seis do fluxo do cliente têm spec, mas não código. Caminho mais longo: [P04] (3 PRs) → [P05] → [P09] → [P10] → [P11]/[P15] → [P19], cada passo com uma aprovação.
 
 ## Próximos passos
-1. Responsável: revisar a #18 no [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) e decidir se a #4 entra no mesmo PR (combinado) ou se o PR #32 é mesclado só com a #18. Responder sobre `ERRO_HTTP` e as duas rotas sem dona (`GET /status`, `GET /pedidos/{id}`).
-2. Responsável: marcar o PR #32 como "Ready for review" se ainda estiver como rascunho (em 29/11, 16:05, o GitHub ainda o mostrava como rascunho).
-3. Agente, depois do item 1: implementar a #4, verificar na CI e atualizar a documentação.
-4. Grupo: preencher a coluna "Responsável" do [quadro por título](plano-de-projeto.md#divisão-de-trabalho--quadro-por-título-atualizado-em-29112026), começando pelas issues de M2; decidir as divisões sugeridas para issues L.
-5. Outros integrantes: revisão retroativa nos PRs #26 e #28; revisão do PR #32 (o ruleset exige 1 aprovação; um push novo descarta aprovações anteriores).
-6. Integrante com Windows: executar os comandos de PowerShell do README.
+1. Integrantes: aprovar e mesclar na ordem: #38 (kickoff) → #39 (divisões) → #42 e #43 (specs e contratos) → #44 (rascunhos) → #40 ([P12] parte 1) → #41 ([P04] parte 1). Revisor do dia pelo rodízio do [kickoff](kickoff.md#rotina-diária). Depois de cada merge, a branch do próximo PR precisa ser atualizada e reaprovada (ruleset "strict" e "dismiss stale").
+2. Responsável: marcar o #40 como "Ready for review" (o agente não consegue: API GraphQL); aprovar ou mudar as specs do #42 e o ADR 0008; responder sobre `ERRO_HTTP` e as donas de `GET /status` e `GET /pedidos/{id}`.
+3. Agente, depois do merge do #40: abrir a [P12] parte 2 (`feature/autenticar-operador-rotas`). Depois do merge do #41: [P04] parte 2 (`feature/banco-migracoes-cli`) e, em seguida, parte 3 (`feature/banco-unidade-de-trabalho`).
+4. Grupo: assumir as linhas do [kickoff](kickoff.md) ("code against contract" e "spec now") e preencher a coluna "Responsável" do quadro por título.
+5. Cada integrante: preencher a própria página em `docs/contribuicoes/` depois do merge do #44.
+6. Integrante com Windows: executar os comandos de PowerShell do README, incluindo a exportação das variáveis do operador (#40).
 7. Grupo: preencher [checkpoint-18-11.md](checkpoint-18-11.md).
 8. PR de acompanhamento da #27: remover `.github/branch-protection-main.json` e a opção `-ProtectBranches` do script.
 
@@ -129,23 +134,30 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, 11:00: 
 | 29/11/2026 | Tabelas de divisão de trabalho usam o título da issue como chave e o número só como referência | [plano](plano-de-projeto.md#divisão-de-trabalho--quadro-por-título-atualizado-em-29112026), steering |
 | 29/11/2026 | Proposta do agente, a confirmar: `GET /status` em [P07] e `GET /pedidos/{id}` em [P10]; o plano não atribuía essas rotas | plano, #33 |
 | 29/11/2026 | Implementação da #18: dois tipos de dinheiro (`ReaisEntrada`, `ReaisSaida`) em vez de um, para não confundir centavos com reais nos modelos de resposta; decisão do ADR 0007 inalterada | [design da #18](../.kiro/specs/18-contrato-erros/design.md#desvios-da-implementação-29112026) |
+| 30/11/2026 | Rodada paralela: vazão máxima sem cortar escopo nem afrouxar verificações; sete PRs no mesmo dia, ordem de merge fixa | este arquivo, [kickoff](kickoff.md) |
+| 30/11/2026 | Limite de 400 linhas por PR de código, contando src/, tests/, scripts/ e configuração (pyproject, alembic.ini, workflows), sem Markdown; acima disso, dividir antes de abrir. [P12] em 2 PRs (395 linhas na parte 1); [P04] em 3 PRs (396 na parte 1), em sequência, sem PRs empilhados | [kickoff](kickoff.md), spec da #4 (desvios) |
+| 30/11/2026 | Specs da onda 2 em `.kiro/specs/` (regra do steering), com índice em `docs/specs/wave-2/README.md` | PR #42 |
+| 30/11/2026 | Divisões: [P21] → E02 + #34 (E04); [P23] → E05/E06 + #35 (E07); teste de concorrência da [P09] → #36; RN07 de [P10] para [P15] (#37) | PR #39 |
+| 30/11/2026 | Proposta: módulos `services/preparation.py`, `api/routes/products.py`, `credit.py`, `orders.py`, `maintenance.py`, `login.py` (nomes de módulo em inglês) | PR #42, contratos |
 
 **Decisões pendentes (aguardando o responsável)**
 1. `ERRO_HTTP` como código para status HTTP de erro do framework que não sejam 404 nem 405 (proposto na implementação da #18).
 2. Donas das rotas `GET /status` ([P07]) e `GET /pedidos/{id}` ([P10]), propostas pelo agente.
-3. #4 no PR #32 (combinado) ou PR #32 mesclado só com a #18.
-4. Divisões sugeridas no quadro por título ([P21], [P23], [P09], [P10]); cada uma exige issue nova pela regra de re-escopo.
+3. ADR 0008 (controle de estados) e as seis specs do PR #42.
+4. Instantes da API com −03:00 e precisão de segundos (spec da [P09], contrato C-12).
 5. Distribuição das issues entre os cinco integrantes.
 6. Conteúdo do registro do checkpoint.
 
 ## Bloqueios
 | Bloqueio | Efeito | Mitigação |
 |---|---|---|
-| **Hooks do Kiro não estão ativos (não verificados)**. Conferido em 25/11, 26/11, 27/11, 28/11 e **29/11/2026, 16:40**: continua sem efeito (nenhuma saída de hook depois dos commits de código da #18) | Nenhuma evidência de carregamento até 29/11: nenhuma saída de hook apareceu nesta sessão. O Kiro lê os hooks ao iniciar a sessão, e os de `.kiro/hooks/` foram criados durante uma sessão aberta. No Kiro Web o workspace é `/projects/sandbox` e o repositório fica na subpasta `Engenharia-de-Sistemas/`: executados a partir da raiz do workspace, `python scripts/kiro/docs_guard.py` e `python scripts/kiro/quality_check.py` não encontram os arquivos e terminam com código 2, sem efeito em gatilhos Stop (testado em 26/11). | **Até corrigir, testes e análise estática devem ser executados à mão** na raiz do repositório (comandos do README) e a CI (`testes-e-analise`) é a verificação obrigatória. Verificar em sessão nova: no Kiro IDE, abrir a pasta do repositório como raiz e conferir os hooks no painel do Kiro; no Kiro Web, conferir se uma alteração em `src/` sem CHANGELOG faz o `docs-guard` manter o agente trabalhando. Se não carregarem, ajustar o diretório dos comandos e registrar aqui |
+| **Hooks do Kiro não estão ativos (não verificados)**. Conferido em 25/11, 26/11, 27/11, 28/11, 29/11 e **30/11/2026**: continua sem efeito (nenhuma saída de hook depois dos commits de código dos PRs #40 e #41) | Nenhuma evidência de carregamento até 29/11: nenhuma saída de hook apareceu nesta sessão. O Kiro lê os hooks ao iniciar a sessão, e os de `.kiro/hooks/` foram criados durante uma sessão aberta. No Kiro Web o workspace é `/projects/sandbox` e o repositório fica na subpasta `Engenharia-de-Sistemas/`: executados a partir da raiz do workspace, `python scripts/kiro/docs_guard.py` e `python scripts/kiro/quality_check.py` não encontram os arquivos e terminam com código 2, sem efeito em gatilhos Stop (testado em 26/11). | **Até corrigir, testes e análise estática devem ser executados à mão** na raiz do repositório (comandos do README) e a CI (`testes-e-analise`) é a verificação obrigatória. Verificar em sessão nova: no Kiro IDE, abrir a pasta do repositório como raiz e conferir os hooks no painel do Kiro; no Kiro Web, conferir se uma alteração em `src/` sem CHANGELOG faz o `docs-guard` manter o agente trabalhando. Se não carregarem, ajustar o diretório dos comandos e registrar aqui |
 | Ambiente do agente (Kiro Web) sem acesso ao PyPI | O agente não instala FastAPI, Radon nem pytest-cov; roda localmente só Ruff e os testes unitários que não dependem de FastAPI | CI do GitHub Actions, cujos logs e artefatos o agente lê pela API. A stack não muda por causa disso (ADR 0002) |
 | API GraphQL indisponível para o agente | O agente não marca PRs como prontos para revisão (`gh pr ready` e `markPullRequestReadyForReview` retornam HTTP 400) | Responsável marca pela interface (PR #32 ainda rascunho em 29/11, 16:05) |
 | PowerShell indisponível no ambiente do agente | O agente não executa `scripts/configure-github.ps1` | Responsável executa localmente; executado com `-Apply` em 29/11 ([script](configuracao-github.md#script-configure-githubps1)) |
-| Prazo de 10 dias, sem regra de negócio implementada; M2 com 8 issues até 01/12 | Risco de não cobrir RN01–RN12 com testes | Fluxo vertical primeiro; linha de corte no plano |
+| Prazo de 9 dias, sem regra de negócio em `main`; M2 (01/12) não será cumprida | Risco de não cobrir RN01–RN12 com testes até 09/12 | Fluxo vertical primeiro; linha de corte no plano; specs e contratos permitem trabalho em paralelo |
+| Cada merge exige uma aprovação humana, e o ruleset "strict" + "dismiss stale" obriga a atualizar a branch e reaprovar depois de cada merge anterior | Sete PRs em fila custam pelo menos sete ciclos de revisão, e a [P04] sozinha precisa de três em sequência | Revisor do dia (rodízio do kickoff); aprovar logo depois da atualização da branch; mesclar no mesmo dia |
+| [P04] está no caminho mais longo e é a última na ordem de merge combinada | A unidade de trabalho (parte 3) só abre depois de duas aprovações da [P04]; [P05], [P07], [P09] e [P13] não fecham sem ela | Considerar antecipar o #41 na ordem de merge; partes 2 e 3 já planejadas na spec |
 | Participação concentrada em uma conta e sem revisões | Risco para E05/E06 | Revisões dos PRs #26, #28 e #29 por outros integrantes; distribuir as issues de M2 |
 
 ## Trabalho contínuo
