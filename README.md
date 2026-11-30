@@ -186,7 +186,7 @@ Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planeja
 | POST | `/troco` | Devolver todo o saldo, em qualquer estado | implementada (#8) |
 | POST | `/pedidos` | Criar pedido (produto e 0 a 3 porções de açúcar); débito de preço e insumos numa transação | implementada (#9) |
 | GET | `/pedidos/{id}` | Consultar pedido; CONCLUIDO a partir da previsão de término | implementada (#10) |
-| POST | `/pedidos/{id}/cancelar` | Cancelar em preparo | planejada |
+| POST | `/pedidos/{id}/cancelar` | Cancelar em preparo; preço volta ao crédito, ingredientes não voltam | implementada (#11) |
 | POST | `/operador/login` | Obter token | implementada (#12) |
 | GET | `/operador/estoque` | Estoque e alertas | planejada |
 | POST | `/operador/estoque/reabastecer` | Repor insumo em manutenção | planejada |

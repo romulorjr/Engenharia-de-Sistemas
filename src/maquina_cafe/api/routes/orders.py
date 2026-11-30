@@ -1,4 +1,4 @@
-"""Rotas de pedidos: ``POST /pedidos`` (#9) e ``GET /pedidos/{id}`` (#10)."""
+"""Rotas de pedidos: ``POST /pedidos`` (#9), ``GET /pedidos/{id}`` (#10) e o cancelamento (#11)."""
 
 from typing import Annotated
 
@@ -50,6 +50,13 @@ class PedidoResponse(ApiModel):
     status: StatusPedido
     preco: ReaisSaida
     previsao_termino: str = Field(examples=["2026-11-30T14:00:12-03:00"])
+
+
+class CancelamentoResponse(ApiModel):
+    id: int
+    status: StatusPedido
+    valor_devolvido: ReaisSaida = Field(description="Preço restituído ao crédito (não é troco).")
+    credito: ReaisSaida
 
 
 @router.post(
@@ -108,4 +115,26 @@ def consultar_pedido(id: int, servico: Servico) -> PedidoResponse:
         status=pedido.status,
         preco=pedido.preco_centavos,
         previsao_termino=format_instant(pedido.previsao_termino),
+    )
+
+
+@router.post(
+    "/pedidos/{id}/cancelar",
+    response_model=CancelamentoResponse,
+    summary="Cancela pedido em preparo",
+    description=(
+        "Só pedido EM_PREPARO (RN05). O preço cobrado volta ao crédito; os ingredientes já "
+        "consumidos não voltam ao estoque. A máquina volta a PRONTA. `valorDevolvido` é o "
+        "valor restituído ao crédito, não troco em dinheiro. Pedido já concluído (inclusive "
+        "no instante da previsão) ou já cancelado: 409 PEDIDO_NAO_CANCELAVEL (D-Q8)."
+    ),
+    responses=error_responses("DADOS_INVALIDOS", "PEDIDO_NAO_ENCONTRADO", "PEDIDO_NAO_CANCELAVEL"),
+)
+def cancelar_pedido(id: int, servico: Servico) -> CancelamentoResponse:
+    cancelado = servico.cancelar(id)
+    return CancelamentoResponse(
+        id=cancelado.pedido.id,
+        status=cancelado.pedido.status,
+        valor_devolvido=cancelado.valor_devolvido_centavos,
+        credito=cancelado.credito_centavos,
     )

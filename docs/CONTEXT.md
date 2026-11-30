@@ -86,7 +86,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P10] Concluir preparo e controlar estados (#10):** código (corpo de `atualizar_preparo`, `GET /pedidos/{id}`) em branch `feature/concluir-preparo`, PR depois da [P09]. RN07 (30ª conclusão) fica na [P15] (#37). Dona de `GET /pedidos/{id}` (decidido em 30/11).
 
-**[P11] Cancelar pedido sem repor ingredientes (#11):** spec em `main`; código ainda não iniciado.
+**[P11] Cancelar pedido sem repor ingredientes (#11):** código (domínio, serviço, `POST /pedidos/{id}/cancelar`) em branch `feature/cancelar-pedido`, PR depois da [P10].
 
 **[P12] Autenticar e autorizar operador (#12):** parte 1 em `main` ([#40](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/40)); parte 2 (login, `require_operator`) em PR [#46](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/46).
 
