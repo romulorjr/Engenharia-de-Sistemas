@@ -34,7 +34,12 @@ Fonte das assinaturas: specs em `.kiro/specs/` ([índice](../specs/wave-2/README
 Dona: [P04] Criar banco, migrações e inicialização idempotente (#4), parte 1. Consumidoras: [P05], [P06], [P07], [P09], [P10], [P11], [P13], [P14], [P15], [P19].
 ```python
 # domain/machine.py
-class EstadoMaquina(StrEnum): PRONTA, PREPARANDO, AGUARDANDO_LIMPEZA, MANUTENCAO   # valor = nome
+class EstadoMaquina(StrEnum):  # valor = nome
+    PRONTA = "PRONTA"
+    PREPARANDO = "PREPARANDO"
+    AGUARDANDO_LIMPEZA = "AGUARDANDO_LIMPEZA"
+    MANUTENCAO = "MANUTENCAO"
+
 
 @dataclass(frozen=True)
 class Maquina:
@@ -42,11 +47,21 @@ class Maquina:
     credito_centavos: int
     preparos_desde_limpeza: int
 
+
 MAQUINA_INICIAL = Maquina(EstadoMaquina.PRONTA, 0, 0)
 
+
 # domain/stock.py
-class ItemEstoque(StrEnum): AGUA="agua", CAFE="cafe", LEITE="leite", CHOCOLATE="chocolate", ACUCAR="acucar", COPOS="copos"
-CAPACIDADES: Mapping[ItemEstoque, int]   # 2000, 500, 1000, 400, 300, 50
+class ItemEstoque(StrEnum):
+    AGUA = "agua"
+    CAFE = "cafe"
+    LEITE = "leite"
+    CHOCOLATE = "chocolate"
+    ACUCAR = "acucar"
+    COPOS = "copos"
+
+
+CAPACIDADES: Mapping[ItemEstoque, int]  # 2000, 500, 1000, 400, 300, 50
 ```
 Mudar com `dataclasses.replace(maquina, campo=valor)`; nunca mutar.
 
@@ -55,12 +70,19 @@ Mudar com `dataclasses.replace(maquina, campo=valor)`; nunca mutar.
 ## C-02 — Esquema, migrações e inicialização
 Dona: [P04] parte 1. Consumidoras: [P04] partes 2 e 3, [P05], [P09], [P19].
 ```python
-# persistence/database.py
-def create_engine_from(database_url: str) -> Engine: ...       # FK ligadas, timeout 5 s, BEGIN IMMEDIATE
+# persistence/database.py: FK ligadas, espera de 5 s por bloqueio, BEGIN IMMEDIATE
+def create_engine_from(database_url: str) -> Engine: ...
+
+
 # persistence/initialization.py
 SCRIPT_LOCATION = "maquina_cafe.persistence:migrations"
+
+
 def alembic_config() -> Config: ...
-def initialize_database(engine: Engine) -> None: ...           # idempotente, uma transação
+
+
+# Idempotente, numa única transação
+def initialize_database(engine: Engine) -> None: ...
 ```
 - Tabelas: `maquina(id=1, estado, credito_centavos, preparos_desde_limpeza)`, `reservatorio(item, quantidade)`.
 - **Cadeia de revisões:** `0001_initial_schema` ([P04]) → `0002_price_table` ([P05]) → `0003_order_table` ([P09]). Próxima livre: `0004`. Criar com `alembic revision --rev-id 0004 -m "..."` (a CLI chega na [P04] parte 2).
@@ -76,23 +98,32 @@ class MaquinaRepository(Protocol):
     def get(self) -> Maquina: ...
     def save(self, maquina: Maquina) -> None: ...
 
+
 class EstoqueRepository(Protocol):
     def get_all(self) -> dict[ItemEstoque, int]: ...
     def set(self, item: ItemEstoque, quantidade: int) -> None: ...
 
+
 class UnitOfWork(Protocol):
     maquina: MaquinaRepository
     estoque: EstoqueRepository
+
     def __enter__(self) -> Self: ...
-    def __exit__(self, *exc_info: object) -> None: ...     # commit sem exceção, rollback com exceção; não engole
+
+    # Commit sem exceção, rollback com exceção; não engole a exceção
+    def __exit__(self, *exc_info: object) -> None: ...
+
 
 UnitOfWorkFactory = Callable[[], UnitOfWork]
 
-# persistence/unit_of_work.py
-class SqlAlchemyUnitOfWork: ...          # SqlAlchemyUnitOfWork(engine)
 
-# api/dependencies.py
-def get_unit_of_work_factory(request: Request) -> UnitOfWorkFactory: ...   # app.state.unit_of_work_factory
+# persistence/unit_of_work.py
+class SqlAlchemyUnitOfWork:
+    def __init__(self, engine: Engine) -> None: ...
+
+
+# api/dependencies.py: devolve app.state.unit_of_work_factory
+def get_unit_of_work_factory(request: Request) -> UnitOfWorkFactory: ...
 ```
 - Fixture `uow_factory` em `tests/integration/conftest.py`: fábrica ligada ao banco de teste já inicializado.
 - Testes de falha no meio da transação substituem a fábrica com `app.dependency_overrides[get_unit_of_work_factory]`.
@@ -103,21 +134,23 @@ def get_unit_of_work_factory(request: Request) -> UnitOfWorkFactory: ...   # app
 ## C-04 — Base da API e configuração
 Donas: [P12] Autenticar e autorizar operador (#12), parte 1 (`Settings`, PR #40) e parte 2 (`ApiModel`, `ROUTERS`). Consumidoras: todas as issues com rota.
 ```python
-# api/schemas.py
+# api/schemas.py: snake_case no Python, camelCase no JSON
 class ApiModel(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)   # snake_case no Python, camelCase no JSON
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
-# api/routes/__init__.py
-ROUTERS: tuple[APIRouter, ...]       # create_app inclui todos; cada issue acrescenta o seu router
+
+# api/routes/__init__.py: create_app inclui todos; cada issue acrescenta o seu
+ROUTERS: tuple[APIRouter, ...]
+
 
 # config.py
 @dataclass(frozen=True)
 class Settings:
     operador_usuario: str
-    operador_senha: str              # fora do repr
-    jwt_secret: str                  # fora do repr, >= 32 bytes
+    operador_senha: str  # fora do repr
+    jwt_secret: str  # fora do repr, >= 32 bytes
     database_url: str = "sqlite:///maquina_cafe.db"
-    # web_concurrency: int | None = None   ([P04] parte 3)
+    # web_concurrency: int | None = None  ([P04] parte 3)
 ```
 - Um módulo de rotas por recurso, com nome em inglês: `api/routes/login.py` ([P12]), `products.py` ([P05]), `credit.py` ([P07]), `orders.py` ([P09], [P10], [P11]), `maintenance.py` ([P13]).
 - Respostas com dinheiro usam `ReaisSaida`; entradas, `ReaisEntrada` (#18).
@@ -129,11 +162,15 @@ Dona: [P12] parte 1 (PR #40) e parte 2 (`get_clock`). Consumidoras: [P07], [P08]
 ```python
 # services/clock.py
 class Clock(Protocol):
-    def now(self) -> datetime: ...   # sempre com fuso (UTC)
+    def now(self) -> datetime: ...  # sempre com fuso (UTC)
+
+
 class SystemClock: ...
 
-# api/app.py
-def create_app(settings: Settings | None = None, *, clock: Clock | None = None) -> FastAPI: ...   # app.state.clock
+
+# api/app.py: guarda o relógio em app.state.clock
+def create_app(settings: Settings | None = None, *, clock: Clock | None = None) -> FastAPI: ...
+
 
 # api/dependencies.py
 def get_clock(request: Request) -> Clock: ...
@@ -145,8 +182,13 @@ def get_clock(request: Request) -> Clock: ...
 ## C-06 — Operador autenticado
 Dona: [P12] parte 2. Consumidoras: [P06], [P13], [P14], [P15], [P16], [P17].
 ```python
-# api/dependencies.py
-def require_operator(...) -> str: ...          # usuário do token; InvalidTokenError → 401 NAO_AUTORIZADO
+# api/dependencies.py: usuário do token; InvalidTokenError vira 401 NAO_AUTORIZADO
+def require_operator(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    tokens: Annotated[TokenService, Depends(get_token_service)],
+) -> str: ...
+
+
 Operador = Annotated[str, Depends(require_operator)]
 ```
 - 401 traz `WWW-Authenticate: Bearer`. Login: `POST /operador/login` `{"usuario", "senha"}` → 200 `{"token", "tipo": "Bearer", "expiraEm"}`; credenciais erradas → 401 `CREDENCIAIS_INVALIDAS`.
@@ -172,20 +214,48 @@ Dona: [P05] Implementar cardápio e disponibilidade (#5). Consumidoras: [P09], [
 # domain/catalog.py
 PORCAO_ACUCAR_G = 5
 MAX_PORCOES_ACUCAR = 3
+
+
 @dataclass(frozen=True)
-class Receita: id: int; nome: str; ingredientes: Mapping[ItemEstoque, int]; tempo_preparo_s: int; preco_pdf_centavos: int
-CARDAPIO: tuple[Receita, ...]                                        # ids 1..5
-def obter_receita(produto_id: int) -> Receita: ...                   # ProdutoNaoEncontradoError
-def consumo(receita: Receita, porcoes_acucar: int) -> dict[ItemEstoque, int]: ...   # + açúcar + 1 copo
+class Receita:
+    id: int
+    nome: str
+    ingredientes: Mapping[ItemEstoque, int]
+    tempo_preparo_s: int
+    preco_pdf_centavos: int
+
+
+CARDAPIO: tuple[Receita, ...]  # ids 1..5
+
+
+# ProdutoNaoEncontradoError se o id não existir
+def obter_receita(produto_id: int) -> Receita: ...
+
+
+# Receita + açúcar escolhido + 1 copo
+def consumo(receita: Receita, porcoes_acucar: int) -> dict[ItemEstoque, int]: ...
+
+
 def disponivel(receita: Receita, estoque: Mapping[ItemEstoque, int]) -> bool: ...
+
 
 # services/catalog.py
 class PrecoRepository(Protocol):
-    def get(self, produto_id: int) -> int: ...                      # ProdutoNaoEncontradoError
+    # Centavos; ProdutoNaoEncontradoError se não houver linha
+    def get(self, produto_id: int) -> int: ...
     def get_all(self) -> dict[int, int]: ...
     def set(self, produto_id: int, preco_centavos: int) -> None: ...
+
+
 @dataclass(frozen=True)
-class ItemCardapio: id: int; nome: str; preco_centavos: int; tempo_preparo_s: int; disponivel: bool
+class ItemCardapio:
+    id: int
+    nome: str
+    preco_centavos: int
+    tempo_preparo_s: int
+    disponivel: bool
+
+
 class CardapioService:
     def __init__(self, uow_factory: UnitOfWorkFactory) -> None: ...
     def listar(self) -> list[ItemCardapio]: ...
@@ -198,13 +268,18 @@ class CardapioService:
 Dona: [P07]. Consumidoras: [P08], [P09].
 ```python
 # domain/credit.py
-DENOMINACOES_CENTAVOS: frozenset[int]        # {50, 100, 200, 500, 1000, 2000}
+DENOMINACOES_CENTAVOS: frozenset[int]  # {50, 100, 200, 500, 1000, 2000}
 LIMITE_CREDITO_CENTAVOS = 5000
-def inserir_credito(maquina: Maquina, valor_centavos: int) -> Maquina: ...   # denominação → estado → limite
+
+
+# Ordem: denominação → estado → limite
+def inserir_credito(maquina: Maquina, valor_centavos: int) -> Maquina: ...
+
 
 # domain/guards.py
+# PREPARANDO → MaquinaOcupadaError; MANUTENCAO → MaquinaEmManutencaoError;
+# AGUARDANDO_LIMPEZA → LimpezaPendenteError
 def exigir_pronta(estado: EstadoMaquina) -> None: ...
-# PREPARANDO → MaquinaOcupadaError; MANUTENCAO → MaquinaEmManutencaoError; AGUARDANDO_LIMPEZA → LimpezaPendenteError
 ```
 **Risco se mudar:** `exigir_pronta` define os códigos 409/503 do cliente em `POST /credito` e `POST /pedidos` (D-4a); mudar a tradução muda os dois endpoints de uma vez.
 
@@ -213,10 +288,25 @@ Dona: [P09] Aceitar pedido e debitar atomicamente (#9). Consumidoras: [P10], [P1
 ```python
 # domain/state.py
 class EventoMaquina(StrEnum):
-    PEDIDO_ACEITO, PREPARO_CONCLUIDO, PEDIDO_CANCELADO, ENTRAR_MANUTENCAO, SAIR_MANUTENCAO, LIMPEZA_REGISTRADA
-TRANSICOES: Mapping[tuple[EstadoMaquina, EventoMaquina], EstadoMaquina]      # 7 pares (spec da P09)
-def transicionar(estado: EstadoMaquina, evento: EventoMaquina, *, limpeza_pendente: bool = False) -> EstadoMaquina: ...   # EstadoInvalidoError
-def estado_apos_conclusao(maquina: Maquina) -> EstadoMaquina: ...            # onda 2: PRONTA; P15 usa limpeza_pendente (#37)
+    PEDIDO_ACEITO = "PEDIDO_ACEITO"
+    PREPARO_CONCLUIDO = "PREPARO_CONCLUIDO"
+    PEDIDO_CANCELADO = "PEDIDO_CANCELADO"
+    ENTRAR_MANUTENCAO = "ENTRAR_MANUTENCAO"
+    SAIR_MANUTENCAO = "SAIR_MANUTENCAO"
+    LIMPEZA_REGISTRADA = "LIMPEZA_REGISTRADA"
+
+
+TRANSICOES: Mapping[tuple[EstadoMaquina, EventoMaquina], EstadoMaquina]  # 7 pares
+
+
+# EstadoInvalidoError para par fora da tabela
+def transicionar(
+    estado: EstadoMaquina, evento: EventoMaquina, *, limpeza_pendente: bool = False
+) -> EstadoMaquina: ...
+
+
+# Onda 2: sempre PRONTA; a [P15] passa limpeza_pendente(maquina) (#37)
+def estado_apos_conclusao(maquina: Maquina) -> EstadoMaquina: ...
 ```
 **Risco se mudar:** renomear um evento quebra as quatro consumidoras. Mudar `estado_apos_conclusao` antes da [P15] antecipa RN07 sem o fluxo de limpeza e deixa a máquina presa em AGUARDANDO_LIMPEZA.
 
@@ -224,19 +314,51 @@ def estado_apos_conclusao(maquina: Maquina) -> EstadoMaquina: ...            # o
 Dona: [P09]. Consumidoras: [P10], [P11], [P17], [P19], #36.
 ```python
 # domain/order.py
-class StatusPedido(StrEnum): EM_PREPARO, CONCLUIDO, CANCELADO
+class StatusPedido(StrEnum):
+    EM_PREPARO = "EM_PREPARO"
+    CONCLUIDO = "CONCLUIDO"
+    CANCELADO = "CANCELADO"
+
+
 @dataclass(frozen=True)
 class Pedido:
-    id: int | None; produto_id: int; acucar: int; preco_centavos: int; status: StatusPedido
-    criado_em: datetime; previsao_termino: datetime                 # UTC com fuso, segundos inteiros
-    concluido_em: datetime | None = None; cancelado_em: datetime | None = None
-    def concluir(self) -> "Pedido": ...                             # concluido_em = previsao_termino
-    def cancelar(self, agora: datetime) -> "Pedido": ...            # PedidoNaoCancelavelError
+    id: int | None
+    produto_id: int
+    acucar: int
+    preco_centavos: int
+    status: StatusPedido
+    criado_em: datetime  # UTC com fuso, segundos inteiros
+    previsao_termino: datetime  # UTC com fuso, segundos inteiros
+    concluido_em: datetime | None = None
+    cancelado_em: datetime | None = None
+
+    # concluido_em = previsao_termino
+    def concluir(self) -> "Pedido": ...
+
+    # PedidoNaoCancelavelError fora de EM_PREPARO
+    def cancelar(self, agora: datetime) -> "Pedido": ...
+
+
 @dataclass(frozen=True)
-class AceitePedido: maquina: Maquina; estoque: dict[ItemEstoque, int]; pedido: Pedido
-def aceitar_pedido(maquina, estoque, receita, porcoes_acucar, preco_centavos, agora) -> AceitePedido: ...
+class AceitePedido:
+    maquina: Maquina
+    estoque: dict[ItemEstoque, int]
+    pedido: Pedido
+
+
+def aceitar_pedido(
+    maquina: Maquina,
+    estoque: Mapping[ItemEstoque, int],
+    receita: Receita,
+    porcoes_acucar: int,
+    preco_centavos: int,
+    agora: datetime,
+) -> AceitePedido: ...
+
+
 def truncar_no_segundo(instante: datetime) -> datetime: ...
 def arredondar_para_cima_no_segundo(instante: datetime) -> datetime: ...
+
 
 # services/orders.py
 class PedidoRepository(Protocol):
@@ -244,8 +366,15 @@ class PedidoRepository(Protocol):
     def get(self, pedido_id: int) -> Pedido | None: ...
     def get_em_preparo(self) -> Pedido | None: ...
     def save(self, pedido: Pedido) -> None: ...
+
+
 @dataclass(frozen=True)
-class PedidoCriado: pedido: Pedido; produto: str; credito_restante_centavos: int
+class PedidoCriado:
+    pedido: Pedido
+    produto: str
+    credito_restante_centavos: int
+
+
 class PedidoService:
     def __init__(self, uow_factory: UnitOfWorkFactory, clock: Clock) -> None: ...
     def criar(self, produto_id: int, porcoes_acucar: int) -> PedidoCriado: ...
@@ -259,7 +388,10 @@ Dona: [P12] parte 2. Consumidoras: [P09], [P10], [P11], [P17].
 ```python
 # api/time.py
 API_TIMEZONE = timezone(timedelta(hours=-3), "America/Sao_Paulo")
-def format_instant(instante: datetime) -> str: ...    # "2026-11-30T14:30:12-03:00"; ValueError sem fuso; trunca microssegundos
+
+
+# "2026-11-30T14:30:12-03:00"; ValueError sem fuso; trunca microssegundos
+def format_instant(instante: datetime) -> str: ...
 ```
 **Risco se mudar:** os testes de corpo bruto de [P09], [P10] e [P11] comparam o texto exato. Trocar para UTC (`Z`) muda todos os exemplos do OpenAPI.
 
@@ -269,9 +401,14 @@ Dona: [P10]. Consumidoras: [P11], [P15], [P19].
 # services/preparation.py: corpo de atualizar_preparo (C-07)
 # services/orders.py
 @dataclass(frozen=True)
-class PedidoConsultado: pedido: Pedido; produto: str
+class PedidoConsultado:
+    pedido: Pedido
+    produto: str
+
+
 class PedidoService:
-    def consultar(self, pedido_id: int) -> PedidoConsultado: ...    # PedidoNaoEncontradoError
+    # PedidoNaoEncontradoError se o id não existir
+    def consultar(self, pedido_id: int) -> PedidoConsultado: ...
 ```
 **Risco se mudar:** a [P11] depende de `atualizar_preparo` concluir em `agora >= previsao_termino` (corrida cancelar × terminar); mudar para `>` muda o resultado do cancelamento no instante exato.
 
@@ -280,12 +417,26 @@ Dona: [P13] Entrar e sair da manutenção (#13). Consumidoras: [P14], [P15].
 ```python
 # domain/maintenance.py
 LIMITE_PREPAROS_LIMPEZA = 30
-def limpeza_pendente(maquina: Maquina) -> bool: ...                 # preparos_desde_limpeza >= 30
-def entrar_manutencao(maquina: Maquina) -> Maquina: ...             # EstadoInvalidoError
-def sair_manutencao(maquina: Maquina) -> Maquina: ...               # PRONTA ou AGUARDANDO_LIMPEZA
+
+
+# preparos_desde_limpeza >= 30
+def limpeza_pendente(maquina: Maquina) -> bool: ...
+
+
+# EstadoInvalidoError fora de PRONTA e AGUARDANDO_LIMPEZA
+def entrar_manutencao(maquina: Maquina) -> Maquina: ...
+
+
+# PRONTA ou AGUARDANDO_LIMPEZA; EstadoInvalidoError fora de MANUTENCAO
+def sair_manutencao(maquina: Maquina) -> Maquina: ...
+
 
 # services/maintenance.py
-class AcaoManutencao(StrEnum): ENTRAR, SAIR
+class AcaoManutencao(StrEnum):
+    ENTRAR = "ENTRAR"
+    SAIR = "SAIR"
+
+
 class ManutencaoService:
     def __init__(self, uow_factory: UnitOfWorkFactory, clock: Clock) -> None: ...
     def executar(self, acao: AcaoManutencao) -> EstadoMaquina: ...
@@ -297,12 +448,18 @@ Dona: [P07]. Consumidoras: [P08] (acrescenta `devolver_troco`), [P10], [P13] e [
 ```python
 # services/credit.py
 @dataclass(frozen=True)
-class StatusMaquina: estado: EstadoMaquina; credito_centavos: int
+class StatusMaquina:
+    estado: EstadoMaquina
+    credito_centavos: int
+
+
 class CreditoService:
     def __init__(self, uow_factory: UnitOfWorkFactory, clock: Clock) -> None: ...
     def inserir(self, valor_centavos: int) -> int: ...
     def status(self) -> StatusMaquina: ...
-    # [P08]: def devolver_troco(self) -> int: ...   valor devolvido em centavos; saldo zerado
+
+    # [P08] acrescenta: valor devolvido em centavos; saldo zerado
+    # def devolver_troco(self) -> int: ...
 ```
 **Risco se mudar:** os testes de [P10] e [P13] leem o estado por `GET /status`; mudar o corpo (`estado`, `credito`) quebra esses testes.
 
