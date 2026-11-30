@@ -19,7 +19,7 @@ Contas confirmadas em 26/11/2026. Histórico e declarações individuais em [con
 Cinco bebidas com receitas, preços e preparo simulado; estoque e alertas; crédito e troco; pedidos e cancelamento; operador autenticado, limpeza, reposição e relatórios. Estados: PRONTA, PREPARANDO, AGUARDANDO_LIMPEZA e MANUTENCAO. Banco preserva estoque, crédito, estado e pedidos após reiniciar.
 
 ## Stack e arquitetura
-Stack de referência: Python 3.12, FastAPI, Pydantic, Uvicorn, SQLAlchemy 2.x, Alembic e SQLite. Testes: pytest/pytest-cov e HTTPX. Qualidade: Ruff e Radon. Versões fixadas no `pyproject.toml` (só as dependências diretas, [ADR 0006](docs/adr/0006-estrategia-de-testes.md)); SQLAlchemy e Alembic entram na #4. Autenticação do operador: JWT com PyJWT ([ADR 0004](docs/adr/0004-autenticacao-operador-jwt.md)). A escolha está no [ADR 0001](docs/adr/0001-escolha-da-stack.md). SQLAlchemy + Alembic confirmados em 26/11/2026 no [ADR 0002](docs/adr/0002-persistencia-e-atomicidade.md), com transações `BEGIN IMMEDIATE` abertas e fechadas pelos serviços.
+Stack de referência: Python 3.12, FastAPI, Pydantic, Uvicorn, SQLAlchemy 2.x, Alembic e SQLite. Testes: pytest/pytest-cov e HTTPX. Qualidade: Ruff e Radon. Versões fixadas no `pyproject.toml` (só as dependências diretas, [ADR 0006](docs/adr/0006-estrategia-de-testes.md)); SQLAlchemy 2.1.9 e Alembic 1.20.1 entraram na #4 (parte 1, 30/11/2026: conexão, esquema e inicialização; a API passa a abrir o banco na parte 3). Autenticação do operador: JWT com PyJWT ([ADR 0004](docs/adr/0004-autenticacao-operador-jwt.md)). A escolha está no [ADR 0001](docs/adr/0001-escolha-da-stack.md). SQLAlchemy + Alembic confirmados em 26/11/2026 no [ADR 0002](docs/adr/0002-persistencia-e-atomicidade.md), com transações `BEGIN IMMEDIATE` abertas e fechadas pelos serviços.
 
 Convenções da API, decididas em 25 e 26/11/2026:
 - Dinheiro: reais com duas casas no JSON (`4.50`), centavos inteiros internamente ([ADR 0005](docs/adr/0005-representacao-monetaria.md); saída no [ADR 0007](docs/adr/0007-saida-monetaria.md)).
@@ -42,13 +42,15 @@ src/maquina_cafe/
   api/openapi.py        OpenAPI com 400 Erro no lugar do 422 padrão
   domain/errors.py      exceções de domínio (DomainError e subclasses)
   domain/money.py       format_brl para mensagens
+  domain/machine.py     EstadoMaquina, Maquina, MAQUINA_INICIAL (#4)
+  domain/stock.py       ItemEstoque, CAPACIDADES do EST01 (#4)
   services/             regras de negócio e transações (vazio)
-  domain/               entidades, receitas, estados (só erros e dinheiro por enquanto)
-  persistence/          modelos, repositories e migrações (vazio; #4)
+  domain/               entidades, receitas, estados (erros, dinheiro, máquina e estoque por enquanto)
+  persistence/          database.py (SQLite com BEGIN IMMEDIATE), initialization.py, migrations/ (Alembic, 0001_initial_schema) (#4); repositories na parte 3
 tests/
   conftest.py           fixture settings
   unit/                 config, camadas, scripts de CI, exceções, dinheiro, mapeamento de erros
-  integration/          inicialização, contrato de erros, dinheiro via HTTP, OpenAPI
+  integration/          inicialização, contrato de erros, dinheiro via HTTP, OpenAPI, banco e migrações (#4)
 docs/
   CONTEXT.md            estado atual, nomenclatura, próximos passos, decisões, bloqueios
   plano-de-projeto.md   milestones, backlog, Definition of Done
@@ -112,7 +114,7 @@ Os comandos de Linux foram executados na CI (instalação e teste de fumaça com
 ## Testes
 Comandos iguais aos da CI ([workflow](.github/workflows/ci.yml)), com o ambiente ativado:
 ```bash
-python -m pytest --cov=maquina_cafe --cov-branch --cov-report=term-missing --cov-fail-under=75
+python -m pytest --cov=src/maquina_cafe --cov-branch --cov-report=term-missing --cov-fail-under=75
 python scripts/ci/smoke.py
 ```
 - `tests/unit/`: configuração, regras de camadas (`test_architecture.py`) e scripts de CI.

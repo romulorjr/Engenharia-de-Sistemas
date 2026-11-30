@@ -164,7 +164,7 @@ Todos com SQLite em `tmp_path` (ADR 0006).
 | `test_concurrent_initialization` | integração | duas threads inicializam o mesmo arquivo: sem erro, uma linha de máquina, versão `0001` | 3.4 |
 | `test_unit_of_work_commits_on_success` | integração | alterações visíveis por conexão nova | 4.2 |
 | `test_unit_of_work_rolls_back_on_error` | integração | exceção no meio do bloco: nada gravado, exceção propagada | 4.2, 4.3 |
-| `test_write_transaction_takes_lock_at_begin` | integração | com uma unidade de trabalho aberta que só leu, outra conexão com `timeout=0` falha ao tentar escrever ("database is locked"). Sem `BEGIN IMMEDIATE` a segunda conexão conseguiria; o teste é determinístico | 4.4 |
+| `test_write_transaction_takes_lock_at_begin` | integração | com uma transação aberta que só leu, outra conexão com `timeout=0` falha ao executar `BEGIN IMMEDIATE` ("database is locked"). Com `BEGIN` adiado a segunda conexão conseguiria; o teste é determinístico (corrigido em 30/11, [desvio 3](#desvios-da-implementação-30112026)) | 4.4 |
 | `test_concurrent_increments_are_not_lost` | integração | duas threads somam 1 ao crédito 20 vezes cada; resultado 40 | 4.5 |
 | `test_database_constraints` | integração | SQL direto com valores proibidos gera `IntegrityError` | 5.1 |
 | `test_migration_seed_matches_domain_capacities` | integração | carga da migração igual a `CAPACIDADES` | 3.1 |
@@ -190,3 +190,19 @@ Cobertura esperada: 100% de linhas e ramos do código desta issue, incluindo `en
 2. Cardápio: aprovado; nomes, receitas e tempos como constantes no código; no banco só o que muda (preço, estoque, estado, contador, crédito). Nota em "Esquema".
 3. Migrações na inicialização: aprovadas, com a ressalva do ADR 0001 (adendo de 29/11): um único processo, aviso se `WEB_CONCURRENCY` > 1.
 4. #4 e #18 no mesmo PR (#32), como #2 e #3; se a implementação precisar de PR próprio, ele é empilhado sobre o #32.
+
+## Desvios da implementação (30/11/2026)
+Registrados antes da revisão do PR da parte 1.
+
+1. **Três PRs em vez de um.** A rodada de 30/11 limita cada PR de código a 400 linhas (src/, tests/, scripts/ e configuração; Markdown fora). A #4 inteira passa de 1.000 linhas, então vira três PRs em sequência, cada um a partir de `main` atualizada:
+   - parte 1, `feature/banco-esquema-inicializacao`: domínio da máquina e do estoque, `create_engine_from`, migração `0001`, `initialize_database` (396 linhas);
+   - parte 2, `feature/banco-migracoes-cli`: CLI do Alembic (`alembic.ini`, `database_url_from_env`, `script.py.mako`), modelos ORM, `package-data` e etapa do wheel na CI, inicialização simultânea;
+   - parte 3, `feature/banco-unidade-de-trabalho`: unidade de trabalho, repositories, `lifespan` em `create_app`, `WEB_CONCURRENCY`, erro de banco indisponível com a URL, incrementos concorrentes.
+2. **SQLAlchemy 2.1.9 e Alembic 1.20.1**, conferidos em 30/11 com as fontes das releases no GitHub. A receita `isolation_level = None` + evento `begin` com `BEGIN IMMEDIATE` continua válida no 2.1.9. A opção nova `connect_args={"autocommit": False}` (Python 3.12) emite um `BEGIN` adiado, que não reserva a escrita no início, e por isso não é usada.
+3. **Teste do bloqueio corrigido.** Em `test_write_transaction_takes_lock_at_begin`, a segunda conexão tenta `BEGIN IMMEDIATE` com `timeout=0`. A versão anterior da spec usava uma escrita em autocommit, que também seria bloqueada por um `BEGIN` adiado depois da leitura e não distinguia os dois casos.
+4. **`create_engine_from(database_url: str)`**, não `(settings)`. Os testes de persistência não dependem dos campos que a #12 torna obrigatórios em `Settings`. Pelo mesmo motivo, a CLI (parte 2) lê só `MAQUINA_CAFE_DATABASE_URL` com `database_url_from_env`, e não `Settings.from_env()`.
+5. **Cobertura medida por pasta** (`--cov=src/maquina_cafe`, também em `[tool.coverage.run]`). O Alembic carrega `env.py` e as revisões pelo caminho do arquivo; medindo pelo nome do pacote, esses arquivos ficavam fora do relatório. A mudança só acrescenta arquivos à medição; o limite de 75% continua o mesmo.
+6. **`env.py` da parte 1 só aceita a conexão compartilhada** de `initialize_database`; sem ela, ou com `--sql`, levanta `RuntimeError`. A CLI entra na parte 2.
+7. **Restrições com nome** (`ck_maquina_unica`, `ck_maquina_estado`, `ck_maquina_credito`, `ck_maquina_preparos`, `ck_reservatorio_item`, `ck_reservatorio_quantidade`), para migrações futuras em modo batch poderem referenciá-las.
+8. **Revisões numeradas.** `0001` é a primeira; `0002` fica reservada para preços (#5) e `0003` para pedidos (#9). O Ruff ignora N999 só em `migrations/versions/`.
+9. **Testes a mais:** `test_connection_enables_foreign_keys_and_lock_timeout` (requisito 1.2, `PRAGMA foreign_keys` = 1 e `busy_timeout` = 5000) e `test_migrations_require_shared_connection`.

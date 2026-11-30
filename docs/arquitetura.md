@@ -2,8 +2,8 @@
 
 Status: atualizado em 29/11/2026 com o código da #18. A parte "Implementado" descreve o código atual; a parte "Planejado" orienta as próximas issues e deve virar código ou ser corrigida.
 
-## Implementado (#2, #3, #18)
-Atualizado em 29/11/2026 com o código da #18 (PR #32).
+## Implementado (#2, #3, #18, #4 parte 1)
+Atualizado em 29/11/2026 com o código da #18 (PR #32) e em 30/11/2026 com a parte 1 da #4 (branch `feature/banco-esquema-inicializacao`).
 
 ```mermaid
 flowchart LR
@@ -19,13 +19,20 @@ flowchart LR
   Handlers --> Resp
   Money["api.money: ReaisEntrada, ReaisSaida"] --> Handlers
   DomainErr --> Brl["domain.money.format_brl"]
+  Init["persistence.initialization.initialize_database(engine)"] --> Engine["persistence.database.create_engine_from(url)"]
+  Init --> Mig["Alembic: migrations/env.py, versions/0001_initial_schema"]
+  Engine --> Banco[("SQLite: maquina, reservatorio")]
+  Mig --> Banco
+  Mig -. "carga conferida por teste" .-> Stock["domain.stock.CAPACIDADES"]
 ```
 
 - `api.app.create_app` é o ponto de composição: recebe `Settings` (ou lê do ambiente), define `MoneyJSONResponse` como resposta padrão, registra os tradutores de exceção e o OpenAPI ajustado. As próximas issues registram aqui routers e a unidade de trabalho (#4).
 - `domain.errors` define as exceções que os serviços vão lançar; `api.errors` é o único lugar que as traduz para status e `erro` (ADR 0003). O domínio não conhece HTTP.
 - `api.money` converte reais (JSON) em centavos na entrada e centavos em reais na saída; `MoneyJSONResponse` escreve todo `float` com duas casas (ADR 0007).
 - `config.Settings` é imutável; `InvalidSettingsError` impede a inicialização com variável vazia.
-- `services` e `persistence` existem como pacotes vazios, com a responsabilidade descrita na docstring de cada um.
+- `persistence.database.create_engine_from(url)` cria o engine do SQLite com chaves estrangeiras, espera de 5 s por bloqueio e `BEGIN IMMEDIATE` em toda transação (receita do SQLAlchemy para pysqlite, ADR 0002). `persistence.initialization.initialize_database(engine)` aplica as migrações numa única transação; a `0001` cria `maquina` e `reservatorio` e grava a carga do EST01. Ninguém chama `initialize_database` ainda: `create_app` passa a chamá-la na parte 3 da #4, junto com a unidade de trabalho.
+- `domain.machine` (`EstadoMaquina`, `Maquina`, `MAQUINA_INICIAL`) e `domain.stock` (`ItemEstoque`, `CAPACIDADES`) são os tipos que os repositories vão devolver.
+- `services` existe como pacote vazio, com a responsabilidade descrita na docstring.
 - As regras de importação entre camadas são verificadas por `tests/unit/test_architecture.py`:
 
 | Camada | Não pode importar |
