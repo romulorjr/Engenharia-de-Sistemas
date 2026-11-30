@@ -46,7 +46,7 @@ def test_migrations_downgrade_and_upgrade(tmp_path):
             found.append(tables(path))
     finally:
         engine.dispose()
-    full = {"alembic_version", "maquina", "reservatorio"}
+    full = {"alembic_version", "maquina", "reservatorio", "preco"}
     assert found == [full, {"alembic_version"}, full]
 
 
@@ -55,7 +55,7 @@ def test_alembic_cli_uses_settings(tmp_path, monkeypatch):
     path = tmp_path / "cli.db"
     monkeypatch.setenv(DATABASE_URL_ENV, f"sqlite:///{path}")
     command.upgrade(Config(str(ALEMBIC_INI)), "head")
-    assert tables(path) == {"alembic_version", "maquina", "reservatorio"}
+    assert tables(path) == {"alembic_version", "maquina", "reservatorio", "preco"}
 
 
 def test_alembic_offline_mode_is_rejected():

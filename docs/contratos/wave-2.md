@@ -239,7 +239,7 @@ def consumo(receita: Receita, porcoes_acucar: int) -> dict[ItemEstoque, int]: ..
 def disponivel(receita: Receita, estoque: Mapping[ItemEstoque, int]) -> bool: ...
 
 
-# services/catalog.py
+# services/unit_of_work.py (junto das outras interfaces, para evitar import circular)
 class PrecoRepository(Protocol):
     # Centavos; ProdutoNaoEncontradoError se não houver linha
     def get(self, produto_id: int) -> int: ...
@@ -247,6 +247,7 @@ class PrecoRepository(Protocol):
     def set(self, produto_id: int, preco_centavos: int) -> None: ...
 
 
+# services/catalog.py
 @dataclass(frozen=True)
 class ItemCardapio:
     id: int

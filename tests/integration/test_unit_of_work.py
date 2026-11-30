@@ -17,6 +17,7 @@ from maquina_cafe.persistence.runtime import Database
 from maquina_cafe.services.unit_of_work import (
     EstoqueRepository,
     MaquinaRepository,
+    PrecoRepository,
     UnitOfWork,
     UnitOfWorkFactory,
 )
@@ -56,8 +57,9 @@ def test_sqlalchemy_unit_of_work_matches_the_service_interface(database):
     """Serviços só conhecem os Protocols de ``services``; a implementação tem os mesmos membros."""
     fabrica: UnitOfWorkFactory = database.unit_of_work
     with fabrica() as uow:
-        assert set(UnitOfWork.__annotations__) == {"maquina", "estoque"}
-        for nome, protocolo in (("maquina", MaquinaRepository), ("estoque", EstoqueRepository)):
+        assert set(UnitOfWork.__annotations__) == {"maquina", "estoque", "precos"}
+        pares = [("maquina", MaquinaRepository), ("estoque", EstoqueRepository)]
+        for nome, protocolo in [*pares, ("precos", PrecoRepository)]:
             repositorio = getattr(uow, nome)
             assert public_members(protocolo)
             for metodo in public_members(protocolo):

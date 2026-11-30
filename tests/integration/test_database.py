@@ -9,12 +9,13 @@ import threading
 from collections.abc import Iterator
 
 import pytest
+from alembic.script import ScriptDirectory
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import IntegrityError
 
 from maquina_cafe.domain.stock import CAPACIDADES
 from maquina_cafe.persistence.database import create_engine_from
-from maquina_cafe.persistence.initialization import initialize_database
+from maquina_cafe.persistence.initialization import alembic_config, initialize_database
 
 ESTOQUE_CHEIO = {item.value: quantidade for item, quantidade in CAPACIDADES.items()}
 
@@ -71,7 +72,7 @@ def test_restart_preserves_state(engine, database_path):
 
 
 def test_concurrent_initialization(database_path):
-    """Duas inicializações simultâneas no mesmo arquivo: sem erro, uma máquina, versão 0001."""
+    """Duas inicializações simultâneas no mesmo arquivo: sem erro, uma máquina, versão head."""
     barrier = threading.Barrier(2)
     errors: list[BaseException] = []
 
@@ -93,9 +94,9 @@ def test_concurrent_initialization(database_path):
     assert errors == []
     with sqlite3.connect(database_path) as connection:
         assert connection.execute("SELECT COUNT(*) FROM maquina").fetchone() == (1,)
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchall() == [
-            ("0001",)
-        ]
+        versao = connection.execute("SELECT version_num FROM alembic_version").fetchall()
+    head = ScriptDirectory.from_config(alembic_config()).get_current_head()
+    assert versao == [(head,)]
 
 
 def test_connection_enables_foreign_keys_and_lock_timeout(engine):

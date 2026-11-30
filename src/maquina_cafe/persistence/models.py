@@ -54,3 +54,16 @@ class ReservatorioModel(Base):
 
     item: Mapped[str] = mapped_column(Text, primary_key=True)
     quantidade: Mapped[int] = mapped_column(Integer)
+
+
+class PrecoModel(Base):
+    """Preço vigente de uma bebida, em centavos (#5, RN10). Migração ``0002``."""
+
+    __tablename__ = "preco"
+    __table_args__ = (
+        CheckConstraint("produto_id BETWEEN 1 AND 5", name="produto"),
+        CheckConstraint("preco_centavos > 0", name="positivo"),
+    )
+
+    produto_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    preco_centavos: Mapped[int] = mapped_column(Integer)
