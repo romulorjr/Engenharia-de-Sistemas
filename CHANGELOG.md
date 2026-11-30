@@ -22,6 +22,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Adendo ao ADR 0003: `METODO_NAO_PERMITIDO` (405), `ERRO_INTERNO` (500, sem detalhes internos no corpo) e formato de `detalhes` como `{campo, motivo}` (#18).
 - Adendo ao ADR 0001: execução com um único processo, por causa das migrações na inicialização, com aviso se `WEB_CONCURRENCY` > 1 (#4).
 - Schema `DetalheErro` com `motivo` em lista fechada no contrato parcial `docs/api/openapi.yaml` (#18).
+- Contratos da onda 2 em `docs/contratos/wave-2.md`: C-01 a C-15 com assinatura, issue dona, consumidoras, situação e risco de integração; tabela das 14 rotas com dona e corpo; arquivos alterados por mais de uma issue e como resolver o conflito (#4, #5, #7, #9, #10, #11, #12, #13).
 - Verificação da proteção de `main` registrada em `docs/configuracao-github.md` e na #27 (#27).
 - Specs da #4 (`.kiro/specs/4-banco-inicializacao/`) e da #18 (`.kiro/specs/18-contrato-erros/`), em rascunho para revisão no PR #32; nenhum código (#4, #18).
 - Issue #31 com o re-escopo de M1: #4 e #18 passam para M2 (#31).
