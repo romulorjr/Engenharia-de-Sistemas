@@ -26,6 +26,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Verificação da proteção de `main` registrada em `docs/configuracao-github.md` e na #27 (#27).
 - Specs da #4 (`.kiro/specs/4-banco-inicializacao/`) e da #18 (`.kiro/specs/18-contrato-erros/`), em rascunho para revisão no PR #32; nenhum código (#4, #18).
 - Issue #31 com o re-escopo de M1: #4 e #18 passam para M2 (#31).
+- Rascunhos dos entregáveis: `docs/api/openapi.yaml` com as 14 rotas do PDF (`x-status: planned`, `x-issue`, `x-spec`), corpos, erros e exemplos (E02); `docs/documento-de-projeto.md`, primeiro rascunho completo com Repository/Unit of Work, State (não aplicado; ADR 0008), Strategy e Factory (não aplicados), relógio injetado, diagrama de componentes e de estados em Mermaid (E04); modelos de declaração individual em `docs/contribuicoes/` para os cinco integrantes (E06) (#21, #23, #34).
 - Registro da lacuna de governança dos PRs #26 e #28 (mesclados sem revisão) em `docs/contributions.md` e `docs/configuracao-github.md`, com pedido de revisão retroativa (#1, #27).
 - Comando de verificação do ruleset em `docs/configuracao-github.md`, testado contra o ruleset atual e contra `ruleset-main.json`, com os critérios para fechar a #27 (#27).
 - Aplicação base instalável: `pyproject.toml` (Python ≥ 3.12, dependências diretas fixadas), pacote `maquina_cafe` com as camadas `api`, `services`, `domain` e `persistence`, `config.Settings` lido de `MAQUINA_CAFE_DATABASE_URL` (valor vazio rejeitado com `InvalidSettingsError`), fábrica `api.app.create_app` sem efeito na importação, Swagger em `/docs`, `.env.example` (#2).
@@ -76,6 +77,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Proteção de `main`: fonte única no ruleset, remoção da proteção clássica depois da confirmação; `docs/configuracao-github.md` registra o estado de 28/11 (proteção clássica ativa sem CI obrigatória; ruleset sem alvo) e responde se `configure-github.ps1` é idempotente e se mexe em proteção (#27).
 - `scripts/configure-github.ps1` fixa UTF-8 na leitura da saída do `gh`, para reconhecer títulos com acento no Windows, e deixa de sugerir `-ProtectBranches` (#27).
 - `.github/repository-setup.json`: #4 e #18 em M2; #30 em M4; #31 em M1 (#31).
+- README (rotas) e `docs/contributions.md` apontam para o contrato das 14 rotas e para as páginas individuais (#21, #23).
 - Plano, README e matriz de rastreabilidade com o re-escopo de M1 e #30 em M4 (#31, #30).
 - README: seções Executar localmente (Linux/macOS e PowerShell), Testes e Análise estática com os comandos da CI; estrutura de pastas e status de 27/11 (#2, #3).
 - `.github/branch-protection-main.json` passa a exigir o check `testes-e-analise` do app GitHub Actions (alternativa ao ruleset) (#27).

@@ -51,7 +51,7 @@ Uma linha por PR ou mudança relevante. Manter em ordem cronológica.
 | 30/11/2026 | [#44](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/44) | #21, #23, #34 | Rascunhos de E02 (OpenAPI das 14 rotas), E04 (documento de projeto) e E06 (modelos por integrante) | Kiro Agent | romulorjr | Pendente |
 
 ## Declarações individuais (E06)
-Cada integrante preenche a própria seção com poucas linhas: módulos, testes e revisões, com links para PRs.
+Cada integrante preenche a própria seção com poucas linhas: módulos, testes e revisões, com links para PRs. Desde 30/11/2026 cada um tem uma página com o modelo completo em [docs/contribuicoes/](contribuicoes/README.md); a seção abaixo resume e liga para ela.
 
 ### Bruno de Andrade Gama Kraker
 A preencher pelo integrante.
