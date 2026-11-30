@@ -90,7 +90,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P12] Autenticar e autorizar operador (#12):** parte 1 em `main` ([#40](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/40)); parte 2 (login, `require_operator`) em PR [#46](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/46).
 
-**[P13] Entrar e sair da manutenção (#13):** spec em `main`; código ainda não iniciado.
+**[P13] Entrar e sair da manutenção (#13):** código (domínio, serviço, `POST /operador/manutencao`) em branch `feature/manutencao`, PR depois da [P11] e da [P12] parte 2.
 
 **[P14] Reabastecer reservatórios (#14):** sem spec.
 
