@@ -1,6 +1,6 @@
 # Tarefas — [P12] Autenticar e autorizar operador
 
-Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: parte 1 implementada em 30/11/2026 (`feature/autenticar-operador`); parte 2 a seguir.
+Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: parte 1 implementada em 30/11/2026 (PR #40, em `main` desde 30/11); parte 2 em PR (`feature/autenticar-operador-rotas`). Módulo da rota: `api/routes/login.py` (nomes de módulo em inglês).
 
 ## Parte 1 — configuração, relógio e token
 - [x] 1. `Settings` com as três variáveis obrigatórias, validação e `repr` sem segredos; testes de configuração. _Requisito 1_
@@ -10,7 +10,7 @@ Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). 
 - [x] 5. CI verde (run [46441767771](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46441767771): 254 testes, 100%); números no relatório de qualidade.
 
 ## Parte 2 — login e rotas protegidas
-- [ ] 6. `api/time.py`, `api/schemas.py`; testes. _Requisito 7_
-- [ ] 7. `api/dependencies.py`, `api/routes/operador.py`, `ROUTERS`, tradutor 401 em `api/errors.py`; `app.state.token_service`. _Requisitos 4, 5_
-- [ ] 8. Testes de integração do login e da rota protegida; fixture `auth_headers`. _Requisitos 4, 5, 6_
-- [ ] 9. OpenAPI à mão (`docs/api/openapi.yaml`): `x-status` do login para implementado; README (endpoint implementado); CHANGELOG, CONTEXT, matriz, relatório de qualidade.
+- [x] 6. `api/time.py`, `api/schemas.py`; testes. _Requisito 7_
+- [x] 7. `api/dependencies.py`, `api/routes/operador.py`, `ROUTERS`, tradutor 401 em `api/errors.py`; `app.state.token_service`. _Requisitos 4, 5_
+- [x] 8. Testes de integração do login e da rota protegida; fixture `auth_headers`. _Requisitos 4, 5, 6_
+- [x] 9. OpenAPI à mão (`docs/api/openapi.yaml`): `x-status` do login para implementado; README (endpoint implementado); CHANGELOG, CONTEXT, matriz, relatório de qualidade.
