@@ -7,7 +7,7 @@ Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). 
 - [x] 2. `services/clock.py` (`Clock`, `SystemClock`); `create_app(..., clock=)`; fixtures `clock` (`FakeClock`) e `operator_env`. _Requisito 2_
 - [x] 3. `api/auth.py` com `TokenService`; testes unitários do token. _Requisitos 3, 6_
 - [x] 4. `.env.example`, `smoke.py`, README (variáveis antes de iniciar), PyJWT no `pyproject.toml`. _Requisito 1.5_
-- [ ] 5. CI verde; números no relatório de qualidade.
+- [x] 5. CI verde (run [46441767771](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46441767771): 254 testes, 100%); números no relatório de qualidade.
 
 ## Parte 2 — login e rotas protegidas
 - [ ] 6. `api/time.py`, `api/schemas.py`; testes. _Requisito 7_
