@@ -10,7 +10,7 @@ from maquina_cafe.config import Settings
 
 
 @pytest.fixture
-def client(settings: Settings) -> Iterator[TestClient]:
-    """Cliente HTTP da aplicação criada com a configuração de teste."""
-    with TestClient(create_app(settings)) as test_client:
+def client(settings: Settings, clock) -> Iterator[TestClient]:
+    """Cliente HTTP da aplicação criada com a configuração e o relógio de teste."""
+    with TestClient(create_app(settings, clock=clock)) as test_client:
         yield test_client

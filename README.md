@@ -19,7 +19,7 @@ Contas confirmadas em 26/11/2026. Histórico e declarações individuais em [con
 Cinco bebidas com receitas, preços e preparo simulado; estoque e alertas; crédito e troco; pedidos e cancelamento; operador autenticado, limpeza, reposição e relatórios. Estados: PRONTA, PREPARANDO, AGUARDANDO_LIMPEZA e MANUTENCAO. Banco preserva estoque, crédito, estado e pedidos após reiniciar.
 
 ## Stack e arquitetura
-Stack de referência: Python 3.12, FastAPI, Pydantic, Uvicorn, SQLAlchemy 2.x, Alembic e SQLite. Testes: pytest/pytest-cov e HTTPX. Qualidade: Ruff e Radon. Versões fixadas no `pyproject.toml` (só as dependências diretas, [ADR 0006](docs/adr/0006-estrategia-de-testes.md)); SQLAlchemy e Alembic entram na #4. Autenticação do operador: JWT com PyJWT ([ADR 0004](docs/adr/0004-autenticacao-operador-jwt.md)). A escolha está no [ADR 0001](docs/adr/0001-escolha-da-stack.md). SQLAlchemy + Alembic confirmados em 26/11/2026 no [ADR 0002](docs/adr/0002-persistencia-e-atomicidade.md), com transações `BEGIN IMMEDIATE` abertas e fechadas pelos serviços.
+Stack de referência: Python 3.12, FastAPI, Pydantic, Uvicorn, SQLAlchemy 2.x, Alembic e SQLite. Testes: pytest/pytest-cov e HTTPX. Qualidade: Ruff e Radon. Versões fixadas no `pyproject.toml` (só as dependências diretas, [ADR 0006](docs/adr/0006-estrategia-de-testes.md)); SQLAlchemy 2.1.9 e Alembic 1.20.1 entraram na #4 (parte 1, 30/11/2026: conexão, esquema e inicialização; a API passa a abrir o banco na parte 3). Autenticação do operador: JWT com PyJWT ([ADR 0004](docs/adr/0004-autenticacao-operador-jwt.md)). A escolha está no [ADR 0001](docs/adr/0001-escolha-da-stack.md). SQLAlchemy + Alembic confirmados em 26/11/2026 no [ADR 0002](docs/adr/0002-persistencia-e-atomicidade.md), com transações `BEGIN IMMEDIATE` abertas e fechadas pelos serviços.
 
 Convenções da API, decididas em 25 e 26/11/2026:
 - Dinheiro: reais com duas casas no JSON (`4.50`), centavos inteiros internamente ([ADR 0005](docs/adr/0005-representacao-monetaria.md); saída no [ADR 0007](docs/adr/0007-saida-monetaria.md)).
@@ -34,21 +34,25 @@ pyproject.toml          pacote, dependências fixadas, pytest, coverage, Ruff
 .env.example            variáveis de ambiente documentadas
 src/maquina_cafe/
   __init__.py           __version__ (lida do pyproject)
-  config.py             Settings, InvalidSettingsError
+  config.py             Settings (credenciais do operador e JWT_SECRET obrigatórios, #12), InvalidSettingsError
   api/app.py            create_app (fábrica da aplicação FastAPI)
   api/errors.py         contrato de erros: ERROR_MAP, handlers, Motivo, error_responses
   api/money.py          ReaisEntrada, ReaisSaida (reais no JSON, centavos dentro)
   api/responses.py      MoneyJSONResponse (dinheiro com duas casas)
   api/openapi.py        OpenAPI com 400 Erro no lugar do 422 padrão
+  api/auth.py           TokenService (JWT HS256 do operador) e exceções de autenticação (#12)
+  services/clock.py     Clock, SystemClock: relógio injetável (#12)
   domain/errors.py      exceções de domínio (DomainError e subclasses)
   domain/money.py       format_brl para mensagens
+  domain/machine.py     EstadoMaquina, Maquina, MAQUINA_INICIAL (#4)
+  domain/stock.py       ItemEstoque, CAPACIDADES do EST01 (#4)
   services/             regras de negócio e transações (vazio)
-  domain/               entidades, receitas, estados (só erros e dinheiro por enquanto)
-  persistence/          modelos, repositories e migrações (vazio; #4)
+  domain/               entidades, receitas, estados (erros, dinheiro, máquina e estoque por enquanto)
+  persistence/          database.py (SQLite com BEGIN IMMEDIATE), initialization.py, migrations/ (Alembic, 0001_initial_schema) (#4); repositories na parte 3
 tests/
-  conftest.py           fixture settings
+  conftest.py           fixtures settings, clock (FakeClock) e operator_env (#12)
   unit/                 config, camadas, scripts de CI, exceções, dinheiro, mapeamento de erros
-  integration/          inicialização, contrato de erros, dinheiro via HTTP, OpenAPI
+  integration/          inicialização, contrato de erros, dinheiro via HTTP, OpenAPI, banco e migrações (#4)
 docs/
   CONTEXT.md            estado atual, nomenclatura, próximos passos, decisões, bloqueios
   plano-de-projeto.md   milestones, backlog, Definition of Done
@@ -103,19 +107,40 @@ Swagger em <http://127.0.0.1:8000/docs> e OpenAPI em <http://127.0.0.1:8000/open
 
 **Um único processo.** Execute o uvicorn sem `--workers` (ou com `--workers 1`) e sem `WEB_CONCURRENCY` maior que 1. A partir da #4, a API aplica as migrações do banco ao iniciar, e isso supõe um processo só ([ADR 0001, adendo de 29/11](docs/adr/0001-escolha-da-stack.md#adendo-de-29112026--um-único-processo)). A aplicação avisa no log quando `WEB_CONCURRENCY` > 1, mas não consegue detectar `--workers N` na linha de comando.
 
-Configuração por variável de ambiente ([.env.example](.env.example)); a aplicação não lê arquivos `.env`. Variável opcional `MAQUINA_CAFE_DATABASE_URL` (padrão `sqlite:///maquina_cafe.db`; vazia impede a inicialização). Para definir:
-- Linux/macOS: `export MAQUINA_CAFE_DATABASE_URL=sqlite:///maquina_cafe.db`
-- PowerShell: `$env:MAQUINA_CAFE_DATABASE_URL = "sqlite:///maquina_cafe.db"`
+Configuração por variável de ambiente ([.env.example](.env.example)); a aplicação não lê arquivos `.env`. Defina as variáveis no mesmo terminal, antes do `uvicorn`:
+
+| Variável | Obrigatória | Regra |
+|---|---|---|
+| `OPERADOR_USUARIO` | sim | não vazia |
+| `OPERADOR_SENHA` | sim | não vazia |
+| `JWT_SECRET` | sim | pelo menos 32 bytes |
+| `MAQUINA_CAFE_DATABASE_URL` | não | padrão `sqlite:///maquina_cafe.db`; vazia impede a inicialização |
+
+Sem as três obrigatórias, a API não inicia e a mensagem de erro nomeia as que faltam (#12, [ADR 0004](docs/adr/0004-autenticacao-operador-jwt.md)). Exemplo com valores de teste:
+
+Linux/macOS:
+```bash
+export OPERADOR_USUARIO=operador
+export OPERADOR_SENHA=troque-esta-senha
+export JWT_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+```
+
+Windows PowerShell:
+```powershell
+$env:OPERADOR_USUARIO = "operador"
+$env:OPERADOR_SENHA = "troque-esta-senha"
+$env:JWT_SECRET = python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
 
 Os comandos de Linux foram executados na CI (instalação e teste de fumaça com uvicorn). Os comandos de Windows ainda não foram executados por um integrante. Não versionar credenciais nem o banco local.
 
 ## Testes
 Comandos iguais aos da CI ([workflow](.github/workflows/ci.yml)), com o ambiente ativado:
 ```bash
-python -m pytest --cov=maquina_cafe --cov-branch --cov-report=term-missing --cov-fail-under=75
+python -m pytest --cov=src/maquina_cafe --cov-branch --cov-report=term-missing --cov-fail-under=75
 python scripts/ci/smoke.py
 ```
-- `tests/unit/`: configuração, regras de camadas (`test_architecture.py`) e scripts de CI.
+- `tests/unit/`: configuração, token do operador (`test_auth.py`), regras de camadas (`test_architecture.py`) e scripts de CI. O `tests/conftest.py` define um relógio falso (`FakeClock`) e as variáveis de teste do operador.
 - `tests/integration/`: aplicação completa via `TestClient` (`test_app_startup.py`).
 - Para rodar só um arquivo, sem o limite de cobertura: `python -m pytest tests/unit/test_config.py`.
 

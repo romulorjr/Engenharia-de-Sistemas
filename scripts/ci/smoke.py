@@ -5,6 +5,7 @@ Falha (código 1) se não houver resposta 200 em até 15 segundos e mostra a sa�
 do servidor.
 """
 
+import os
 import socket
 import subprocess
 import sys
@@ -14,6 +15,12 @@ import urllib.request
 
 APP = "maquina_cafe.api.app:create_app"
 TIMEOUT_SECONDS = 15.0
+SMOKE_ENV = {
+    "OPERADOR_USUARIO": "fumaca",
+    "OPERADOR_SENHA": "fumaca-senha",
+    "JWT_SECRET": "segredo-so-para-o-teste-de-fumaca-0123456789",
+}
+"""Valores só de teste, usados quando a variável não está definida."""
 
 
 def free_port() -> int:
@@ -43,7 +50,10 @@ def main() -> int:
     port = free_port()
     command = [sys.executable, "-m", "uvicorn", APP, "--factory"]
     command += ["--host", "127.0.0.1", "--port", str(port)]
-    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    env = {**SMOKE_ENV, **os.environ}
+    process = subprocess.Popen(
+        command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env
+    )
     try:
         ok = wait_for_ok(f"http://127.0.0.1:{port}/openapi.json", process, TIMEOUT_SECONDS)
     finally:
