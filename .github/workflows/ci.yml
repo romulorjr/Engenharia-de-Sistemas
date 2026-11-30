@@ -53,7 +53,7 @@ jobs:
         if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         run: >-
           python -m pytest
-          --cov=maquina_cafe --cov-branch
+          --cov=src/maquina_cafe --cov-branch
           --cov-report=term-missing --cov-report=xml
           --cov-fail-under=75
           --junitxml=pytest-junit.xml
