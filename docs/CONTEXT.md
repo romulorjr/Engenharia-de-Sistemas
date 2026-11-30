@@ -76,7 +76,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P05] Implementar cardápio e disponibilidade (#5):** parte 1 (domínio) em PR #48; parte 2 (`0002`, `uow.precos`, `GET /produtos`) em PR, depois da [P04] parte 3b, da [P12] parte 2 e do #48.
 
-**[P06] Consultar estoque e alertas (#6):** sem spec.
+**[P06] Consultar estoque e alertas (#6):** spec e código (limiares, `EstoqueService`, `GET /operador/estoque`) em branch `feature/consultar-estoque`, PR depois da [P13].
 
 **[P07] Inserir crédito e validar limites (#7):** parte 1 (domínio) em PR #49; parte 2 (`atualizar_preparo` esboço, `CreditoService`, `POST /credito`, `GET /status`) em branch `feature/inserir-credito-rotas`, PR depois da [P05] parte 2. Dona de `GET /status` (decidido em 30/11).
 
