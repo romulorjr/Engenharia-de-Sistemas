@@ -11,6 +11,7 @@ from maquina_cafe.api.errors import register_error_handlers
 from maquina_cafe.api.openapi import install_openapi
 from maquina_cafe.api.responses import MoneyJSONResponse
 from maquina_cafe.config import Settings
+from maquina_cafe.services.clock import Clock, SystemClock
 
 TITLE = "Máquina de Café ESI"
 DESCRIPTION = (
@@ -20,11 +21,12 @@ DESCRIPTION = (
 )
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, clock: Clock | None = None) -> FastAPI:
     """Monta a aplicação.
 
     Usa ``settings`` quando informado; caso contrário, lê a configuração das
-    variáveis de ambiente (``Settings.from_env``). Registra o contrato de erros,
+    variáveis de ambiente (``Settings.from_env``). ``clock`` substitui o relógio do
+    sistema (testes; contrato C-05). Registra o contrato de erros,
     a resposta padrão que escreve dinheiro com duas casas e o OpenAPI ajustado.
     """
     resolved = settings if settings is not None else Settings.from_env()
@@ -35,6 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         default_response_class=MoneyJSONResponse,
     )
     app.state.settings = resolved
+    app.state.clock = clock if clock is not None else SystemClock()
     register_error_handlers(app)
     install_openapi(app)
     return app

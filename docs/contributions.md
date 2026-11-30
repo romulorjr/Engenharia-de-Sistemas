@@ -42,9 +42,16 @@ Uma linha por PR ou mudança relevante. Manter em ordem cronológica.
 | 29/11/2026 | [#32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) | #4, #18, #27 | ADR 0007, adendos aos ADRs 0001 e 0003, specs de #4 e #18 aprovadas, `DetalheErro` no OpenAPI, verificação e documentação do estado final da proteção; labels em #30 e #31 | Kiro Agent | romulorjr (decisões) | Pendente |
 | 29/11/2026 | issue [#33](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/33) | #33 | Issue "Interface web de demonstração" criada (M5, bloqueada); quadro de divisão de trabalho por título em `docs/plano-de-projeto.md` | Kiro Agent | romulorjr | — |
 | 29/11/2026 | [#32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) | #18 | Implementação do contrato de erros e do dinheiro na API: exceções de domínio, handlers, `ReaisEntrada`/`ReaisSaida`, `MoneyJSONResponse`, OpenAPI ajustado, 173 testes | Kiro Agent | romulorjr | Pendente |
+| 30/11/2026 | [#38](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/38) | #1 | Kickoff da onda 2 (`docs/kickoff.md`), regra de branch pelo título, seção "Onda 2" no steering, plano de execução paralela no CONTEXT | Kiro Agent | romulorjr | Pendente |
+| 30/11/2026 | [#39](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/39) | #9, #10, #15, #21, #23, #37 | Quatro divisões de issue; issues #34, #35, #36 e #37 criadas com comentários nas issues de origem | Kiro Agent | romulorjr | Pendente |
+| 30/11/2026 | [#40](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/40) | #12 | [P12] parte 1: `Settings` do operador, `Clock`/`SystemClock`, `TokenService`, PyJWT, spec da #12 | Kiro Agent | romulorjr | Pendente |
+| 30/11/2026 | [#41](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/41) | #4 | [P04] parte 1: domínio da máquina e do estoque, conexão SQLite com `BEGIN IMMEDIATE`, migração `0001`, `initialize_database`, cobertura por pasta | Kiro Agent | romulorjr | Pendente |
+| 30/11/2026 | [#42](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/42) | #5, #7, #9, #10, #11, #13 | Specs da onda 2 (86 testes planejados) e ADR 0008 proposto | Kiro Agent | romulorjr | Pendente |
+| 30/11/2026 | [#43](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/43) | #4, #5, #7, #9–#13 | Contratos C-01 a C-15 em `docs/contratos/wave-2.md` | Kiro Agent | romulorjr | Pendente |
+| 30/11/2026 | [#44](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/44) | #21, #23, #34 | Rascunhos de E02 (OpenAPI das 14 rotas), E04 (documento de projeto) e E06 (modelos por integrante) | Kiro Agent | romulorjr | Pendente |
 
 ## Declarações individuais (E06)
-Cada integrante preenche a própria seção com poucas linhas: módulos, testes e revisões, com links para PRs.
+Cada integrante preenche a própria seção com poucas linhas: módulos, testes e revisões, com links para PRs. Desde 30/11/2026 cada um tem uma página com o modelo completo em [docs/contribuicoes/](contribuicoes/README.md); a seção abaixo resume e liga para ela.
 
 ### Bruno de Andrade Gama Kraker
 A preencher pelo integrante.
