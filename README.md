@@ -34,19 +34,21 @@ pyproject.toml          pacote, dependências fixadas, pytest, coverage, Ruff
 .env.example            variáveis de ambiente documentadas
 src/maquina_cafe/
   __init__.py           __version__ (lida do pyproject)
-  config.py             Settings, InvalidSettingsError
+  config.py             Settings (credenciais do operador e JWT_SECRET obrigatórios, #12), InvalidSettingsError
   api/app.py            create_app (fábrica da aplicação FastAPI)
   api/errors.py         contrato de erros: ERROR_MAP, handlers, Motivo, error_responses
   api/money.py          ReaisEntrada, ReaisSaida (reais no JSON, centavos dentro)
   api/responses.py      MoneyJSONResponse (dinheiro com duas casas)
   api/openapi.py        OpenAPI com 400 Erro no lugar do 422 padrão
+  api/auth.py           TokenService (JWT HS256 do operador) e exceções de autenticação (#12)
+  services/clock.py     Clock, SystemClock: relógio injetável (#12)
   domain/errors.py      exceções de domínio (DomainError e subclasses)
   domain/money.py       format_brl para mensagens
   services/             regras de negócio e transações (vazio)
   domain/               entidades, receitas, estados (só erros e dinheiro por enquanto)
   persistence/          modelos, repositories e migrações (vazio; #4)
 tests/
-  conftest.py           fixture settings
+  conftest.py           fixtures settings, clock (FakeClock) e operator_env (#12)
   unit/                 config, camadas, scripts de CI, exceções, dinheiro, mapeamento de erros
   integration/          inicialização, contrato de erros, dinheiro via HTTP, OpenAPI
 docs/
