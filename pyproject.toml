@@ -20,11 +20,15 @@ authors = [
 # Só as dependências diretas são fixadas com "=="; as indiretas são resolvidas
 # pelo pip e registradas no artefato pip-freeze.txt de cada execução da CI.
 # Lock completo com hashes está fora do escopo (ADR 0006).
-# SQLAlchemy e Alembic entram na #4; PyJWT na #12.
+# SQLAlchemy e Alembic entram na #4.
 dependencies = [
   "fastapi==0.165.0",
   "pydantic==2.14.4",
+  "pyjwt==2.15.1",
   "uvicorn==0.54.0",
+  # Persistência (#4, ADR 0002)
+  "alembic==1.20.1",
+  "sqlalchemy==2.1.9",
 ]
 
 [project.optional-dependencies]
@@ -45,7 +49,8 @@ addopts = "-ra --strict-markers --strict-config"
 xfail_strict = true
 
 [tool.coverage.run]
-source = ["maquina_cafe"]
+# Por pasta: o Alembic carrega env.py e as revisões pelo caminho do arquivo (#4).
+source = ["src/maquina_cafe"]
 branch = true
 
 [tool.coverage.report]
@@ -59,3 +64,7 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "PT", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Revisões do Alembic começam pelo número (0001_initial_schema.py).
+"src/maquina_cafe/persistence/migrations/versions/*" = ["N999"]
