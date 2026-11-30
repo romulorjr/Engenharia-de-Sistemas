@@ -1,4 +1,4 @@
-"""``POST /operador/manutencao`` (#13, RN08, D-4f). Exige o token do operador."""
+"""``POST /operador/manutencao`` (#13) e ``POST /operador/limpeza`` (#15). Exigem o token."""
 
 from typing import Annotated
 
@@ -23,6 +23,11 @@ class EstadoResponse(ApiModel):
     estado: EstadoMaquina
 
 
+class LimpezaResponse(ApiModel):
+    estado: EstadoMaquina
+    preparos_desde_limpeza: int
+
+
 @router.post(
     "/manutencao",
     response_model=EstadoResponse,
@@ -41,3 +46,24 @@ def manutencao(
     clock: Annotated[Clock, Depends(get_clock)],
 ) -> EstadoResponse:
     return EstadoResponse(estado=ManutencaoService(fabrica, clock).executar(dados.acao))
+
+
+@router.post(
+    "/limpeza",
+    response_model=LimpezaResponse,
+    summary="Registra a limpeza (apenas em manutenção)",
+    description=(
+        "Só em MANUTENCAO; fora dela, 409 ESTADO_INVALIDO (D-4f). Zera o contador de preparos "
+        "desde a última limpeza (RN07); a máquina continua em MANUTENCAO até o operador sair."
+    ),
+    responses=error_responses("NAO_AUTORIZADO", "ESTADO_INVALIDO"),
+)
+def registrar_limpeza(
+    _operador: Operador,
+    fabrica: Annotated[UnitOfWorkFactory, Depends(get_unit_of_work_factory)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> LimpezaResponse:
+    maquina = ManutencaoService(fabrica, clock).registrar_limpeza()
+    return LimpezaResponse(
+        estado=maquina.estado, preparos_desde_limpeza=maquina.preparos_desde_limpeza
+    )

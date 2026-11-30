@@ -1,9 +1,9 @@
-"""Entrar e sair da manutenção (RN08; contrato C-14)."""
+"""Entrar e sair da manutenção e registrar a limpeza (RN07, RN08; contrato C-14)."""
 
 from enum import StrEnum
 
-from maquina_cafe.domain.machine import EstadoMaquina
-from maquina_cafe.domain.maintenance import entrar_manutencao, sair_manutencao
+from maquina_cafe.domain.machine import EstadoMaquina, Maquina
+from maquina_cafe.domain.maintenance import entrar_manutencao, registrar_limpeza, sair_manutencao
 from maquina_cafe.services.clock import Clock
 from maquina_cafe.services.preparation import atualizar_preparo
 from maquina_cafe.services.unit_of_work import UnitOfWorkFactory
@@ -29,3 +29,10 @@ class ManutencaoService:
             nova = _TRANSICAO[acao](maquina)
             uow.maquina.save(nova)
         return nova.estado
+
+    def registrar_limpeza(self) -> Maquina:
+        """RN07: só em MANUTENCAO; zera o contador numa transação."""
+        with self._uow_factory() as uow:
+            nova = registrar_limpeza(atualizar_preparo(uow, self._clock.now()))
+            uow.maquina.save(nova)
+        return nova

@@ -11,7 +11,7 @@ from enum import StrEnum
 from types import MappingProxyType
 
 from maquina_cafe.domain.errors import EstadoInvalidoError
-from maquina_cafe.domain.machine import EstadoMaquina, Maquina
+from maquina_cafe.domain.machine import EstadoMaquina, Maquina, limpeza_pendente
 
 
 class EventoMaquina(StrEnum):
@@ -58,6 +58,7 @@ def transicionar(
 def estado_apos_conclusao(maquina: Maquina) -> EstadoMaquina:
     """Estado depois de concluir um preparo; recebe a máquina com o contador já somado.
 
-    Onda 2: sempre PRONTA. A [P15] passa ``limpeza_pendente(maquina)`` (RN07, #37).
+    RN07 (#15, #37): na 30ª conclusão desde a última limpeza, AGUARDANDO_LIMPEZA.
     """
-    return transicionar(maquina.estado, _V.PREPARO_CONCLUIDO)
+    pendente = limpeza_pendente(maquina)
+    return transicionar(maquina.estado, _V.PREPARO_CONCLUIDO, limpeza_pendente=pendente)

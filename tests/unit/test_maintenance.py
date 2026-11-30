@@ -10,6 +10,7 @@ from maquina_cafe.domain.maintenance import (
     LIMITE_PREPAROS_LIMPEZA,
     entrar_manutencao,
     limpeza_pendente,
+    registrar_limpeza,
     sair_manutencao,
 )
 
@@ -52,3 +53,13 @@ def test_limpeza_pendente_boundary():
     assert LIMITE_PREPAROS_LIMPEZA == 30
     assert not limpeza_pendente(maquina(E.PRONTA, 29))
     assert limpeza_pendente(maquina(E.PRONTA, 30))
+
+
+def test_register_cleaning_in_maintenance():
+    assert registrar_limpeza(maquina(E.MANUTENCAO, 30)) == maquina(E.MANUTENCAO, 0)
+
+
+@pytest.mark.parametrize("estado", [E.PRONTA, E.PREPARANDO, E.AGUARDANDO_LIMPEZA])
+def test_register_cleaning_rejected_outside_maintenance(estado):
+    with pytest.raises(EstadoInvalidoError):
+        registrar_limpeza(maquina(estado, 30))
