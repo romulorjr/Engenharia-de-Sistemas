@@ -27,24 +27,27 @@ Situação em 25/11/2026: nenhum milestone foi criado no GitHub e nenhuma issue 
 
 | Milestone | Período | Vencimento | Issues | Resultado verificável |
 |---|---|---|---|---|
-| M1 – Base técnica | 26–27/11 | 2026-11-27 | #1, #2, #3, #4, #18 (contrato de erro), #27 (proteção de `main`) | Aplicação inicia; CI executa pytest com cobertura ≥75%, Ruff e Radon; banco inicializa cheio uma única vez |
-| M2 – Fluxo do cliente | 28/11–01/12 | 2026-12-01 | #5, #7, #8, #9, #10, #11 | Exemplo da seção 2 do PDF (cappuccino, R$ 10,00, troco R$ 3,50) reproduzido em teste de integração e no Swagger |
+| M1 – Base técnica | 26–27/11 | 2026-11-27 | #1, #2, #3, #27 (proteção de `main`), #31 (re-escopo); #4 e #18 movidas para M2 em 28/11 | Aplicação inicia; CI executa pytest com cobertura ≥75%, Ruff e Radon |
+| M2 – Fluxo do cliente | 28/11–01/12 | 2026-12-01 | #4, #18 (vindas de M1), #5, #7, #8, #9, #10, #11 | Banco inicializado uma única vez e contrato de erro; exemplo da seção 2 do PDF (cappuccino, R$ 10,00, troco R$ 3,50) reproduzido em teste de integração e no Swagger |
 | M3 – Operador e manutenção | 02–03/12 | 2026-12-03 | #12, #6, #13, #15, #14, #16, #17, #19 | Rotas `/operador/*` com token; ciclo de 30 preparos e limpeza; reinício preserva estoque, crédito, estado e pedidos |
 | M4 – Qualidade e documentação | 04–06/12 | 2026-12-06 | #20, #21 | Relatório de qualidade, documento de projeto com diagrama, OpenAPI exportado e coleção Postman, declarações |
-| M5 – Entrega | 07–09/12 | 2026-12-09 | #23, #24 | Ensaio em ambiente limpo, vídeo de 10–15 min, tag de release |
+| M5 – Entrega | 07–09/12 | 2026-12-09 | #23, #24, #33 (extra, prioridade baixa) | Ensaio em ambiente limpo, vídeo de 10–15 min, tag de release |
 
 Congelamento de funcionalidades em 03/12. O período de 04 a 06/12 fica reservado para correções, documentação e ensaio.
 
 Vínculos no GitHub: ver [configuração do GitHub](configuracao-github.md#estado-atual). Uma issue só pode ter um milestone:
 - #1 (governança) entra em M1 e fecha com o PR #26.
-- #18 entra em M1 porque o envelope e o mapeamento de erros ([ADR 0003](adr/0003-modelo-de-erros.md)) são base para todas as rotas. A validação de cada rota é feita na issue da rota e verificada por `test_error_contract` ao longo de M2–M3.
+- #18 entrou em M1 porque o envelope e o mapeamento de erros ([ADR 0003](adr/0003-modelo-de-erros.md)) são base para todas as rotas; em 28/11 foi para M2 junto com a #4 (ver re-escopo abaixo). A validação de cada rota é feita na issue da rota e verificada por `test_error_contract` ao longo de M2–M3.
 - #23 entra em M5 (vídeo). As declarações individuais de #23 têm meta interna de 06/12.
 - #22 ficou sem milestone e foi fechada em 26/11: o checkpoint aconteceu em 18/11 ([registro](checkpoint-18-11.md)).
 - #27 foi criada em 25/11 para a proteção de `main`, que o agente não conseguiu aplicar (HTTP 403), e entrou em M1.
+- #30 (httpx2) entrou em M4 em 28/11, com prioridade baixa.
 
 **Regra de re-escopo.** Depois de criados os milestones, nenhuma issue muda de milestone silenciosamente. Se um milestone precisar de re-escopo, abrir uma issue nova descrevendo o que sai, o que entra e o motivo, e registrá-la aqui e no [CONTEXT](CONTEXT.md).
 
-**Ordem e paralelismo.** M1 é sequencial (#2 → #3 e #4). #4 segue o [ADR 0002](adr/0002-persistencia-e-atomicidade.md), aceito em 26/11 (opção A: SQLAlchemy + Alembic). Em M2, #5, #7 e #8 podem andar em paralelo; #9 depende de #5 e #7; #10 de #9; #11 de #10. Em M3, #12 libera as rotas do operador; #13 antecede #14 e #15.
+**Re-escopo de M1 em 28/11/2026** ([#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31)). M1 venceu em 27/11 com #2 e #3 prontas (PR #29) e #4 e #18 sem início. O tempo de M1 foi consumido pela aprovação das specs antes do código, pelo retrabalho depois que o PR #28 foi mesclado numa branch já integrada e pela dependência da CI da #3 para verificar qualquer código, já que o ambiente do agente não instala a stack. #4 e #18 passaram para M2, que fica com 8 issues até 01/12. Se M2 atrasar, vale a linha de corte abaixo. Specs de #4 e #18 começaram em 28/11; implementação depois de confirmada a proteção de `main` (#27).
+
+**Ordem e paralelismo.** M1 foi sequencial (#2 → #3). Em M2, #4 e #18 vêm primeiro e são independentes entre si; #5, #7, #8 e #9 dependem de #4. #4 segue o [ADR 0002](adr/0002-persistencia-e-atomicidade.md), aceito em 26/11 (opção A: SQLAlchemy + Alembic). Em M2, #5, #7 e #8 podem andar em paralelo; #9 depende de #5 e #7; #10 de #9; #11 de #10. Em M3, #12 libera as rotas do operador; #13 antecede #14 e #15.
 
 **Linha de corte.** O PDF permite selecionar as regras viáveis no prazo. Se M2 atrasar, a prioridade é:
 1. Obrigatório: RN01–RN06, RN11, persistência, contrato de erros, Swagger e testes com cobertura ≥75%.
@@ -65,7 +68,7 @@ Pxx identifica o item do plano; #n identifica a issue real. Responsáveis ainda 
 | P01 | [#1](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/1) Organizar documentação e governança | ENG-DOC | M1 – Base técnica | alta | — |
 | P02 | [#2](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/2) Preparar aplicação e dependências reproduzíveis | ENG-INFRA | M1 – Base técnica | alta | P01 |
 | P03 | [#3](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/3) Configurar CI, testes e análise estática | ENG-QUAL | M1 – Base técnica | alta | P02 |
-| P04 | [#4](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/4) Criar banco, migrações e inicialização idempotente | ENG-PERSIST | M1 – Base técnica | alta | P02 |
+| P04 | [#4](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/4) Criar banco, migrações e inicialização idempotente | ENG-PERSIST | M2 – Fluxo do cliente (de M1 em 28/11, #31) | alta | P02 |
 | P05 | [#5](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/5) Implementar cardápio e disponibilidade | RN10; CAT01 | M2 – Fluxo do cliente | alta | P04 |
 | P06 | [#6](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/6) Consultar estoque e alertas | EST01; RN11 | M3 – Operador e manutenção | alta | P04, P12 |
 | P07 | [#7](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/7) Inserir crédito e validar limites | RN01 | M2 – Fluxo do cliente | alta | P04 |
@@ -79,7 +82,7 @@ Pxx identifica o item do plano; #n identifica a issue real. Responsáveis ainda 
 | P15 | [#15](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/15) Registrar limpeza obrigatória | RN07 | M3 – Operador e manutenção | alta | P13 |
 | P16 | [#16](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/16) Alterar preço de bebida | RN10 | M3 – Operador e manutenção | média | P05, P12 |
 | P17 | [#17](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/17) Consultar relatório por período | RN12 | M3 – Operador e manutenção | média | P10, P11, P12, P16 |
-| P18 | [#18](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/18) Padronizar validação e erros da API | ENG-API | M1 – Base técnica | alta | P02 (contrato); validação por rota acompanha P05–P17 |
+| P18 | [#18](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/18) Padronizar validação e erros da API | ENG-API | M2 – Fluxo do cliente (de M1 em 28/11, #31) | alta | P02 (contrato); validação por rota acompanha P05–P17 |
 | P19 | [#19](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/19) Validar persistência e recuperação | ENG-PERSIST; RN03; RN04 | M3 – Operador e manutenção | alta | P10, P11, P15 |
 | P20 | [#20](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/20) Consolidar testes de caixa-preta e relatório de qualidade | ENG-QUAL; E03 | M4 – Qualidade e documentação | alta | P03, P17, P18, P19 |
 | P21 | [#21](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/21) Documentar API, arquitetura e padrões | ENG-DOC; E02; E04 | M4 – Qualidade e documentação | alta | P17, P18 |
@@ -87,7 +90,53 @@ Pxx identifica o item do plano; #n identifica a issue real. Responsáveis ainda 
 | P23 | [#23](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/23) Reunir contribuições, declarações e vídeo | E05; E06; E07 | M5 – Entrega | alta | P20, P21 |
 | P24 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) Auditar e entregar os sete artefatos | E01; E02; E03; E04; E05; E06; E07 | M5 – Entrega | alta | P20, P21, P23 |
 | P25 | [#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27) Aplicar proteção da branch main | ENG-QUAL | M1 – Base técnica | alta | — (passo 2 depende de P03) |
-| P26 | [#30](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/30) Substituir httpx por httpx2 no TestClient | ENG-QUAL | — (sem milestone; decidir se entra em M4) | baixa | P03 |
+| P27 | [#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31) M1 re-scope (2026-11-28) | ENG-DOC | M1 – Base técnica | alta | — |
+| P26 | [#30](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/30) Substituir httpx por httpx2 no TestClient | ENG-QUAL | M4 – Qualidade e documentação | baixa | P03 |
+| P28 | [#33](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/33) Interface web de demonstração | extra (não exigido pelo PDF) | M5 – Entrega | baixa | P04, P05, P07, P08, P09, P10, P11, P18 |
+
+## Divisão de trabalho — quadro por título (atualizado em 29/11/2026)
+Desde o replanejamento, os números das issues não refletem mais a organização original (issues mudaram de milestone e #27–#33 foram criadas depois). **Para dividir o trabalho, a chave é o título da issue**; o número fica só como referência. Este quadro substitui a coluna "Plano" do backlog acima para esse fim.
+
+Critérios do quadro:
+- Uma linha por issue aberta que ainda exige trabalho. Ficam de fora as issues só de documentação já feitas ([P01] Organizar documentação e governança (#1); M1 re-scope (2026-11-28) (#31), concluída no PR #32) e a Interface web de demonstração ([#33](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/33)), extra em M5 e bloqueada.
+- Ordem: milestone (M2 primeiro) e, dentro dele, ordem de dependência (primeiro as que não dependem de issue aberta).
+- Dependências diretas, por título. Além do plano original, toda issue que cria ou altera rota depende de [P18] Padronizar validação e erros da API, porque o envelope de erro, o mapeamento HTTP e o tipo de dinheiro da API vêm dela (ADRs 0003 e 0007).
+- Tamanho estimado a partir das specs e critérios de aceite, para um integrante: **S** até meio dia; **M** cerca de um dia; **L** dois dias ou mais.
+- "Responsável" é preenchido pelo grupo.
+
+| Título | Número | Milestone | Dependências | Tamanho | Responsável | Regras de negócio cobertas |
+|---|---|---|---|---|---|---|
+| [P04] Criar banco, migrações e inicialização idempotente | [#4](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/4) | M2 – Fluxo do cliente | — | L |  |  |
+| [P18] Padronizar validação e erros da API | [#18](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/18) | M2 – Fluxo do cliente | — | L |  |  |
+| [P05] Implementar cardápio e disponibilidade | [#5](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/5) | M2 – Fluxo do cliente | [P04] Criar banco, migrações e inicialização idempotente (#4); [P18] Padronizar validação e erros da API (#18) | M |  | RN10 |
+| [P07] Inserir crédito e validar limites | [#7](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/7) | M2 – Fluxo do cliente | [P04] Criar banco, migrações e inicialização idempotente (#4); [P18] Padronizar validação e erros da API (#18) | M |  | RN01 |
+| [P08] Devolver troco | [#8](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/8) | M2 – Fluxo do cliente | [P07] Inserir crédito e validar limites (#7); [P18] Padronizar validação e erros da API (#18) | S |  | RN06 |
+| [P09] Aceitar pedido e debitar atomicamente | [#9](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/9) | M2 – Fluxo do cliente | [P05] Implementar cardápio e disponibilidade (#5); [P07] Inserir crédito e validar limites (#7); [P18] Padronizar validação e erros da API (#18) | L |  | RN02, RN03 |
+| [P10] Concluir preparo e controlar estados | [#10](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/10) | M2 – Fluxo do cliente | [P09] Aceitar pedido e debitar atomicamente (#9); [P18] Padronizar validação e erros da API (#18) | L |  | RN04, RN07 |
+| [P11] Cancelar pedido sem repor ingredientes | [#11](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/11) | M2 – Fluxo do cliente | [P10] Concluir preparo e controlar estados (#10); [P18] Padronizar validação e erros da API (#18) | M |  | RN05 |
+| [P12] Autenticar e autorizar operador | [#12](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/12) | M3 – Operador e manutenção | [P18] Padronizar validação e erros da API (#18) | M |  | RN11 |
+| [P06] Consultar estoque e alertas | [#6](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/6) | M3 – Operador e manutenção | [P04] Criar banco, migrações e inicialização idempotente (#4); [P12] Autenticar e autorizar operador (#12); [P18] Padronizar validação e erros da API (#18) | S |  | RN11 |
+| [P13] Entrar e sair da manutenção | [#13](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/13) | M3 – Operador e manutenção | [P10] Concluir preparo e controlar estados (#10); [P12] Autenticar e autorizar operador (#12); [P18] Padronizar validação e erros da API (#18) | M |  | RN08 |
+| [P16] Alterar preço de bebida | [#16](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/16) | M3 – Operador e manutenção | [P05] Implementar cardápio e disponibilidade (#5); [P12] Autenticar e autorizar operador (#12); [P18] Padronizar validação e erros da API (#18) | S |  | RN10 |
+| [P14] Reabastecer reservatórios | [#14](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/14) | M3 – Operador e manutenção | [P06] Consultar estoque e alertas (#6); [P13] Entrar e sair da manutenção (#13); [P18] Padronizar validação e erros da API (#18) | S |  | RN09 |
+| [P15] Registrar limpeza obrigatória | [#15](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/15) | M3 – Operador e manutenção | [P13] Entrar e sair da manutenção (#13); [P18] Padronizar validação e erros da API (#18) | S |  | RN07 |
+| [P17] Consultar relatório por período | [#17](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/17) | M3 – Operador e manutenção | [P10] Concluir preparo e controlar estados (#10); [P11] Cancelar pedido sem repor ingredientes (#11); [P12] Autenticar e autorizar operador (#12); [P16] Alterar preço de bebida (#16); [P18] Padronizar validação e erros da API (#18) | M |  | RN12 |
+| [P19] Validar persistência e recuperação | [#19](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/19) | M3 – Operador e manutenção | [P10] Concluir preparo e controlar estados (#10); [P11] Cancelar pedido sem repor ingredientes (#11); [P15] Registrar limpeza obrigatória (#15) | M |  | RN03, RN04 |
+| Substituir httpx por httpx2 no TestClient (aviso de depreciação do Starlette) | [#30](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/30) | M4 – Qualidade e documentação | — | S |  |  |
+| [P21] Documentar API, arquitetura e padrões | [#21](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/21) | M4 – Qualidade e documentação | [P17] Consultar relatório por período (#17); [P18] Padronizar validação e erros da API (#18) | L |  |  |
+| [P20] Consolidar testes de caixa-preta e relatório de qualidade | [#20](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/20) | M4 – Qualidade e documentação | [P17] Consultar relatório por período (#17); [P18] Padronizar validação e erros da API (#18); [P19] Validar persistência e recuperação (#19) | M |  | RN01–RN12 (testes de caixa-preta) |
+| [P23] Reunir contribuições, declarações e vídeo | [#23](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/23) | M5 – Entrega | [P20] Consolidar testes de caixa-preta e relatório de qualidade (#20); [P21] Documentar API, arquitetura e padrões (#21) | L |  |  |
+| [P24] Auditar e entregar os sete artefatos | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | M5 – Entrega | [P20] Consolidar testes de caixa-preta e relatório de qualidade (#20); [P21] Documentar API, arquitetura e padrões (#21); [P23] Reunir contribuições, declarações e vídeo (#23) | M |  |  |
+
+Notas:
+- [P04] e [P18] estão em implementação pelo agente no PR #32 (#18 primeiro, depois #4).
+- Rotas sem issue dona no plano original, atribuídas por proposta do agente em 29/11/2026, a confirmar: `GET /status` em [P07] Inserir crédito e validar limites; `GET /pedidos/{id}` em [P10] Concluir preparo e controlar estados.
+- Divisões sugeridas para issues L (não aplicadas; cada divisão segue a regra de re-escopo, com issue nova):
+  - [P21] Documentar API, arquitetura e padrões: separar "OpenAPI exportado e coleção Postman" (E02) de "documento de projeto e diagrama" (E04).
+  - [P23] Reunir contribuições, declarações e vídeo: separar "declarações individuais" (E06, cada integrante) de "vídeo de demonstração" (E07, uma pessoa).
+  - [P09] Aceitar pedido e debitar atomicamente: separar o teste de pedidos concorrentes com conexões independentes do restante (tabela de pedidos, `POST /pedidos`, RN02/RN03 e o teste de rollback, que fica junto do código pelo ADR 0002).
+  - [P10] Concluir preparo e controlar estados: mover a parte RN07 (contador de 30 preparos e passagem para AGUARDANDO_LIMPEZA) para [P15] Registrar limpeza obrigatória, que já cobre o ciclo de limpeza. Fica alinhado à linha de corte, que põe RN07 no segundo nível de prioridade.
+  - [P04] e [P18] são L mas já estão especificadas e em implementação; dividir agora não ajuda.
 
 ## Critérios de aceite por issue
 
@@ -112,6 +161,8 @@ Evidência: runs [46014939322](https://github.com/romulorjr/Engenharia-de-Sistem
 ### [#4](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/4) — Criar banco, migrações e inicialização idempotente
 - [x] Opção de persistência do [ADR 0002](adr/0002-persistencia-e-atomicidade.md) escolhida e ADR aceito antes do código (26/11: opção A).
 - [ ] Migrações Alembic com `render_as_batch=True`; só `persistence/` importa `sqlalchemy` e `alembic`.
+- [ ] Esquema só com máquina e seis reservatórios; cardápio como constantes no código (spec aprovada em 29/11).
+- [ ] Migrações na inicialização; aviso no log se `WEB_CONCURRENCY` > 1 (ADR 0001, adendo de 29/11).
 - [ ] Transações de escrita com `BEGIN IMMEDIATE`; repositories não fazem commit.
 - [ ] Estoque inicial cheio apenas na primeira inicialização.
 - [ ] Migrações reproduzíveis; reiniciar não restaura crédito, estoque ou estado indevidamente.
@@ -214,12 +265,13 @@ Evidência planejada: test_price_update_and_snapshot.
 Evidência planejada: test_sales_report_period_and_cancellations; test_report_period_timezones_and_invalid_input (mesmo instante com e sem fuso dá o mesmo relatório; limites `from` e `to` exatos incluídos; data sem hora, valor inválido, ausente e `from` > `to` → 400).
 
 ### [#18](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/18) — Padronizar validação e erros da API
-- [ ] Envelope `erro`/`mensagem` e mapeamento do [ADR 0003](adr/0003-modelo-de-erros.md); validação do FastAPI convertida de 422 para 400.
-- [ ] Dinheiro conforme [ADR 0005](adr/0005-representacao-monetaria.md): reais com duas casas no JSON, centavos internamente.
-- [ ] Contrato de erro consistente, com casos 400, 401, 402, 404, 409, 422 e 503 documentados.
-- [ ] Validação de açúcar, identificadores e dinheiro cobre entradas inválidas sem mutação.
+- [x] Envelope `erro`/`mensagem` e mapeamento do [ADR 0003](adr/0003-modelo-de-erros.md); validação do FastAPI convertida de 422 para 400.
+- [x] Dinheiro conforme [ADR 0005](adr/0005-representacao-monetaria.md) (centavos internos, entrada) e [ADR 0007](adr/0007-saida-monetaria.md) (saída com duas casas em rotas comuns, teste de corpo bruto).
+- [x] Adendo de 29/11 ao ADR 0003: 405 `METODO_NAO_PERMITIDO`; 500 `ERRO_INTERNO` sem detalhes internos no corpo e com log; `detalhes` como `{campo, motivo}` com motivos de lista fechada.
+- [x] Contrato de erro consistente, com casos 400, 401, 402, 404, 409, 422 e 503 documentados (401 entra com as exceções da #12).
+- [x] Validação de açúcar, identificadores e dinheiro cobre entradas inválidas sem mutação (rotas de teste; cada rota do PDF repete o teste na sua issue).
 
-Evidência planejada: test_error_contract.
+Evidência: PR #32, run [46300398169](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46300398169); `tests/integration/test_error_contract.py`, `test_money_api.py`, `test_openapi_errors.py`, `tests/unit/test_domain_errors.py`, `test_error_mapping.py`, `test_money.py`.
 
 ### [#19](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/19) — Validar persistência e recuperação
 - [ ] Reabrir banco conserva estoque, crédito, estado e pedidos.
@@ -261,8 +313,8 @@ Evidência planejada: checklist de evidências.
 Evidência planejada: ensaio final em ambiente limpo.
 
 ### [#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27) — Aplicar proteção da branch main
-- [ ] Ruleset de `.github/ruleset-main.json` (ou proteção clássica de `.github/branch-protection-main.json`) aplicado por administrador e verificado; push direto em `main` recusado.
-- [ ] Check `testes-e-analise` exigido. O check existe desde 27/11 e já está no `ruleset-main.json`; os passos (a) e (b) podem ser aplicados juntos.
+- [x] Ruleset de `.github/ruleset-main.json` aplicado pelo administrador em 29/11 e verificado pelo agente; proteção clássica removida (fonte única).
+- [x] Check `testes-e-analise` exigido (verificação de 29/11, 13:31). Falta a verificação do próprio responsável para fechar a issue.
 
 Evidência planejada: saída do comando de verificação registrada em configuracao-github.md.
 

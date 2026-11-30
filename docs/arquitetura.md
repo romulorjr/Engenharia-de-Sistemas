@@ -1,8 +1,10 @@
 # Arquitetura
 
-Status: atualizado em 27/11/2026 com o código da #2. A parte "Implementado" descreve o código atual; a parte "Planejado" orienta as próximas issues e deve virar código ou ser corrigida.
+Status: atualizado em 29/11/2026 com o código da #18. A parte "Implementado" descreve o código atual; a parte "Planejado" orienta as próximas issues e deve virar código ou ser corrigida.
 
-## Implementado (#2, #3)
+## Implementado (#2, #3, #18)
+Atualizado em 29/11/2026 com o código da #18 (PR #32).
+
 ```mermaid
 flowchart LR
   Uvicorn["uvicorn --factory"] --> CreateApp["api.app.create_app(settings)"]
@@ -10,11 +12,20 @@ flowchart LR
   CreateApp --> FastAPI["FastAPI: /docs, /openapi.json"]
   CreateApp --> Settings["config.Settings"]
   Settings -- "from_env()" --> Env[("MAQUINA_CAFE_DATABASE_URL")]
+  CreateApp --> Handlers["api.errors: register_error_handlers, ERROR_MAP"]
+  CreateApp --> Resp["api.responses.MoneyJSONResponse (padrão)"]
+  CreateApp --> OpenAPI["api.openapi.install_openapi"]
+  Handlers --> DomainErr["domain.errors: DomainError e subclasses"]
+  Handlers --> Resp
+  Money["api.money: ReaisEntrada, ReaisSaida"] --> Handlers
+  DomainErr --> Brl["domain.money.format_brl"]
 ```
 
-- `api.app.create_app` é o ponto de composição: recebe `Settings` (ou lê do ambiente) e guarda em `app.state.settings`. As próximas issues registram aqui routers, handlers de erro (#18) e a unidade de trabalho (#4).
+- `api.app.create_app` é o ponto de composição: recebe `Settings` (ou lê do ambiente), define `MoneyJSONResponse` como resposta padrão, registra os tradutores de exceção e o OpenAPI ajustado. As próximas issues registram aqui routers e a unidade de trabalho (#4).
+- `domain.errors` define as exceções que os serviços vão lançar; `api.errors` é o único lugar que as traduz para status e `erro` (ADR 0003). O domínio não conhece HTTP.
+- `api.money` converte reais (JSON) em centavos na entrada e centavos em reais na saída; `MoneyJSONResponse` escreve todo `float` com duas casas (ADR 0007).
 - `config.Settings` é imutável; `InvalidSettingsError` impede a inicialização com variável vazia.
-- `services`, `domain` e `persistence` existem como pacotes vazios, com a responsabilidade descrita na docstring de cada um.
+- `services` e `persistence` existem como pacotes vazios, com a responsabilidade descrita na docstring de cada um.
 - As regras de importação entre camadas são verificadas por `tests/unit/test_architecture.py`:
 
 | Camada | Não pode importar |

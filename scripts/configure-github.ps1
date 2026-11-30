@@ -6,11 +6,18 @@ param(
     [string[]]$RequiredChecks = @()
 )
 $ErrorActionPreference = 'Stop'
+# O gh escreve UTF-8. No Windows, o PowerShell decodifica a saída de programas
+# externos com [Console]::OutputEncoding, que por padrão é a página de código OEM;
+# títulos com acento ("M1 – Base técnica", "prioridade:média") deixariam de ser
+# reconhecidos e o script tentaria recriá-los (HTTP 422). Fixar UTF-8 evita isso.
+# A mudança vale para a sessão atual do PowerShell.
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $configPath = Join-Path $PSScriptRoot '../.github/repository-setup.json'
 $config = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json
 if (-not $Apply) {
     Write-Output ("Plano para {0}: {1} labels, {2} milestones, {3} issues." -f $config.repository, $config.labels.Count, $config.milestones.Count, $config.issues.Count)
-    Write-Output 'Use -Apply para aplicar labels e milestones. Acrescente -ProtectBranches para proteger main (develop foi abandonada em 25/11/2026).'
+    Write-Output 'Use -Apply para aplicar labels e milestones. Não use -ProtectBranches: a proteção de main fica no ruleset (.github/ruleset-main.json, issue #27).'
     Write-Output 'Proteções existentes serão preservadas. RequiredChecks só deve conter nomes reais de checks já executados.'
     exit 0
 }

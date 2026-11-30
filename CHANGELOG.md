@@ -7,6 +7,21 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 ## [Unreleased]
 
 ### Added
+- Contrato de erros da API (#18): exceções de domínio em `domain/errors.py` (`DomainError` e 12 subclasses); `api/errors.py` com `ERROR_MAP`, tradutores para erros de domínio, validação (400 `DADOS_INVALIDOS` com `detalhes` `{campo, motivo}`), 404 `NAO_ENCONTRADO`, 405 `METODO_NAO_PERMITIDO` e 500 `ERRO_INTERNO` sem detalhes internos; `error_responses` para documentar os erros de cada rota (#18).
+- Dinheiro na API (#18, ADRs 0005 e 0007): `ReaisEntrada` (reais → centavos, com motivos de recusa) e `ReaisSaida` (centavos → reais), `MoneyJSONResponse` como resposta padrão com duas casas decimais, `format_brl` para mensagens (#18).
+- OpenAPI ajustado ao contrato: 400 `Erro` no lugar do 422 padrão do FastAPI, 422 declarados pelas rotas mantidos, `DetalheErro` com `motivo` em lista fechada (#18).
+- 173 testes novos (unitários e de integração) para a #18; cobertura continua em 100% (#18).
+- Issue #33 "Interface web de demonstração" (extra, M5, bloqueada até o fluxo do cliente); linha P28 no backlog (#33).
+- Seção "Divisão de trabalho — quadro por título" em `docs/plano-de-projeto.md`: issues abertas por título, milestone, dependências por título, tamanho e regras de negócio; regra de usar títulos como chave registrada no steering (#31).
+- ADR 0007 (saída monetária no JSON): tipo `Reais` serializado como número, `MoneyJSONResponse` com duas casas, `float` só para dinheiro, teste de corpo bruto por rota; registra a limitação conhecida da entrada (#18).
+- Adendo ao ADR 0003: `METODO_NAO_PERMITIDO` (405), `ERRO_INTERNO` (500, sem detalhes internos no corpo) e formato de `detalhes` como `{campo, motivo}` (#18).
+- Adendo ao ADR 0001: execução com um único processo, por causa das migrações na inicialização, com aviso se `WEB_CONCURRENCY` > 1 (#4).
+- Schema `DetalheErro` com `motivo` em lista fechada no contrato parcial `docs/api/openapi.yaml` (#18).
+- Verificação da proteção de `main` registrada em `docs/configuracao-github.md` e na #27 (#27).
+- Specs da #4 (`.kiro/specs/4-banco-inicializacao/`) e da #18 (`.kiro/specs/18-contrato-erros/`), em rascunho para revisão no PR #32; nenhum código (#4, #18).
+- Issue #31 com o re-escopo de M1: #4 e #18 passam para M2 (#31).
+- Registro da lacuna de governança dos PRs #26 e #28 (mesclados sem revisão) em `docs/contributions.md` e `docs/configuracao-github.md`, com pedido de revisão retroativa (#1, #27).
+- Comando de verificação do ruleset em `docs/configuracao-github.md`, testado contra o ruleset atual e contra `ruleset-main.json`, com os critérios para fechar a #27 (#27).
 - Aplicação base instalável: `pyproject.toml` (Python ≥ 3.12, dependências diretas fixadas), pacote `maquina_cafe` com as camadas `api`, `services`, `domain` e `persistence`, `config.Settings` lido de `MAQUINA_CAFE_DATABASE_URL` (valor vazio rejeitado com `InvalidSettingsError`), fábrica `api.app.create_app` sem efeito na importação, Swagger em `/docs`, `.env.example` (#2).
 - Testes unitários da configuração e testes de integração da inicialização (`test_app_startup` e outros 4) (#2).
 - CI no GitHub Actions (`.github/workflows/ci.yml`, job `testes-e-analise`, Python 3.12): Ruff lint e formatação, pytest com cobertura de linhas e ramos ≥ 75%, Radon (falha em CC classe D+ e MI abaixo de A, aviso em CC classe C), teste de fumaça com uvicorn, resumo do job e artefato `relatorios-qualidade` (#3).
@@ -37,6 +52,19 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Seção "Como executar" em `docs/configuracao-github.md`, com pré-requisitos (GitHub CLI com papel Admin, PowerShell 7) e comandos (#27).
 
 ### Changed
+- `create_app` registra o contrato de erros, a resposta padrão com dinheiro em duas casas e o OpenAPI ajustado (#18).
+- ADR 0007: nota de implementação sobre os dois tipos de dinheiro (#18).
+- README, arquitetura, relatório de qualidade, matriz, plano e spec da #18 com o código implementado e os números da CI (#18).
+- Specs de #4 e #18 aprovadas com as respostas do responsável de 29/11: esquema mínimo, cardápio como constantes, aviso de workers (#4); opção B da saída monetária, códigos 405/500, nomes das cinco exceções restantes, `detalhes` estruturado, teto de 10¹⁴ centavos na entrada (#18).
+- ADR 0005: ponteiro para o ADR 0007, que substitui a parte de saída (#18).
+- Proteção de `main`: ruleset como fonte única desde 29/11/2026, sem bypass e com o check `testes-e-analise`; proteção clássica removida; `docs/configuracao-github.md`, README, steering e CONTEXT descrevem o estado final (#27).
+- README: códigos 404 de rota, 405 e 500, formato de `detalhes`, regra de um único processo (#4, #18).
+- Labels do plano aplicadas a todas as issues planejadas, incluindo #30 e #31 (#27).
+- Nomenclatura: exceções de domínio em português com sufixo `Error`; exceções técnicas em inglês; regra N818 do Ruff mantida (CONTEXT, steering) (#18).
+- Proteção de `main`: fonte única no ruleset, remoção da proteção clássica depois da confirmação; `docs/configuracao-github.md` registra o estado de 28/11 (proteção clássica ativa sem CI obrigatória; ruleset sem alvo) e responde se `configure-github.ps1` é idempotente e se mexe em proteção (#27).
+- `scripts/configure-github.ps1` fixa UTF-8 na leitura da saída do `gh`, para reconhecer títulos com acento no Windows, e deixa de sugerir `-ProtectBranches` (#27).
+- `.github/repository-setup.json`: #4 e #18 em M2; #30 em M4; #31 em M1 (#31).
+- Plano, README e matriz de rastreabilidade com o re-escopo de M1 e #30 em M4 (#31, #30).
 - README: seções Executar localmente (Linux/macOS e PowerShell), Testes e Análise estática com os comandos da CI; estrutura de pastas e status de 27/11 (#2, #3).
 - `.github/branch-protection-main.json` passa a exigir o check `testes-e-analise` do app GitHub Actions (alternativa ao ruleset) (#27).
 - `docs/configuracao-github.md` registra o ruleset criado pelo responsável e como completá-lo (#27).

@@ -2,7 +2,7 @@
 
 Entrega E03 (1–2 páginas na versão final). Issue [#20](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/20). Atualizar a cada milestone com números medidos pela CI ou por comando reproduzível. Nunca registrar valor estimado como medido.
 
-**Situação em 27/11/2026:** primeira medição real, na CI do [PR #29](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/29) (#2, #3). O código medido é só a aplicação base: configuração e fábrica da aplicação, sem regras de negócio. A cobertura de 100% reflete esse código pequeno, não a qualidade das regras RN01–RN12, que ainda não existem.
+**Situação em 29/11/2026:** segunda medição, na CI do [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) com a #18 (contrato de erros e dinheiro na API). O código medido é a aplicação base mais a camada de erros e dinheiro; ainda não há regras RN01–RN12. A cobertura de 100% reflete esse código, não a qualidade das regras de negócio, que ainda não existem.
 
 ## Como medir
 Mesmos comandos da CI ([workflow](../.github/workflows/ci.yml), job `testes-e-analise`, Python 3.12). Limites no [ADR 0006](adr/0006-estrategia-de-testes.md).
@@ -21,11 +21,12 @@ Mesmos comandos da CI ([workflow](../.github/workflows/ci.yml), job `testes-e-an
 | Data | Milestone / PR | Testes (unit / integração) | Cobertura | Ruff | Radon | Observações |
 |---|---|---|---|---|---|---|
 | 25/11/2026 | Estado inicial | 0 / 0 | não medida | não configurado | não medido | Apenas documentação |
+| 29/11/2026 | M2 / PR #32 (#18), run [46300398169](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46300398169) | 152 / 67 (219 passaram, 0 falharam, 0 ignorados) | 100% total; linhas 285/285; ramos 66/66 | lint 0 erros; formatação: 67 arquivos já formatados | CC média A (2,24) em 51 blocos; maiores: `cents_from_reais` B (8), `encode_json` B (7), `_adjust_operation` B (6), `field_name` B (6); 0 avisos C; 0 falhas. MI: todos os módulos A (menor: `api/errors.py` 44,40) | Mesmo aviso de depreciação do Starlette (#30). Duração do pytest: 2,40 s. Delta: +173 testes, +252 linhas e +62 ramos medidos, cobertura mantida em 100% |
 | 27/11/2026 | M1 / PR #29, run [46014939322](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46014939322) | 41 / 5 (46 passaram, 0 falharam, 0 ignorados) | 100% total; linhas 33/33; ramos 4/4 | lint 0 erros; formatação: 48 arquivos já formatados | CC média A (2,2) em 5 blocos; maior: `_read` A (3); 0 avisos C; 0 falhas. MI: todos os 7 módulos A (menor: `config.py` 88,24) | 1 aviso de depreciação do Starlette (ver abaixo). Duração do pytest: 1,43 s |
 
 Prova de que a CI falha: run [46015179174](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46015179174), com um teste propositalmente quebrado (commit 06e588f, revertido em 044fba8). A etapa de testes falhou (1 falha, 46 passaram) e as demais etapas rodaram mesmo assim; o job terminou vermelho. O run seguinte, [46015286528](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46015286528), voltou a verde.
 
-Versões resolvidas na CI em 27/11 (artefato `pip-freeze.txt`): Python 3.12.16, fastapi 0.165.0, starlette 1.10.0, pydantic 2.14.4, pydantic_core 2.50.5, uvicorn 0.54.0, pytest 9.2.0, pytest-cov 7.1.0, coverage 7.17.5, httpx 0.29.0, ruff 0.17.6, radon 6.0.1.
+Versões resolvidas na CI em 27/11 e iguais em 29/11 (artefato `pip-freeze.txt`): Python 3.12.16, fastapi 0.165.0, starlette 1.10.0, pydantic 2.14.4, pydantic_core 2.50.5, uvicorn 0.54.0, pytest 9.2.0, pytest-cov 7.1.0, coverage 7.17.5, httpx 0.29.0, ruff 0.17.6, radon 6.0.1.
 
 ## Code smells e dívida técnica
 | Data | Local | Problema | Ação | Issue |
@@ -33,7 +34,7 @@ Versões resolvidas na CI em 27/11 (artefato `pip-freeze.txt`): Python 3.12.16, 
 | 27/11/2026 | testes de integração (`fastapi.testclient`) | `StarletteDeprecationWarning`: o Starlette 1.10 pede `httpx2` em vez de `httpx` no `TestClient`. Não falha hoje; uma versão futura do Starlette pode quebrar os testes de integração | Avaliar a troca para `httpx2` | [#30](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/30) |
 
 ## Critérios de teste funcional (caixa-preta)
-Partições de equivalência, valores-limite e transições de estado por regra, rastreados em [rastreabilidade](rastreabilidade.md). Exemplos previstos no [plano](plano-de-projeto.md#testes-e-rastreabilidade). Na #2: partições de configuração (variável ausente, válida, vazia, só espaços).
+Partições de equivalência, valores-limite e transições de estado por regra, rastreados em [rastreabilidade](rastreabilidade.md). Exemplos previstos no [plano](plano-de-projeto.md#testes-e-rastreabilidade). Na #2: partições de configuração (variável ausente, válida, vazia, só espaços). Na #18: partições e limites de dinheiro (0; 0,5; 49,99; 999.999.999.999,99 aceito e 10¹² recusado; 10,505; negativos; tipos errados; NaN e infinito) e uma linha de teste por código do ADR 0003.
 
 ## Conclusão
 Preencher na entrega final: cobertura obtida, resultado da análise estática, principais smells corrigidos e limitações conhecidas.

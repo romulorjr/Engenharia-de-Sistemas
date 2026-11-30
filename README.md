@@ -2,7 +2,7 @@
 
 Back-end de uma máquina de café automática para a disciplina Engenharia de Sistemas de Informação. O objetivo é entregar software funcional, testado e documentado, com evidências de participação de todos os integrantes.
 
-**Status em 27/11/2026: aplicação base e CI implementadas (#2, #3, [PR #29](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/29), em revisão). A API inicia e publica o Swagger, mas nenhuma regra RN01–RN12 nem endpoint do PDF está implementado.** Situação detalhada em [CONTEXT](docs/CONTEXT.md#estado-atual) e mudanças no [CHANGELOG](CHANGELOG.md). A especificação oficial é [ESI - projeto maquina-cafe.pdf](ESI%20-%20projeto%20maquina-cafe.pdf). Sem interface gráfica ou hardware no escopo.
+**Status em 29/11/2026: aplicação base e CI em `main` (#2, #3, PR #29). Contrato de erros e dinheiro na API implementados (#18, [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32), em revisão); banco (#4) especificado, a implementar no mesmo PR. Nenhuma regra RN01–RN12 nem endpoint do PDF está implementado.** Situação detalhada em [CONTEXT](docs/CONTEXT.md#estado-atual) e mudanças no [CHANGELOG](CHANGELOG.md). A especificação oficial é [ESI - projeto maquina-cafe.pdf](ESI%20-%20projeto%20maquina-cafe.pdf). Sem interface gráfica ou hardware no escopo.
 
 ## Equipe
 | Integrante (ordem alfabética) | Papel | GitHub |
@@ -22,7 +22,7 @@ Cinco bebidas com receitas, preços e preparo simulado; estoque e alertas; créd
 Stack de referência: Python 3.12, FastAPI, Pydantic, Uvicorn, SQLAlchemy 2.x, Alembic e SQLite. Testes: pytest/pytest-cov e HTTPX. Qualidade: Ruff e Radon. Versões fixadas no `pyproject.toml` (só as dependências diretas, [ADR 0006](docs/adr/0006-estrategia-de-testes.md)); SQLAlchemy e Alembic entram na #4. Autenticação do operador: JWT com PyJWT ([ADR 0004](docs/adr/0004-autenticacao-operador-jwt.md)). A escolha está no [ADR 0001](docs/adr/0001-escolha-da-stack.md). SQLAlchemy + Alembic confirmados em 26/11/2026 no [ADR 0002](docs/adr/0002-persistencia-e-atomicidade.md), com transações `BEGIN IMMEDIATE` abertas e fechadas pelos serviços.
 
 Convenções da API, decididas em 25 e 26/11/2026:
-- Dinheiro: reais com duas casas no JSON (`4.50`), centavos inteiros internamente ([ADR 0005](docs/adr/0005-representacao-monetaria.md)).
+- Dinheiro: reais com duas casas no JSON (`4.50`), centavos inteiros internamente ([ADR 0005](docs/adr/0005-representacao-monetaria.md); saída no [ADR 0007](docs/adr/0007-saida-monetaria.md)).
 - Erros: `{"erro": "CODIGO", "mensagem": "..."}` com o mapeamento HTTP da seção [Códigos de erro](#códigos-de-erro) ([ADR 0003](docs/adr/0003-modelo-de-erros.md)).
 - Operações que alteram crédito, estoque, pedido e estado são atômicas, com as fronteiras de transação do [ADR 0002](docs/adr/0002-persistencia-e-atomicidade.md).
 
@@ -36,13 +36,19 @@ src/maquina_cafe/
   __init__.py           __version__ (lida do pyproject)
   config.py             Settings, InvalidSettingsError
   api/app.py            create_app (fábrica da aplicação FastAPI)
+  api/errors.py         contrato de erros: ERROR_MAP, handlers, Motivo, error_responses
+  api/money.py          ReaisEntrada, ReaisSaida (reais no JSON, centavos dentro)
+  api/responses.py      MoneyJSONResponse (dinheiro com duas casas)
+  api/openapi.py        OpenAPI com 400 Erro no lugar do 422 padrão
+  domain/errors.py      exceções de domínio (DomainError e subclasses)
+  domain/money.py       format_brl para mensagens
   services/             regras de negócio e transações (vazio)
-  domain/               entidades, receitas, estados (vazio)
+  domain/               entidades, receitas, estados (só erros e dinheiro por enquanto)
   persistence/          modelos, repositories e migrações (vazio; #4)
 tests/
   conftest.py           fixture settings
-  unit/                 config, camadas (test_architecture), scripts de CI
-  integration/          inicialização da aplicação (test_app_startup)
+  unit/                 config, camadas, scripts de CI, exceções, dinheiro, mapeamento de erros
+  integration/          inicialização, contrato de erros, dinheiro via HTTP, OpenAPI
 docs/
   CONTEXT.md            estado atual, nomenclatura, próximos passos, decisões, bloqueios
   plano-de-projeto.md   milestones, backlog, Definition of Done
@@ -54,15 +60,15 @@ docs/
   configuracao-github.md
   checkpoint-18-11.md   registro do checkpoint com o docente
   api/openapi.yaml      contrato OpenAPI parcial planejado (até a #21)
-  adr/                  README (índice), 0000-modelo, 0001–0006
+  adr/                  README (índice), 0000-modelo, 0001–0007
 .kiro/
   steering/project.md   regras do projeto para o Kiro e para a equipe
   specs/                specs por issue (requirements, design, tasks)
   hooks/                docs-guard, quality-on-save, quality-on-stop
 .github/
   workflows/ci.yml      CI: job testes-e-analise
-  ruleset-main.json     proteção de main (ruleset) a aplicar (#27)
-  branch-protection-main.json  alternativa com proteção clássica
+  ruleset-main.json     proteção de main (ruleset, fonte única)
+  branch-protection-main.json  obsoleto (proteção clássica removida em 29/11)
   ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md, repository-setup.json
 scripts/
   ci/                   radon_gate.py, smoke.py, summary.py
@@ -94,6 +100,8 @@ uvicorn maquina_cafe.api.app:create_app --factory --reload
 ```
 
 Swagger em <http://127.0.0.1:8000/docs> e OpenAPI em <http://127.0.0.1:8000/openapi.json>. Nesta versão só existem essas rotas.
+
+**Um único processo.** Execute o uvicorn sem `--workers` (ou com `--workers 1`) e sem `WEB_CONCURRENCY` maior que 1. A partir da #4, a API aplica as migrações do banco ao iniciar, e isso supõe um processo só ([ADR 0001, adendo de 29/11](docs/adr/0001-escolha-da-stack.md#adendo-de-29112026--um-único-processo)). A aplicação avisa no log quando `WEB_CONCURRENCY` > 1, mas não consegue detectar `--workers N` na linha de comando.
 
 Configuração por variável de ambiente ([.env.example](.env.example)); a aplicação não lê arquivos `.env`. Variável opcional `MAQUINA_CAFE_DATABASE_URL` (padrão `sqlite:///maquina_cafe.db`; vazia impede a inicialização). Para definir:
 - Linux/macOS: `export MAQUINA_CAFE_DATABASE_URL=sqlite:///maquina_cafe.db`
@@ -162,21 +170,26 @@ Rotas sugeridas pelo PDF; nenhuma está implementada (só `/docs` e `/openapi.js
 Tabelas de receitas, capacidades, [decisões de interpretação](docs/requisitos.md#decisões-de-interpretação-25112026) e questões em aberto: [requisitos](docs/requisitos.md).
 
 ## Códigos de erro
-Contrato planejado ([ADR 0003](docs/adr/0003-modelo-de-erros.md)); será implementado na #18 e documentado por rota no OpenAPI. Todo erro tem o corpo `{"erro": "CODIGO", "mensagem": "..."}`. 503 é usado só para chamadas do cliente com a máquina indisponível; o operador no estado errado recebe 409.
+Contrato implementado na #18 (PR #32, em revisão), conforme o [ADR 0003](docs/adr/0003-modelo-de-erros.md) e o adendo de 29/11; cada rota do PDF documenta no OpenAPI os códigos que devolve. Todo erro tem o corpo `{"erro": "CODIGO", "mensagem": "..."}`. Erros de validação trazem também `detalhes`, uma lista de `{"campo": "...", "motivo": "CODIGO"}` com motivos de uma lista fechada (ex.: `CAMPO_OBRIGATORIO`, `CASAS_DECIMAIS`). 503 é usado só para chamadas do cliente com a máquina indisponível; o operador no estado errado recebe 409.
 
 | HTTP | `erro` | Quando |
 |---|---|---|
 | 400 | `DADOS_INVALIDOS` | Açúcar fora de 0–3, valor de crédito não aceito, mais de duas casas decimais, preço ≤ 0, campo ausente, `from`/`to` ausente ou inválido |
 | 400 | `LIMITE_CREDITO_EXCEDIDO` | Inserção levaria o crédito acima de R$ 50,00; rejeitada inteira, saldo inalterado |
+| 400 | `DADOS_INVALIDOS` com `detalhes` | Erro de validação da requisição: um item `{campo, motivo}` por problema |
 | 401 | `NAO_AUTORIZADO` | Token do operador ausente, inválido ou expirado |
 | 401 | `CREDENCIAIS_INVALIDAS` | Login com usuário ou senha errados |
 | 402 | `CREDITO_INSUFICIENTE` | Crédito não cobre o preço |
 | 404 | `PRODUTO_NAO_ENCONTRADO` / `PEDIDO_NAO_ENCONTRADO` | Bebida ou pedido inexistente |
+| 404 | `NAO_ENCONTRADO` | Rota inexistente |
+| 405 | `METODO_NAO_PERMITIDO` | Método HTTP não aceito pela rota (cabeçalho `Allow` informa os aceitos) |
 | 409 | `MAQUINA_OCUPADA` | Pedido ou crédito com a máquina PREPARANDO |
 | 409 | `ESTOQUE_INSUFICIENTE` | Falta ingrediente, açúcar ou copo |
 | 409 | `ESTADO_INVALIDO` | Operador: reabastecer ou limpar fora de MANUTENCAO; entrar em manutenção fora de PRONTA/AGUARDANDO_LIMPEZA; sair sem estar em MANUTENCAO |
 | 409 | `PEDIDO_NAO_CANCELAVEL` | Cancelar pedido CONCLUIDO ou CANCELADO |
 | 422 | `CAPACIDADE_EXCEDIDA` | Reabastecimento acima da capacidade |
+| 500 | `ERRO_INTERNO` | Erro não previsto; mensagem genérica, sem detalhes internos no corpo (detalhes só no log) |
+| outro | `ERRO_HTTP` (proposto, a aprovar) | Status HTTP de erro lançado pelo próprio framework que não seja 404 nem 405; mantém status e cabeçalhos |
 | 503 | `MAQUINA_EM_MANUTENCAO` / `LIMPEZA_PENDENTE` | Pedido ou crédito com a máquina em MANUTENCAO ou AGUARDANDO_LIMPEZA |
 
 ## Cronograma e entregas
@@ -184,11 +197,11 @@ Replanejamento aprovado em 25/11/2026; milestones no GitHub. As Fases 1–6 de o
 
 | Milestone | Vencimento | Issues | Resultado |
 |---|---|---|---|
-| M1 – Base técnica | 27/11/2026 | #1, #2, #3, #4, #18, #27 | Aplicação inicia; CI com testes, cobertura, Ruff e Radon; banco inicializado; contrato de erro |
-| M2 – Fluxo do cliente | 01/12/2026 | #5, #7, #8, #9, #10, #11 | Exemplo do PDF (cappuccino, R$ 10,00, troco R$ 3,50) em teste e no Swagger |
+| M1 – Base técnica | 27/11/2026 | #1, #2, #3, #27, #31 | Aplicação inicia; CI com testes, cobertura, Ruff e Radon. #4 e #18 foram para M2 em 28/11 ([#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31)) |
+| M2 – Fluxo do cliente | 01/12/2026 | #4, #18, #5, #7, #8, #9, #10, #11 | Banco e contrato de erro; exemplo do PDF (cappuccino, R$ 10,00, troco R$ 3,50) em teste e no Swagger |
 | M3 – Operador e manutenção | 03/12/2026 | #6, #12, #13, #14, #15, #16, #17, #19 | Rotas do operador com JWT, limpeza, reposição, relatório, recuperação após reinício; congelamento de funcionalidades |
 | M4 – Qualidade e documentação | 06/12/2026 | #20, #21 | Relatório de qualidade, documento de projeto, OpenAPI e Postman |
-| M5 – Entrega | 09/12/2026 | #23, #24 | Declarações, vídeo, ensaio em ambiente limpo e release |
+| M5 – Entrega | 09/12/2026 | #23, #24, #33 | Declarações, vídeo, ensaio em ambiente limpo e release; interface web de demonstração (extra, bloqueada até o fluxo do cliente) |
 
 **Checkpoint: realizado em 18/11/2026 ([registro](docs/checkpoint-18-11.md)). Entrega final: 09/12/2026.** O [plano](docs/plano-de-projeto.md) detalha backlog, critérios de aceite, linha de corte, riscos e as sete entregas: repositório, API, relatório de qualidade, documento de projeto, histórico de contribuições, declarações individuais e vídeo. Re-escopo de milestone exige uma issue nova.
 
@@ -198,10 +211,10 @@ Leia [contexto](docs/CONTEXT.md) e [plano](docs/plano-de-projeto.md). Trabalhe e
 ### Branching
 - `main` é a única branch de longa duração. Não há `develop` (arquivada em 25/11/2026 como a tag `archive/develop`).
 - Crie a branch a partir de `main` atualizada: `feature/<issue>-<resumo>`, `fix/<issue>-<resumo>`, `docs/<resumo>` ou `test/<issue>-<resumo>`. Exemplo: `git switch main && git pull && git switch -c feature/7-inserir-credito`.
-- Abra PR para `main` usando o template. Regras de `main`: sem push direto, PR com 1 aprovação de outro integrante, conversas resolvidas, sem force push, check `testes-e-analise` verde. Em 27/11/2026 o ruleset "Proteção da Main" existe mas não se aplica a nenhuma branch; a configuração completa está em `.github/ruleset-main.json` e precisa ser aplicada por um administrador ([#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27)). Até lá, vale por acordo.
+- Abra PR para `main` usando o template. `main` é protegida pelo ruleset "Proteção da Main" desde 29/11/2026 ([#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27)): sem push direto, nem de administrador; PR com 1 aprovação de outro integrante; conversas resolvidas; check `testes-e-analise` verde com a branch atualizada; sem force push nem exclusão. Fonte única: `.github/ruleset-main.json`.
 - Commits no padrão Conventional Commits, em inglês, com `Refs #n` no rodapé. Nomes do domínio em português e termos técnicos em inglês: ver [Nomenclatura](docs/CONTEXT.md#nomenclatura-naming).
 
-[Configuração do GitHub](docs/configuracao-github.md): milestones M1–M5 aplicados em 25/11/2026; proteção de `main` pendente (#27); labels ainda não aplicadas.
+[Configuração do GitHub](docs/configuracao-github.md): milestones M1–M5 (25/11/2026), proteção de `main` por ruleset e labels (29/11/2026), com o comando de verificação.
 
 ### Documentação obrigatória em cada PR
 Regras completas em [.kiro/steering/project.md](.kiro/steering/project.md). Todo PR atualiza, quando afetados: este README, [CONTEXT](docs/CONTEXT.md), [plano](docs/plano-de-projeto.md) e [matriz](docs/rastreabilidade.md), [CHANGELOG](CHANGELOG.md), [ADRs](docs/adr/README.md), OpenAPI/Postman, testes, [diagrama](docs/arquitetura.md), [relatório de qualidade](docs/quality-report.md) e [contribuições](docs/contributions.md). Funcionalidades e refatorações têm spec em `.kiro/specs/<issue>-<resumo>/` (requirements, design, tasks).
