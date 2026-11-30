@@ -12,6 +12,7 @@ exceção continua. Repositories nunca fazem commit.
 """
 
 from collections.abc import Callable
+from datetime import datetime
 from typing import Protocol, Self
 
 from maquina_cafe.domain.machine import Maquina
@@ -45,6 +46,9 @@ class PedidoRepository(Protocol):
     def get(self, pedido_id: int) -> Pedido | None: ...
     def get_em_preparo(self) -> Pedido | None: ...
     def save(self, pedido: Pedido) -> None: ...  # status e instantes de um pedido gravado
+
+    # CONCLUIDO com concluido_em em [inicio, fim] (#17)
+    def list_concluidos(self, inicio: datetime, fim: datetime) -> list[Pedido]: ...
 
 
 class UnitOfWork(Protocol):

@@ -193,7 +193,7 @@ Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planeja
 | PUT | `/operador/produtos/{id}/preco` | Alterar preço (`{"preco": 6.75}`, maior que zero, em qualquer estado) | implementada (#16) |
 | POST | `/operador/manutencao` | Entrar/sair da manutenção (`{"acao": "ENTRAR"}` ou `"SAIR"`) | implementada (#13) |
 | POST | `/operador/limpeza` | Registrar limpeza (em manutenção; zera o contador de 30 preparos) | implementada (#15) |
-| GET | `/operador/relatorio?from=...&to=...` | Vendas e faturamento por período; `from` e `to` obrigatórios, ISO 8601 (`2026-11-01T00:00:00`), inclusivos; sem fuso = UTC−03:00, `Z` e deslocamentos aceitos | planejada |
+| GET | `/operador/relatorio?from=...&to=...` | Vendas e faturamento por período; `from` e `to` obrigatórios, ISO 8601 (`2026-11-01T00:00:00`), inclusivos; sem fuso = UTC−03:00, `Z` e deslocamentos aceitos | implementada (#17) |
 
 ## Regras de negócio
 | Regra | Resumo |
