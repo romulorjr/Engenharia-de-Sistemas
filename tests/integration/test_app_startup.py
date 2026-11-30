@@ -2,6 +2,7 @@
 
 import importlib
 import tomllib
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -66,5 +67,7 @@ def test_create_app_refuses_to_start_without_operator_variables(monkeypatch):
 
 
 def test_create_app_uses_system_clock_unless_given(settings, clock):
-    assert isinstance(create_app(settings).state.clock, SystemClock)
+    real = create_app(settings).state.clock
+    assert isinstance(real, SystemClock)
+    assert real.now().utcoffset() == timedelta(0)
     assert create_app(settings, clock=clock).state.clock is clock

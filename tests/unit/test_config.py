@@ -58,6 +58,12 @@ def test_settings_rejects_short_secret(tamanho):
         Settings.from_env({**BASE, JWT_SECRET_ENV: "x" * tamanho})
 
 
+@pytest.mark.parametrize(("usuario", "senha"), [(" ", "pw"), ("op", "")])
+def test_settings_rejects_empty_credentials_when_built_directly(usuario, senha):
+    with pytest.raises(InvalidSettingsError, match="não podem ser vazios"):
+        Settings(operador_usuario=usuario, operador_senha=senha, jwt_secret=SEGREDO)
+
+
 def test_settings_accepts_secret_of_exactly_32_bytes():
     assert Settings(operador_usuario="op", operador_senha="pw", jwt_secret="é" * 16)
 

@@ -13,7 +13,7 @@ from maquina_cafe.config import Settings
 
 OPERADOR = "operador"
 SENHA = "senha-de-teste"
-SEGREDO = "segredo-de-teste-com-pelo-menos-32-bytes"
+SEGREDO = "segredo-de-teste-com-64-bytes-para-o-hs512-tambem-nao-gerar-aviso"
 INICIO = datetime(2026, 11, 30, 17, 0, tzinfo=UTC)  # 14:00 em Brasília
 
 
