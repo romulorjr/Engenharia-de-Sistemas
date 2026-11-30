@@ -122,10 +122,13 @@ def test_create_order_validation_errors(client, uow_factory, corpo, campo, motiv
     ],
 )
 def test_create_order_domain_errors(
-    client, uow_factory, preparo, corpo, status_http, erro, mensagem
+    client, uow_factory, em_preparo, preparo, corpo, status_http, erro, mensagem
 ):
     """Exemplos 4 e 6 do PDF e os demais códigos do ADR 0003; nada muda no banco."""
-    gravar(uow_factory, **{"credito_centavos": 1000, **preparo})
+    if preparo.get("estado") is EstadoMaquina.PREPARANDO:
+        em_preparo(credito_restante=1000)
+    else:
+        gravar(uow_factory, **{"credito_centavos": 1000, **preparo})
     antes = retrato(uow_factory)
     resposta = client.post("/pedidos", json=corpo)
     assert resposta.status_code == status_http
