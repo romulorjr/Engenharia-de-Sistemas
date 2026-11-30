@@ -26,6 +26,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Verificação da proteção de `main` registrada em `docs/configuracao-github.md` e na #27 (#27).
 - Specs da #4 (`.kiro/specs/4-banco-inicializacao/`) e da #18 (`.kiro/specs/18-contrato-erros/`), em rascunho para revisão no PR #32; nenhum código (#4, #18).
 - Issue #31 com o re-escopo de M1: #4 e #18 passam para M2 (#31).
+- Seção "Andamento por issue" em `docs/CONTEXT.md`, uma linha por issue (#1).
 - Rascunhos dos entregáveis: `docs/api/openapi.yaml` com as 14 rotas do PDF (`x-status: planned`, `x-issue`, `x-spec`), corpos, erros e exemplos (E02); `docs/documento-de-projeto.md`, primeiro rascunho completo com Repository/Unit of Work, State (não aplicado; ADR 0008), Strategy e Factory (não aplicados), relógio injetado, diagrama de componentes e de estados em Mermaid (E04); modelos de declaração individual em `docs/contribuicoes/` para os cinco integrantes (E06) (#21, #23, #34).
 - Registro da lacuna de governança dos PRs #26 e #28 (mesclados sem revisão) em `docs/contributions.md` e `docs/configuracao-github.md`, com pedido de revisão retroativa (#1, #27).
 - Comando de verificação do ruleset em `docs/configuracao-github.md`, testado contra o ruleset atual e contra `ruleset-main.json`, com os critérios para fechar a #27 (#27).
@@ -62,6 +63,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Seção "Como executar" em `docs/configuracao-github.md`, com pré-requisitos (GitHub CLI com papel Admin, PowerShell 7) e comandos (#27).
 
 ### Changed
+- Decisões do responsável de 30/11 registradas: `GET /status` na #7, `GET /pedidos/{id}` na #10, instantes com −03:00 e segundos, `services/preparation.py`, interface web (#33) no produto final; specs da onda 2 aprovadas e ADR 0008 aceito (CONTEXT, specs, contratos, OpenAPI, plano, índice de ADRs) (#7, #10, #33).
 - Branches passam a usar um resumo do título da issue, sem número (steering, README, plano); steering ganha a seção "Onda 2" sobre kickoff e contratos; CONTEXT registra o plano de execução paralela de 30/11 (#1).
 - `create_app` registra o contrato de erros, a resposta padrão com dinheiro em duas casas e o OpenAPI ajustado (#18).
 - ADR 0007: nota de implementação sobre os dois tipos de dinheiro (#18).

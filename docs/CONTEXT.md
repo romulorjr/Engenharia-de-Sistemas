@@ -182,6 +182,13 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 | 29/11/2026 | Issue [#33](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/33) "Interface web de demonstração": extra, M5, `prioridade:baixa`, `status:bloqueado`; não substitui testes nem duplica regras | #33 |
 | 29/11/2026 | Tabelas de divisão de trabalho usam o título da issue como chave e o número só como referência | [plano](plano-de-projeto.md#divisão-de-trabalho--quadro-por-título-atualizado-em-29112026), steering |
 | 29/11/2026 | Proposta do agente, a confirmar: `GET /status` em [P07] e `GET /pedidos/{id}` em [P10]; o plano não atribuía essas rotas | plano, #33 |
+| 30/11/2026 | `GET /status` é da #7; `GET /pedidos/{id}` é da #10 | decisão do responsável; specs da #7 e da #10 |
+| 30/11/2026 | Instantes na API com deslocamento −03:00 e precisão de segundos | decisão do responsável; contrato C-12 |
+| 30/11/2026 | Módulo do preparo: `services/preparation.py` | decisão do responsável; contrato C-07 |
+| 30/11/2026 | Specs de [P05], [P07], [P09], [P10], [P11], [P13] aprovadas; ADR 0008 aceito (enum + tabela de transições) | PR #42, [ADR 0008](adr/0008-controle-de-estados.md) |
+| 30/11/2026 | A interface web de demonstração (#33) faz parte do produto final pretendido; a API funcional, testada e documentada continua sendo a prioridade. A interface consome só a API, sem regra de negócio, e começa depois do fluxo do cliente estável (cardápio, crédito, pedido, preparo, cancelamento, troco) | decisão do responsável; #33 |
+| 30/11/2026 | PRs #38 a #44 mesclados em `main` (#41 primeiro); atualizar a branch com `main` pela API não descartou as aprovações | este arquivo |
+| 30/11/2026 | Seção "Andamento por issue" no CONTEXT: uma linha por issue, cada PR altera só a própria | este arquivo |
 | 29/11/2026 | Implementação da #18: dois tipos de dinheiro (`ReaisEntrada`, `ReaisSaida`) em vez de um, para não confundir centavos com reais nos modelos de resposta; decisão do ADR 0007 inalterada | [design da #18](../.kiro/specs/18-contrato-erros/design.md#desvios-da-implementação-29112026) |
 | 30/11/2026 | Rodada paralela: vazão máxima sem cortar escopo nem afrouxar verificações; sete PRs no mesmo dia, ordem de merge fixa | este arquivo, [kickoff](kickoff.md) |
 | 30/11/2026 | Limite de 400 linhas por PR de código, contando src/, tests/, scripts/ e configuração (pyproject, alembic.ini, workflows), sem Markdown; acima disso, dividir antes de abrir. [P12] em 2 PRs (395 linhas na parte 1); [P04] em 3 PRs (396 na parte 1), em sequência, sem PRs empilhados | [kickoff](kickoff.md), spec da #4 (desvios) |
@@ -191,11 +198,8 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **Decisões pendentes (aguardando o responsável)**
 1. `ERRO_HTTP` como código para status HTTP de erro do framework que não sejam 404 nem 405 (proposto na implementação da #18).
-2. Donas das rotas `GET /status` ([P07]) e `GET /pedidos/{id}` ([P10]), propostas pelo agente.
-3. ADR 0008 (controle de estados) e as seis specs do PR #42.
-4. Instantes da API com −03:00 e precisão de segundos (spec da [P09], contrato C-12).
-5. Distribuição das issues entre os cinco integrantes.
-6. Conteúdo do registro do checkpoint.
+2. Distribuição das issues entre os cinco integrantes.
+3. Conteúdo do registro do checkpoint.
 
 ## Bloqueios
 | Bloqueio | Efeito | Mitigação |
