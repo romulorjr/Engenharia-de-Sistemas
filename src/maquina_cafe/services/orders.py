@@ -1,0 +1,39 @@
+"""Pedidos: aceitação atômica (RN02, RN03, RN04; ADR 0002; contrato C-11)."""
+
+from dataclasses import dataclass
+
+from maquina_cafe.domain.catalog import obter_receita
+from maquina_cafe.domain.order import Pedido, aceitar_pedido
+from maquina_cafe.services.clock import Clock
+from maquina_cafe.services.preparation import atualizar_preparo
+from maquina_cafe.services.unit_of_work import UnitOfWorkFactory
+
+
+@dataclass(frozen=True)
+class PedidoCriado:
+    pedido: Pedido
+    produto: str
+    credito_restante_centavos: int
+
+
+class PedidoService:
+    def __init__(self, uow_factory: UnitOfWorkFactory, clock: Clock) -> None:
+        self._uow_factory = uow_factory
+        self._clock = clock
+
+    def criar(self, produto_id: int, porcoes_acucar: int) -> PedidoCriado:
+        """Bebida (404) antes de tudo; depois, numa transação, estado, crédito, estoque e
+        gravação de máquina, estoque e pedido. Qualquer falha desfaz tudo (ADR 0002)."""
+        receita = obter_receita(produto_id)
+        with self._uow_factory() as uow:
+            agora = self._clock.now()
+            maquina = atualizar_preparo(uow, agora)
+            preco = uow.precos.get(produto_id)
+            estoque = uow.estoque.get_all()
+            aceite = aceitar_pedido(maquina, estoque, receita, porcoes_acucar, preco, agora)
+            uow.maquina.save(aceite.maquina)
+            for item, quantidade in aceite.estoque.items():
+                if quantidade != estoque[item]:
+                    uow.estoque.set(item, quantidade)
+            pedido = uow.pedidos.add(aceite.pedido)
+        return PedidoCriado(pedido, receita.nome, aceite.maquina.credito_centavos)
