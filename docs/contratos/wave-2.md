@@ -361,7 +361,7 @@ def truncar_no_segundo(instante: datetime) -> datetime: ...
 def arredondar_para_cima_no_segundo(instante: datetime) -> datetime: ...
 
 
-# services/orders.py
+# services/unit_of_work.py (junto das outras interfaces)
 class PedidoRepository(Protocol):
     def add(self, pedido: Pedido) -> Pedido: ...
     def get(self, pedido_id: int) -> Pedido | None: ...
@@ -369,6 +369,7 @@ class PedidoRepository(Protocol):
     def save(self, pedido: Pedido) -> None: ...
 
 
+# services/orders.py
 @dataclass(frozen=True)
 class PedidoCriado:
     pedido: Pedido

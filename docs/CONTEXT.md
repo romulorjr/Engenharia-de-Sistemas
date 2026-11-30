@@ -82,7 +82,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P08] Devolver troco (#8):** spec e código (domínio, serviço, `POST /troco`) em branch `feature/devolver-troco`, PR depois da [P07] parte 2.
 
-**[P09] Aceitar pedido e debitar atomicamente (#9):** parte 1 (transições, C-10) em PR #50; parte 2 (domínio do pedido, C-11) em branch `feature/aceitar-pedido-dominio`, PR depois de #48, #49 e #50; parte 3 (migração `0003`, `PedidoService`, `POST /pedidos`) depois da [P05] e da [P07] partes 2.
+**[P09] Aceitar pedido e debitar atomicamente (#9):** parte 1 (transições) em PR #50; parte 2 (domínio do pedido) e parte 3 (migração `0003`, repository) em branches; parte 4 (`PedidoService.criar`, `POST /pedidos`) a seguir.
 
 **[P10] Concluir preparo e controlar estados (#10):** spec em `main` (dona de `GET /pedidos/{id}`, decidido em 30/11); código ainda não iniciado.
 
