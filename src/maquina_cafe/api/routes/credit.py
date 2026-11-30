@@ -1,4 +1,4 @@
-"""``POST /credito`` e ``GET /status`` (#7, RN01, D-4a, D-4b, D-Q7)."""
+"""``POST /credito``, ``POST /troco`` e ``GET /status`` (#7, #8; RN01, RN06, D-4a, D-4b, D-Q7)."""
 
 from typing import Annotated
 
@@ -34,6 +34,11 @@ class CreditoResponse(ApiModel):
     credito: ReaisSaida
 
 
+class TrocoResponse(ApiModel):
+    valor_devolvido: ReaisSaida
+    credito: ReaisSaida
+
+
 class StatusResponse(ApiModel):
     estado: EstadoMaquina
     credito: ReaisSaida
@@ -59,6 +64,19 @@ class StatusResponse(ApiModel):
 )
 def inserir_credito(dados: CreditoRequest, servico: Servico) -> CreditoResponse:
     return CreditoResponse(credito=servico.inserir(dados.valor))
+
+
+@router.post(
+    "/troco",
+    response_model=TrocoResponse,
+    summary="Devolve todo o crédito restante",
+    description="Devolve todo o saldo e o zera, em qualquer estado da máquina (RN06).",
+)
+def devolver_troco(servico: Servico) -> TrocoResponse:
+    troco = servico.devolver_troco()
+    return TrocoResponse(
+        valor_devolvido=troco.valor_devolvido_centavos, credito=troco.credito_centavos
+    )
 
 
 @router.get(
