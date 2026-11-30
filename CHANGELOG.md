@@ -13,6 +13,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Dinheiro na API (#18, ADRs 0005 e 0007): `ReaisEntrada` (reais → centavos, com motivos de recusa) e `ReaisSaida` (centavos → reais), `MoneyJSONResponse` como resposta padrão com duas casas decimais, `format_brl` para mensagens (#18).
 - OpenAPI ajustado ao contrato: 400 `Erro` no lugar do 422 padrão do FastAPI, 422 declarados pelas rotas mantidos, `DetalheErro` com `motivo` em lista fechada (#18).
 - 173 testes novos (unitários e de integração) para a #18; cobertura continua em 100% (#18).
+- Issues divididas em 30/11/2026: Documento de projeto e diagrama (E04) (#34, de #21), Vídeo de demonstração (E07) (#35, de #23), Testar pedidos concorrentes com conexões independentes (#36, de #9) e o re-escopo de RN07 de [P10] para [P15] (#37); linhas P29–P32 no backlog e critérios de aceite novos (#37).
 - Issue #33 "Interface web de demonstração" (extra, M5, bloqueada até o fluxo do cliente); linha P28 no backlog (#33).
 - Seção "Divisão de trabalho — quadro por título" em `docs/plano-de-projeto.md`: issues abertas por título, milestone, dependências por título, tamanho e regras de negócio; regra de usar títulos como chave registrada no steering (#31).
 - ADR 0007 (saída monetária no JSON): tipo `Reais` serializado como número, `MoneyJSONResponse` com duas casas, `float` só para dinheiro, teste de corpo bruto por rota; registra a limitação conhecida da entrada (#18).
@@ -61,6 +62,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - `create_app` registra o contrato de erros, a resposta padrão com dinheiro em duas casas e o OpenAPI ajustado (#18).
 - ADR 0007: nota de implementação sobre os dois tipos de dinheiro (#18).
 - README, arquitetura, relatório de qualidade, matriz, plano e spec da #18 com o código implementado e os números da CI (#18).
+- Quadro por título revisado: [P18] removida (fechada), divisões aplicadas, tamanhos de [P10], [P15], [P21] e [P23] ajustados; critérios de [P09], [P10], [P15], [P21] e [P23] e matriz de rastreabilidade atualizados; `.github/repository-setup.json` com #34–#37 (#37).
 - Specs de #4 e #18 aprovadas com as respostas do responsável de 29/11: esquema mínimo, cardápio como constantes, aviso de workers (#4); opção B da saída monetária, códigos 405/500, nomes das cinco exceções restantes, `detalhes` estruturado, teto de 10¹⁴ centavos na entrada (#18).
 - ADR 0005: ponteiro para o ADR 0007, que substitui a parte de saída (#18).
 - Proteção de `main`: ruleset como fonte única desde 29/11/2026, sem bypass e com o check `testes-e-analise`; proteção clássica removida; `docs/configuracao-github.md`, README, steering e CONTEXT descrevem o estado final (#27).
