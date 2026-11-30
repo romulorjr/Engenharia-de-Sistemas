@@ -2,7 +2,7 @@
 
 Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: spec e ADR 0008 aprovados (PR #42, 30/11/2026).
 
-- [ ] 1. `domain/state.py` e `tests/unit/test_state.py`; ADR 0008 aceito. _Requisito 4_
+- [x] 1. `domain/state.py` e `tests/unit/test_state.py`; ADR 0008 aceito. _Requisito 4_
 - [ ] 2. `domain/order.py` e `tests/unit/test_order.py`. _Requisitos 1.3–1.6, 2.1, 3.2_
 - [ ] 3. Migração `0003_order_table`, `persistence/orders.py`, atributo `pedidos` na unidade de trabalho; `tests/integration/test_orders.py`. _Requisito 2.5, 3.1_
 - [ ] 4. `services/orders.py` e `api/routes/orders.py`; `tests/integration/test_orders_api.py`. _Requisitos 1, 2, 5_
