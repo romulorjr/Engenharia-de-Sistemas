@@ -210,7 +210,7 @@ Leia [contexto](docs/CONTEXT.md) e [plano](docs/plano-de-projeto.md). Trabalhe e
 
 ### Branching
 - `main` é a única branch de longa duração. Não há `develop` (arquivada em 25/11/2026 como a tag `archive/develop`).
-- Crie a branch a partir de `main` atualizada: `feature/<issue>-<resumo>`, `fix/<issue>-<resumo>`, `docs/<resumo>` ou `test/<issue>-<resumo>`. Exemplo: `git switch main && git pull && git switch -c feature/7-inserir-credito`.
+- Crie a branch a partir de `main` atualizada, com um resumo do título da issue: `feature/<resumo>`, `fix/<resumo>`, `docs/<resumo>` ou `test/<resumo>`. Exemplo: `git switch main && git pull && git switch -c feature/inserir-credito`. Nome sugerido para cada issue e estratégia de início em [docs/kickoff.md](docs/kickoff.md).
 - Abra PR para `main` usando o template. `main` é protegida pelo ruleset "Proteção da Main" desde 29/11/2026 ([#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27)): sem push direto, nem de administrador; PR com 1 aprovação de outro integrante; conversas resolvidas; check `testes-e-analise` verde com a branch atualizada; sem force push nem exclusão. Fonte única: `.github/ruleset-main.json`.
 - Commits no padrão Conventional Commits, em inglês, com `Refs #n` no rodapé. Nomes do domínio em português e termos técnicos em inglês: ver [Nomenclatura](docs/CONTEXT.md#nomenclatura-naming).
 

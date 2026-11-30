@@ -7,6 +7,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 ## [Unreleased]
 
 ### Added
+- `docs/kickoff.md`: quem pode começar o quê na onda 2, com estratégia (code now, code against contract, spec now, docs now), arquivo inicial, critério de aceite, branch e contratos de cada issue; convenções de branch e PR, uso do Kiro e rotina diária de revisão (#1).
 - Contrato de erros da API (#18): exceções de domínio em `domain/errors.py` (`DomainError` e 12 subclasses); `api/errors.py` com `ERROR_MAP`, tradutores para erros de domínio, validação (400 `DADOS_INVALIDOS` com `detalhes` `{campo, motivo}`), 404 `NAO_ENCONTRADO`, 405 `METODO_NAO_PERMITIDO` e 500 `ERRO_INTERNO` sem detalhes internos; `error_responses` para documentar os erros de cada rota (#18).
 - Dinheiro na API (#18, ADRs 0005 e 0007): `ReaisEntrada` (reais → centavos, com motivos de recusa) e `ReaisSaida` (centavos → reais), `MoneyJSONResponse` como resposta padrão com duas casas decimais, `format_brl` para mensagens (#18).
 - OpenAPI ajustado ao contrato: 400 `Erro` no lugar do 422 padrão do FastAPI, 422 declarados pelas rotas mantidos, `DetalheErro` com `motivo` em lista fechada (#18).
@@ -52,6 +53,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Seção "Como executar" em `docs/configuracao-github.md`, com pré-requisitos (GitHub CLI com papel Admin, PowerShell 7) e comandos (#27).
 
 ### Changed
+- Branches passam a usar um resumo do título da issue, sem número (steering, README, plano); steering ganha a seção "Onda 2" sobre kickoff e contratos; CONTEXT registra o plano de execução paralela de 30/11 (#1).
 - `create_app` registra o contrato de erros, a resposta padrão com dinheiro em duas casas e o OpenAPI ajustado (#18).
 - ADR 0007: nota de implementação sobre os dois tipos de dinheiro (#18).
 - README, arquitetura, relatório de qualidade, matriz, plano e spec da #18 com o código implementado e os números da CI (#18).
