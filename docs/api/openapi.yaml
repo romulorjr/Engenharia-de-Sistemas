@@ -6,7 +6,7 @@
 #
 # Extensões:
 #   x-status: planned      rota ainda não está em main;
-#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5; GET /status e POST /credito, #7; POST /troco, #8; POST /pedidos, #9; GET /pedidos/{id}, #10; POST /pedidos/{id}/cancelar, #11; POST /operador/manutencao, #13; GET /operador/estoque, #6);
+#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5; GET /status e POST /credito, #7; POST /troco, #8; POST /pedidos, #9; GET /pedidos/{id}, #10; POST /pedidos/{id}/cancelar, #11; POST /operador/manutencao, #13; GET /operador/estoque, #6; POST /operador/estoque/reabastecer, #14);
 #                          muda para implemented no PR que a implementa.
 #   x-issue: "#n"          issue dona da rota.
 #   x-spec: caminho        spec com o design; ausente = rota ainda sem spec,
@@ -357,14 +357,15 @@ paths:
     post:
       tags: [operador]
       operationId: reabastecer
-      x-status: planned
+      x-status: implemented
       x-issue: "#14"
+      x-spec: .kiro/specs/14-reabastecer/design.md
       summary: Repõe um ingrediente (apenas em manutenção)
       description: >-
         Só em MANUTENCAO; fora dela, 409 ESTADO_INVALIDO (D-4f). Nunca acima
         da capacidade: a reposição que passaria do máximo é recusada inteira
-        com 422 CAPACIDADE_EXCEDIDA (RN09). Formato do corpo proposto
-        (quantidade a acrescentar, inteiro > 0); confirmado na spec da #14.
+        com 422 CAPACIDADE_EXCEDIDA (RN09). `quantidade` é o que se acrescenta
+        (inteiro > 0).
       security:
         - bearerAuth: []
       requestBody:

@@ -189,7 +189,7 @@ Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planeja
 | POST | `/pedidos/{id}/cancelar` | Cancelar em preparo; preço volta ao crédito, ingredientes não voltam | implementada (#11) |
 | POST | `/operador/login` | Obter token | implementada (#12) |
 | GET | `/operador/estoque` | Estoque e alertas (`nivelBaixo` estritamente abaixo do limiar do EST01) | implementada (#6) |
-| POST | `/operador/estoque/reabastecer` | Repor insumo em manutenção | planejada |
+| POST | `/operador/estoque/reabastecer` | Repor insumo em manutenção (`{"item", "quantidade"}`, sem passar da capacidade) | implementada (#14) |
 | PUT | `/operador/produtos/{id}/preco` | Alterar preço | planejada |
 | POST | `/operador/manutencao` | Entrar/sair da manutenção (`{"acao": "ENTRAR"}` ou `"SAIR"`) | implementada (#13) |
 | POST | `/operador/limpeza` | Registrar limpeza | planejada |
