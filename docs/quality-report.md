@@ -9,7 +9,7 @@ Mesmos comandos da CI ([workflow](../.github/workflows/ci.yml), job `testes-e-an
 
 | Métrica | Comando | Meta / limite |
 |---|---|---|
-| Cobertura de linhas e ramos | `python -m pytest --cov=maquina_cafe --cov-branch --cov-report=term-missing --cov-fail-under=75` | ≥ 75% global, sem excluir módulos (falha abaixo) |
+| Cobertura de linhas e ramos | `python -m pytest --cov=src/maquina_cafe --cov-branch --cov-report=term-missing --cov-fail-under=75` | ≥ 75% global, sem excluir módulos (falha abaixo) |
 | Lint | `ruff check .` | 0 erros (falha) |
 | Formatação | `ruff format --check .` | 0 arquivos a formatar (falha) |
 | Complexidade ciclomática | `python scripts/ci/radon_gate.py src` (`radon cc src -s -a`) | aviso em classe C (11–20); falha em classe D ou pior (≥ 21) |
