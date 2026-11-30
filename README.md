@@ -132,7 +132,7 @@ python scripts/ci/radon_gate.py src
 A CI publica os relatórios (`coverage.xml`, `pytest-junit.xml`, `radon-*.txt`, `radon-gate.json`, `pip-freeze.txt`) no artefato `relatorios-qualidade` e um resumo na página do run.
 
 ## Endpoints principais planejados
-Rotas sugeridas pelo PDF; nenhuma está implementada (só `/docs` e `/openapi.json` existem). O contrato parcial de `GET /produtos` e `GET /operador/relatorio`, com descrições e exemplos, está em [docs/api/openapi.yaml](docs/api/openapi.yaml). Operações `/operador/*` exigem `Authorization: Bearer <token>`, exceto login, que recebe as credenciais e devolve um JWT válido por 1 hora. Valores monetários em reais com duas casas. OpenAPI será publicado com a aplicação.
+Rotas sugeridas pelo PDF; nenhuma está implementada (só `/docs` e `/openapi.json` existem). O contrato planejado das 14 rotas, com corpos, erros e exemplos, está em [docs/api/openapi.yaml](docs/api/openapi.yaml) (30/11/2026; cada rota tem `x-status: planned` até ser implementada e `x-issue` com a issue dona). Operações `/operador/*` exigem `Authorization: Bearer <token>`, exceto login, que recebe as credenciais e devolve um JWT válido por 1 hora. Valores monetários em reais com duas casas. OpenAPI será publicado com a aplicação.
 
 | Método | Rota | Finalidade |
 |---|---|---|

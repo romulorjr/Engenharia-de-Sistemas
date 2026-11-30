@@ -1,20 +1,30 @@
-# Contrato OpenAPI PARCIAL e PLANEJADO, escrito à mão em 26/11/2026.
-# Cobre só as rotas com decisões já registradas: GET /produtos (D-Q3) e
-# GET /operador/relatorio (D-4c, D-Q6), mais os componentes comuns
-# (erro, dinheiro, autenticação). Nenhuma rota está implementada.
-# Na #21, este arquivo é substituído pelo OpenAPI gerado pelo FastAPI e
-# exportado aqui. O teste test_openapi_contract (#21) verifica que as
-# descrições e os exemplos abaixo continuam presentes no contrato gerado.
+# Contrato OpenAPI PLANEJADO das 14 rotas do PDF, escrito à mão.
+# 26/11/2026: GET /produtos (D-Q3) e GET /operador/relatorio (D-4c, D-Q6).
+# 30/11/2026: as outras 12 rotas, a partir das specs da onda 2
+# (.kiro/specs/, índice em docs/specs/wave-2/README.md) e dos contratos
+# (docs/contratos/wave-2.md).
+#
+# Extensões:
+#   x-status: planned      rota ainda não está em main (todas, em 30/11/2026);
+#                          muda para implemented no PR que a implementa.
+#   x-issue: "#n"          issue dona da rota.
+#   x-spec: caminho        spec com o design; ausente = rota ainda sem spec,
+#                          formato do corpo proposto e confirmado na spec.
+#
+# Na #21 (escopo E02), este arquivo é comparado com o OpenAPI gerado pelo
+# FastAPI; o teste test_openapi_contract verifica que descrições e exemplos
+# continuam presentes no contrato gerado.
 openapi: 3.1.0
 info:
   title: Máquina de Café ESI
   version: 0.0.0-contrato
   description: >-
-    Contrato planejado da API da máquina de café (disciplina ESI).
-    Parcial: só GET /produtos e GET /operador/relatorio. Decisões em
-    docs/requisitos.md (seção "Decisões de interpretação") e docs/adr/.
-    Valores monetários em reais com duas casas decimais (ADR 0005).
-    Erros no envelope {"erro", "mensagem"} (ADR 0003).
+    Contrato planejado da API da máquina de café (disciplina ESI), com as 14
+    rotas do PDF. Decisões em docs/requisitos.md (seção "Decisões de
+    interpretação") e docs/adr/. Valores monetários em reais com duas casas
+    decimais (ADRs 0005 e 0007). Instantes com deslocamento -03:00 e
+    precisão de segundos (contrato C-12). Erros no envelope
+    {"erro", "mensagem", "detalhes"?} (ADR 0003).
   license:
     name: MIT
 tags:
@@ -27,6 +37,9 @@ paths:
     get:
       tags: [cliente]
       operationId: listarProdutos
+      x-status: planned
+      x-issue: "#5"
+      x-spec: .kiro/specs/5-cardapio-disponibilidade/design.md
       summary: Cardápio com preço, tempo de preparo e disponibilidade
       description: >-
         Lista as cinco bebidas do cardápio (CAT01), em ordem de id.
@@ -52,10 +65,448 @@ paths:
                 - {id: 3, nome: Café com leite, preco: 6.00, tempoPreparoSegundos: 10, disponivel: true}
                 - {id: 4, nome: Cappuccino, preco: 6.50, tempoPreparoSegundos: 12, disponivel: true}
                 - {id: 5, nome: Chocolate quente, preco: 7.00, tempoPreparoSegundos: 12, disponivel: true}
+  /status:
+    get:
+      tags: [cliente]
+      operationId: consultarStatus
+      x-status: planned
+      x-issue: "#7"
+      x-spec: .kiro/specs/7-credito-limites/design.md
+      summary: Estado da máquina e crédito atual
+      description: >-
+        Estado depois de concluir um preparo já vencido (ADR 0003 item 5).
+        Atribuída à #7 em 29/11/2026; confirmação pendente do responsável.
+      responses:
+        "200":
+          description: Estado e crédito.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Status"
+              example: {estado: PRONTA, credito: 0.00}
+  /credito:
+    post:
+      tags: [cliente]
+      operationId: inserirCredito
+      x-status: planned
+      x-issue: "#7"
+      x-spec: .kiro/specs/7-credito-limites/design.md
+      summary: Insere valor de crédito
+      description: >-
+        Valores aceitos (RN01): 0.50, 1.00, 2.00, 5.00, 10.00 e 20.00.
+        Só com a máquina PRONTA (D-4a). Uma inserção que levaria o saldo
+        acima de 50.00 é recusada inteira e o saldo não muda (D-4b, D-Q7).
+        Ordem das verificações: formato e denominação (400), estado
+        (409/503), limite (400).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreditoEntrada"
+            example: {valor: 10.00}
+      responses:
+        "200":
+          description: Crédito aceito; saldo novo.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Credito"
+              example: {credito: 10.00}
+        "400":
+          description: >-
+            Formato inválido (com `detalhes`), denominação não aceita
+            (DADOS_INVALIDOS, sem `detalhes`) ou saldo acima de 50.00
+            (LIMITE_CREDITO_EXCEDIDO).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              examples:
+                denominacao:
+                  value:
+                    erro: DADOS_INVALIDOS
+                    mensagem: "Valor não aceito. Valores aceitos: R$ 0,50, R$ 1,00, R$ 2,00, R$ 5,00, R$ 10,00 e R$ 20,00."
+                limite:
+                  value: {erro: LIMITE_CREDITO_EXCEDIDO, mensagem: "O crédito não pode passar de R$ 50,00."}
+        "409":
+          $ref: "#/components/responses/MaquinaOcupada"
+        "503":
+          $ref: "#/components/responses/Indisponivel"
+  /troco:
+    post:
+      tags: [cliente]
+      operationId: devolverTroco
+      x-status: planned
+      x-issue: "#8"
+      summary: Devolve todo o crédito restante
+      description: >-
+        Devolve todo o saldo e o zera, em qualquer estado (RN06); sem erro
+        de estado (ADR 0003). Formato do exemplo 7 do PDF; confirmado na
+        spec da #8.
+      responses:
+        "200":
+          description: Troco devolvido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Troco"
+              example: {valorDevolvido: 3.50, credito: 0.00}
+  /pedidos:
+    post:
+      tags: [cliente]
+      operationId: criarPedido
+      x-status: planned
+      x-issue: "#9"
+      x-spec: .kiro/specs/9-aceitar-pedido/design.md
+      summary: Cria pedido (produto e porções de açúcar)
+      description: >-
+        Aceita só com a máquina PRONTA, crédito que cubra o preço e estoque
+        de todos os ingredientes, do açúcar escolhido (5 g por porção) e de
+        1 copo (RN02). Preço e ingredientes saem na mesma transação; o
+        pedido nasce EM_PREPARO e a máquina passa a PREPARANDO (RN03, RN04).
+        Ordem das verificações: formato e açúcar (400), bebida (404),
+        estado (409/503), crédito (402), estoque (409).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PedidoEntrada"
+            example: {produtoId: 4, acucar: 2}
+      responses:
+        "201":
+          description: Pedido aceito.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PedidoCriado"
+              example:
+                id: 1
+                produto: Cappuccino
+                acucar: 2
+                status: EM_PREPARO
+                preco: 6.50
+                creditoRestante: 3.50
+                previsaoTermino: "2026-11-30T14:00:12-03:00"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "402":
+          description: Crédito insuficiente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example: {erro: CREDITO_INSUFICIENTE, mensagem: "Crédito de R$ 3,50 não cobre o preço de R$ 7,00."}
+        "404":
+          description: Bebida inexistente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example: {erro: PRODUTO_NAO_ENCONTRADO, mensagem: Bebida não encontrada.}
+        "409":
+          description: Máquina preparando outra bebida, ou estoque/copo insuficiente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              examples:
+                ocupada:
+                  value: {erro: MAQUINA_OCUPADA, mensagem: A máquina está preparando outra bebida.}
+                estoque:
+                  value: {erro: ESTOQUE_INSUFICIENTE, mensagem: Estoque insuficiente para preparar a bebida.}
+        "503":
+          $ref: "#/components/responses/Indisponivel"
+  /pedidos/{id}:
+    get:
+      tags: [cliente]
+      operationId: consultarPedido
+      x-status: planned
+      x-issue: "#10"
+      x-spec: .kiro/specs/10-concluir-preparo/design.md
+      summary: Consulta pedido e seu status
+      description: >-
+        O status é calculado na consulta: a partir da previsão de término, o
+        pedido aparece CONCLUIDO, e a conclusão é contada uma única vez
+        (RN04). Atribuída à #10 em 29/11/2026; confirmação pendente do
+        responsável.
+      parameters:
+        - $ref: "#/components/parameters/PedidoId"
+      responses:
+        "200":
+          description: Pedido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pedido"
+              example:
+                id: 1
+                produto: Cappuccino
+                acucar: 2
+                status: CONCLUIDO
+                preco: 6.50
+                previsaoTermino: "2026-11-30T14:00:12-03:00"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "404":
+          $ref: "#/components/responses/PedidoNaoEncontrado"
+  /pedidos/{id}/cancelar:
+    post:
+      tags: [cliente]
+      operationId: cancelarPedido
+      x-status: planned
+      x-issue: "#11"
+      x-spec: .kiro/specs/11-cancelar-pedido/design.md
+      summary: Cancela pedido em preparo
+      description: >-
+        Só pedido EM_PREPARO (RN05). O preço cobrado volta ao crédito;
+        os ingredientes já consumidos não voltam ao estoque. A máquina
+        volta a PRONTA. `valorDevolvido` é o valor restituído ao crédito,
+        não troco em dinheiro. Pedido já concluído (inclusive no instante
+        da previsão) ou já cancelado: 409 PEDIDO_NAO_CANCELAVEL (D-Q8).
+      parameters:
+        - $ref: "#/components/parameters/PedidoId"
+      responses:
+        "200":
+          description: Pedido cancelado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cancelamento"
+              example: {id: 1, status: CANCELADO, valorDevolvido: 6.50, credito: 10.00}
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "404":
+          $ref: "#/components/responses/PedidoNaoEncontrado"
+        "409":
+          description: Pedido não cancelável.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example: {erro: PEDIDO_NAO_CANCELAVEL, mensagem: Só é possível cancelar pedidos em preparo.}
+  /operador/login:
+    post:
+      tags: [operador]
+      operationId: loginOperador
+      x-status: planned
+      x-issue: "#12"
+      x-spec: .kiro/specs/12-autenticar-operador/design.md
+      summary: Autentica o operador e devolve o token
+      description: >-
+        Credenciais configuradas em OPERADOR_USUARIO e OPERADOR_SENHA. O
+        token (JWT HS256) vale 1 hora e vai no cabeçalho
+        `Authorization: Bearer <token>` das rotas /operador/* (ADR 0004).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginEntrada"
+            example: {usuario: operador, senha: troque-esta-senha}
+      responses:
+        "200":
+          description: Token emitido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Login"
+              example: {token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..., tipo: Bearer, expiraEm: "2026-11-30T15:00:00-03:00"}
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          description: Usuário ou senha incorretos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example: {erro: CREDENCIAIS_INVALIDAS, mensagem: Usuário ou senha incorretos.}
+  /operador/estoque:
+    get:
+      tags: [operador]
+      operationId: consultarEstoque
+      x-status: planned
+      x-issue: "#6"
+      summary: Níveis de cada reservatório e alertas de nível baixo
+      description: >-
+        `nivelBaixo` é verdadeiro só estritamente abaixo do limiar do EST01
+        (água 400 ml, café 100 g, leite 200 ml, chocolate 80 g, açúcar 60 g,
+        copos 10). Formato do exemplo 9 do PDF; confirmado na spec da #6.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Estoque.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Estoque"
+              example:
+                reservatorios:
+                  - {item: agua, atual: 1960, capacidade: 2000, nivelBaixo: false}
+                  - {item: cafe, atual: 492, capacidade: 500, nivelBaixo: false}
+                  - {item: leite, atual: 900, capacidade: 1000, nivelBaixo: false}
+                  - {item: chocolate, atual: 395, capacidade: 400, nivelBaixo: false}
+                  - {item: acucar, atual: 290, capacidade: 300, nivelBaixo: false}
+                  - {item: copos, atual: 49, capacidade: 50, nivelBaixo: false}
+        "401":
+          $ref: "#/components/responses/NaoAutorizado"
+  /operador/estoque/reabastecer:
+    post:
+      tags: [operador]
+      operationId: reabastecer
+      x-status: planned
+      x-issue: "#14"
+      summary: Repõe um ingrediente (apenas em manutenção)
+      description: >-
+        Só em MANUTENCAO; fora dela, 409 ESTADO_INVALIDO (D-4f). Nunca acima
+        da capacidade: a reposição que passaria do máximo é recusada inteira
+        com 422 CAPACIDADE_EXCEDIDA (RN09). Formato do corpo proposto
+        (quantidade a acrescentar, inteiro > 0); confirmado na spec da #14.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReabastecimentoEntrada"
+            example: {item: cafe, quantidade: 8}
+      responses:
+        "200":
+          description: Reservatório reposto.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservatorio"
+              example: {item: cafe, atual: 500, capacidade: 500, nivelBaixo: false}
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          $ref: "#/components/responses/NaoAutorizado"
+        "409":
+          $ref: "#/components/responses/EstadoInvalido"
+        "422":
+          description: Reposição acima da capacidade.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example: {erro: CAPACIDADE_EXCEDIDA, mensagem: A reposição ultrapassa a capacidade do reservatório.}
+  /operador/produtos/{id}/preco:
+    put:
+      tags: [operador]
+      operationId: alterarPreco
+      x-status: planned
+      x-issue: "#16"
+      summary: Altera o preço de uma bebida
+      description: >-
+        Preço maior que zero, com até duas casas (RN10, D-4e); sem restrição
+        de estado (D-4f). Pedidos já aceitos mantêm o preço cobrado (D-4b).
+        Formato da resposta proposto; confirmado na spec da #16.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Id da bebida, 1 a 5.
+          schema: {type: integer}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrecoEntrada"
+            example: {preco: 6.75}
+      responses:
+        "200":
+          description: Preço alterado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Produto"
+              example: {id: 4, nome: Cappuccino, preco: 6.75, tempoPreparoSegundos: 12, disponivel: true}
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          $ref: "#/components/responses/NaoAutorizado"
+        "404":
+          description: Bebida inexistente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example: {erro: PRODUTO_NAO_ENCONTRADO, mensagem: Bebida não encontrada.}
+  /operador/manutencao:
+    post:
+      tags: [operador]
+      operationId: manutencao
+      x-status: planned
+      x-issue: "#13"
+      x-spec: .kiro/specs/13-manutencao/design.md
+      summary: Entra ou sai do modo de manutenção
+      description: >-
+        ENTRAR só de PRONTA ou AGUARDANDO_LIMPEZA; SAIR só de MANUTENCAO,
+        para PRONTA ou, com 30 ou mais preparos desde a última limpeza,
+        AGUARDANDO_LIMPEZA (RN08). Transição inválida: 409 ESTADO_INVALIDO
+        (D-4f). O token é verificado antes do corpo.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ManutencaoEntrada"
+            example: {acao: ENTRAR}
+      responses:
+        "200":
+          description: Estado depois da transição.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EstadoResposta"
+              example: {estado: MANUTENCAO}
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          $ref: "#/components/responses/NaoAutorizado"
+        "409":
+          $ref: "#/components/responses/EstadoInvalido"
+  /operador/limpeza:
+    post:
+      tags: [operador]
+      operationId: registrarLimpeza
+      x-status: planned
+      x-issue: "#15"
+      summary: Registra a limpeza (apenas em manutenção)
+      description: >-
+        Só em MANUTENCAO; fora dela, 409 ESTADO_INVALIDO (D-4f). Zera o
+        contador de preparos desde a última limpeza (RN07); a máquina
+        continua em MANUTENCAO até o operador sair. Formato da resposta
+        proposto; confirmado na spec da #15.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Limpeza registrada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Limpeza"
+              example: {estado: MANUTENCAO, preparosDesdeLimpeza: 0}
+        "401":
+          $ref: "#/components/responses/NaoAutorizado"
+        "409":
+          $ref: "#/components/responses/EstadoInvalido"
   /operador/relatorio:
     get:
       tags: [operador]
       operationId: relatorioVendas
+      x-status: planned
+      x-issue: "#17"
       summary: Vendas e faturamento por período
       description: >-
         Quantidade vendida e faturamento, total e por bebida, no período
@@ -106,6 +557,12 @@ components:
         Token obtido em POST /operador/login. JWT HS256 válido por 1 hora
         (ADR 0004). Ausente, inválido ou expirado: 401 NAO_AUTORIZADO.
   parameters:
+    PedidoId:
+      name: id
+      in: path
+      required: true
+      description: Id do pedido. Não inteiro → 400 DADOS_INVALIDOS (TIPO_INVALIDO).
+      schema: {type: integer}
     From:
       name: from
       in: query
@@ -149,8 +606,15 @@ components:
           schema:
             $ref: "#/components/schemas/Erro"
           examples:
+            campo:
+              summary: Erro de validação (com detalhes)
+              value:
+                erro: DADOS_INVALIDOS
+                mensagem: "Dados inválidos: 'acucar' está acima do máximo permitido."
+                detalhes:
+                  - {campo: acucar, motivo: ACIMA_DO_MAXIMO}
             semHora:
-              summary: Data sem hora (erro de validação, com detalhes)
+              summary: Data sem hora no relatório (erro de validação, com detalhes)
               value:
                 erro: DADOS_INVALIDOS
                 mensagem: "Dados inválidos: 'from' tem formato inválido."
@@ -162,7 +626,7 @@ components:
                 erro: DADOS_INVALIDOS
                 mensagem: "O parâmetro 'from' deve ser anterior ou igual a 'to'."
     NaoAutorizado:
-      description: Token ausente, inválido ou expirado (401).
+      description: "Token ausente, inválido ou expirado (401). Cabeçalho `WWW-Authenticate: Bearer`."
       content:
         application/json:
           schema:
@@ -170,6 +634,38 @@ components:
           example:
             erro: NAO_AUTORIZADO
             mensagem: Token ausente ou inválido.
+    MaquinaOcupada:
+      description: Máquina preparando outra bebida (409).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erro"
+          example: {erro: MAQUINA_OCUPADA, mensagem: A máquina está preparando outra bebida.}
+    Indisponivel:
+      description: Máquina em manutenção ou aguardando limpeza (503).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erro"
+          examples:
+            manutencao:
+              value: {erro: MAQUINA_EM_MANUTENCAO, mensagem: A máquina está em manutenção.}
+            limpeza:
+              value: {erro: LIMPEZA_PENDENTE, mensagem: A máquina aguarda limpeza.}
+    EstadoInvalido:
+      description: Operação do operador no estado errado (409, D-4f).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erro"
+          example: {erro: ESTADO_INVALIDO, mensagem: Operação não permitida no estado atual da máquina.}
+    PedidoNaoEncontrado:
+      description: Pedido inexistente (404).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erro"
+          example: {erro: PEDIDO_NAO_ENCONTRADO, mensagem: Pedido não encontrado.}
   schemas:
     Dinheiro:
       type: number
@@ -177,6 +673,11 @@ components:
       minimum: 0
       description: Valor em reais com duas casas decimais (entrada ADR 0005, saída ADR 0007). Internamente, centavos inteiros.
       examples: [4.50]
+    Instante:
+      type: string
+      format: date-time
+      description: Data e hora com deslocamento -03:00 e precisão de segundos (contrato C-12).
+      examples: ["2026-11-30T14:00:12-03:00"]
     InstanteIso8601:
       type: string
       description: >-
@@ -184,6 +685,15 @@ components:
         opcional) com fuso opcional. Não usa `format: date-time` porque o
         RFC 3339 exige fuso, e aqui o fuso é opcional.
       pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})?$'
+    EstadoMaquina:
+      type: string
+      enum: [PRONTA, PREPARANDO, AGUARDANDO_LIMPEZA, MANUTENCAO]
+    StatusPedido:
+      type: string
+      enum: [EM_PREPARO, CONCLUIDO, CANCELADO]
+    ItemEstoque:
+      type: string
+      enum: [agua, cafe, leite, chocolate, acucar, copos]
     Erro:
       type: object
       description: Envelope único de erro (ADR 0003).
@@ -242,6 +752,155 @@ components:
         disponivel:
           type: boolean
           description: Há estoque para preparar ao menos uma unidade (D-Q3).
+    Status:
+      type: object
+      required: [estado, credito]
+      properties:
+        estado:
+          $ref: "#/components/schemas/EstadoMaquina"
+        credito:
+          $ref: "#/components/schemas/Dinheiro"
+    CreditoEntrada:
+      type: object
+      required: [valor]
+      properties:
+        valor:
+          $ref: "#/components/schemas/Dinheiro"
+    Credito:
+      type: object
+      required: [credito]
+      properties:
+        credito:
+          $ref: "#/components/schemas/Dinheiro"
+    Troco:
+      type: object
+      required: [valorDevolvido, credito]
+      properties:
+        valorDevolvido:
+          $ref: "#/components/schemas/Dinheiro"
+        credito:
+          $ref: "#/components/schemas/Dinheiro"
+    PedidoEntrada:
+      type: object
+      required: [produtoId, acucar]
+      properties:
+        produtoId:
+          type: integer
+        acucar:
+          type: integer
+          minimum: 0
+          maximum: 3
+          description: Porções de 5 g, sem custo adicional.
+    PedidoCriado:
+      type: object
+      required: [id, produto, acucar, status, preco, creditoRestante, previsaoTermino]
+      properties:
+        id: {type: integer}
+        produto: {type: string}
+        acucar: {type: integer}
+        status:
+          $ref: "#/components/schemas/StatusPedido"
+        preco:
+          $ref: "#/components/schemas/Dinheiro"
+        creditoRestante:
+          $ref: "#/components/schemas/Dinheiro"
+        previsaoTermino:
+          $ref: "#/components/schemas/Instante"
+    Pedido:
+      type: object
+      required: [id, produto, acucar, status, preco, previsaoTermino]
+      properties:
+        id: {type: integer}
+        produto: {type: string}
+        acucar: {type: integer}
+        status:
+          $ref: "#/components/schemas/StatusPedido"
+        preco:
+          $ref: "#/components/schemas/Dinheiro"
+        previsaoTermino:
+          $ref: "#/components/schemas/Instante"
+    Cancelamento:
+      type: object
+      required: [id, status, valorDevolvido, credito]
+      properties:
+        id: {type: integer}
+        status:
+          $ref: "#/components/schemas/StatusPedido"
+        valorDevolvido:
+          $ref: "#/components/schemas/Dinheiro"
+        credito:
+          $ref: "#/components/schemas/Dinheiro"
+    LoginEntrada:
+      type: object
+      required: [usuario, senha]
+      properties:
+        usuario: {type: string, minLength: 1}
+        senha: {type: string, minLength: 1}
+    Login:
+      type: object
+      required: [token, tipo, expiraEm]
+      properties:
+        token: {type: string}
+        tipo: {type: string, enum: [Bearer]}
+        expiraEm:
+          $ref: "#/components/schemas/Instante"
+    Reservatorio:
+      type: object
+      required: [item, atual, capacidade, nivelBaixo]
+      properties:
+        item:
+          $ref: "#/components/schemas/ItemEstoque"
+        atual: {type: integer}
+        capacidade: {type: integer}
+        nivelBaixo:
+          type: boolean
+          description: Estritamente abaixo do limiar do EST01.
+    Estoque:
+      type: object
+      required: [reservatorios]
+      properties:
+        reservatorios:
+          type: array
+          items:
+            $ref: "#/components/schemas/Reservatorio"
+    ReabastecimentoEntrada:
+      type: object
+      required: [item, quantidade]
+      description: Formato proposto; confirmado na spec da #14.
+      properties:
+        item:
+          $ref: "#/components/schemas/ItemEstoque"
+        quantidade:
+          type: integer
+          minimum: 1
+          description: Quantidade a acrescentar (ml, g ou unidades).
+    PrecoEntrada:
+      type: object
+      required: [preco]
+      properties:
+        preco:
+          $ref: "#/components/schemas/Dinheiro"
+    ManutencaoEntrada:
+      type: object
+      required: [acao]
+      properties:
+        acao:
+          type: string
+          enum: [ENTRAR, SAIR]
+    EstadoResposta:
+      type: object
+      required: [estado]
+      properties:
+        estado:
+          $ref: "#/components/schemas/EstadoMaquina"
+    Limpeza:
+      type: object
+      required: [estado, preparosDesdeLimpeza]
+      description: Formato proposto; confirmado na spec da #15.
+      properties:
+        estado:
+          $ref: "#/components/schemas/EstadoMaquina"
+        preparosDesdeLimpeza: {type: integer}
     Relatorio:
       type: object
       description: Formato proposto; confirmado na spec da #17.
