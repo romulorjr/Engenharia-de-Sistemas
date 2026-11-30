@@ -64,7 +64,7 @@ class StatusMaquina:
 
 class CreditoService:
     def __init__(self, uow_factory: UnitOfWorkFactory, clock: Clock) -> None: ...
-    def inserir(self, valor_centavos: int) -> int: ...      # saldo novo, em centavos
+    def inserir(self, valor_centavos: int) -> int: ...  # saldo novo, em centavos
     def status(self) -> StatusMaquina: ...
 ```
 - `inserir`: `with uow: maquina = atualizar_preparo(uow, clock.now()); nova = inserir_credito(maquina, valor); uow.maquina.save(nova)`. Exceção dentro do bloco → rollback (C-03).

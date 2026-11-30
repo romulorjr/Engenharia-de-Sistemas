@@ -43,15 +43,15 @@ MAX_PORCOES_ACUCAR = 3
 class Receita:
     id: int
     nome: str
-    ingredientes: Mapping[ItemEstoque, int]   # só os itens com quantidade > 0; sem açúcar nem copo
+    ingredientes: Mapping[ItemEstoque, int]  # só os itens com quantidade > 0; sem açúcar nem copo
     tempo_preparo_s: int
-    preco_pdf_centavos: int                    # preço inicial do PDF; o preço vigente vem do banco
+    preco_pdf_centavos: int  # preço inicial do PDF; o preço vigente vem do banco
 
 
-CARDAPIO: tuple[Receita, ...]                  # ids 1..5, na ordem do PDF
+CARDAPIO: tuple[Receita, ...]  # ids 1..5, na ordem do PDF
 
 
-def obter_receita(produto_id: int) -> Receita: ...            # ProdutoNaoEncontradoError
+def obter_receita(produto_id: int) -> Receita: ...  # ProdutoNaoEncontradoError
 def consumo(receita: Receita, porcoes_acucar: int) -> dict[ItemEstoque, int]: ...
 def disponivel(receita: Receita, estoque: Mapping[ItemEstoque, int]) -> bool: ...
 ```
@@ -61,9 +61,10 @@ def disponivel(receita: Receita, estoque: Mapping[ItemEstoque, int]) -> bool: ..
 ```python
 # services/catalog.py
 class PrecoRepository(Protocol):
-    def get(self, produto_id: int) -> int: ...            # centavos; ProdutoNaoEncontradoError se não houver linha
+    # get: centavos; ProdutoNaoEncontradoError se não houver linha
+    def get(self, produto_id: int) -> int: ...
     def get_all(self) -> dict[int, int]: ...
-    def set(self, produto_id: int, preco_centavos: int) -> None: ...   # usado pela [P16]
+    def set(self, produto_id: int, preco_centavos: int) -> None: ...  # usado pela [P16]
 
 
 @dataclass(frozen=True)

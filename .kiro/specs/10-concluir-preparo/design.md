@@ -57,7 +57,7 @@ class PedidoConsultado:
 
 
 class PedidoService:
-    def consultar(self, pedido_id: int) -> PedidoConsultado: ...   # PedidoNaoEncontradoError
+    def consultar(self, pedido_id: int) -> PedidoConsultado: ...  # PedidoNaoEncontradoError
 ```
 - Contador: `replace(maquina, preparos_desde_limpeza=maquina.preparos_desde_limpeza + 1)`, depois `estado=estado_apos_conclusao(maquina_incrementada)`.
 - `consultar`: `atualizar_preparo` primeiro, depois `uow.pedidos.get(pedido_id)`; nome do produto por `obter_receita(pedido.produto_id).nome`.

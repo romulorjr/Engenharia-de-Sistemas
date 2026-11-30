@@ -50,10 +50,12 @@ class EventoMaquina(StrEnum):
     LIMPEZA_REGISTRADA = "LIMPEZA_REGISTRADA"
 
 
-TRANSICOES: Mapping[tuple[EstadoMaquina, EventoMaquina], EstadoMaquina]   # tabela abaixo
+TRANSICOES: Mapping[tuple[EstadoMaquina, EventoMaquina], EstadoMaquina]  # tabela abaixo
 
 
-def transicionar(estado: EstadoMaquina, evento: EventoMaquina, *, limpeza_pendente: bool = False) -> EstadoMaquina:
+def transicionar(
+    estado: EstadoMaquina, evento: EventoMaquina, *, limpeza_pendente: bool = False
+) -> EstadoMaquina:
     """Destino da tabela. Com limpeza_pendente, PREPARO_CONCLUIDO e SAIR_MANUTENCAO levam a
     AGUARDANDO_LIMPEZA. Par ausente: EstadoInvalidoError."""
 
@@ -85,18 +87,21 @@ class StatusPedido(StrEnum):
 
 @dataclass(frozen=True)
 class Pedido:
-    id: int | None                 # None até ser gravado
+    id: int | None  # None até ser gravado
     produto_id: int
     acucar: int
-    preco_centavos: int            # preço cobrado (D-4b)
+    preco_centavos: int  # preço cobrado (D-4b)
     status: StatusPedido
-    criado_em: datetime            # UTC, com fuso, em segundos inteiros
-    previsao_termino: datetime     # UTC, com fuso, em segundos inteiros
+    criado_em: datetime  # UTC, com fuso, em segundos inteiros
+    previsao_termino: datetime  # UTC, com fuso, em segundos inteiros
     concluido_em: datetime | None = None
     cancelado_em: datetime | None = None
 
-    def concluir(self) -> "Pedido": ...           # CONCLUIDO, concluido_em = previsao_termino; só de EM_PREPARO
-    def cancelar(self, agora: datetime) -> "Pedido": ...   # CANCELADO, cancelado_em = agora truncado; senão PedidoNaoCancelavelError
+    # concluir: CONCLUIDO, concluido_em = previsao_termino; só de EM_PREPARO
+    def concluir(self) -> "Pedido": ...
+
+    # cancelar: CANCELADO, cancelado_em = agora truncado; senão PedidoNaoCancelavelError
+    def cancelar(self, agora: datetime) -> "Pedido": ...
 
 
 @dataclass(frozen=True)
@@ -106,8 +111,14 @@ class AceitePedido:
     pedido: Pedido
 
 
-def aceitar_pedido(maquina: Maquina, estoque: Mapping[ItemEstoque, int], receita: Receita,
-                   porcoes_acucar: int, preco_centavos: int, agora: datetime) -> AceitePedido:
+def aceitar_pedido(
+    maquina: Maquina,
+    estoque: Mapping[ItemEstoque, int],
+    receita: Receita,
+    porcoes_acucar: int,
+    preco_centavos: int,
+    agora: datetime,
+) -> AceitePedido:
     """Ordem: exigir_pronta → crédito (SaldoInsuficienteError com saldo e preço) → estoque
     (EstoqueInsuficienteError). Máquina nova: crédito − preço, estado PREPARANDO."""
 
@@ -121,10 +132,10 @@ def arredondar_para_cima_no_segundo(instante: datetime) -> datetime: ...
 ```python
 # services/orders.py
 class PedidoRepository(Protocol):
-    def add(self, pedido: Pedido) -> Pedido: ...          # devolve com id
+    def add(self, pedido: Pedido) -> Pedido: ...  # devolve com id
     def get(self, pedido_id: int) -> Pedido | None: ...
     def get_em_preparo(self) -> Pedido | None: ...
-    def save(self, pedido: Pedido) -> None: ...           # status e instantes de um pedido existente
+    def save(self, pedido: Pedido) -> None: ...  # status e instantes de um pedido existente
 
 
 @dataclass(frozen=True)
