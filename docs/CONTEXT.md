@@ -18,7 +18,7 @@ Decidida pelo responsável em 27/11/2026; regra completa no [steering](../.kiro/
 - **Exceções** (decidido em 28/11/2026). Exceções de domínio representam conceitos do domínio: português com sufixo `Error`. Decididas em 28/11: `SaldoInsuficienteError`, `EstoqueInsuficienteError`, `MaquinaOcupadaError`, `PedidoNaoCancelavelError`, `CapacidadeExcedidaError`, `LimiteCreditoExcedidoError`, `EstadoInvalidoError`; em 29/11: `ProdutoNaoEncontradoError`, `PedidoNaoEncontradoError`, `DadosInvalidosError`, `MaquinaEmManutencaoError`, `LimpezaPendenteError`. Exceções técnicas ficam em inglês: `InvalidSettingsError` (configuração), as de autenticação (#12: `AuthenticationError`, base de `InvalidCredentialsError` e `InvalidTokenError`, em `api/auth.py`) e as de persistência e infraestrutura que surgirem. A regra N818 do Ruff (nome de exceção termina em `Error`) continua ativa. Tabela completa (classe, código, HTTP, mensagem) na [spec da #18](../.kiro/specs/18-contrato-erros/design.md#exceções-de-domínio).
 
 ## Estado atual
-Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, 11:00: #2, #3 e #18 em `main` (PRs #29 e #32, ambos aprovados por pedro-henryk); #18 fechada; início da execução paralela da onda 2.
+Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, fim do dia: PRs #38 a #44 em `main`; todas as regras RN01 a RN12 e as 14 rotas do PDF implementadas e testadas em PRs abertos e branches empilhadas (659 testes, 100% de cobertura na pilha completa, CI verde). **Estado vivo** (PRs, dependências, CI, bloqueios, próxima ação): issue [#53](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/53), atualizada pelo agente a cada merge.
 
 **Execução paralela (30/11/2026).** Diretriz do responsável: máximo de vazão sem cortar escopo, em paralelo pelo grafo real de dependências, sem afrouxar nenhuma verificação (testes, cobertura ≥ 75%, Radon, Ruff, CI verde, 1 aprovação por PR). Folha de início: [kickoff](kickoff.md). Sete PRs abertos no mesmo dia, mesclados nesta ordem: kickoff; issues divididas; specs da onda 2; contratos da onda 2; rascunhos de E02, E04 e E06; código da [P12]; código da [P04] (parte 1). Números dos PRs e situação de cada um no fim de "Feito".
 
@@ -114,19 +114,19 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **Vídeo de demonstração (E07) (#35):** não iniciado.
 
-**Interface web de demonstração (#33):** sem spec; começa depois do fluxo do cliente estável (decisão de 30/11).
+**Interface web de demonstração (#33):** spec (rascunho) em PR; área do cliente e do operador (decisão de 30/11); implementação depois do fluxo do cliente em `main`.
 
 **[P24] Auditar e entregar os sete artefatos (#24):** não iniciado.
 
 ## Próximos passos
-1. Integrantes: aprovar e mesclar na ordem: #38 (kickoff) → #39 (divisões) → #42 e #43 (specs e contratos) → #44 (rascunhos) → #40 ([P12] parte 1) → #41 ([P04] parte 1). Revisor do dia pelo rodízio do [kickoff](kickoff.md#rotina-diária). Depois de cada merge, a branch do próximo PR precisa ser atualizada e reaprovada (ruleset "strict" e "dismiss stale").
-2. Responsável: marcar o #40 como "Ready for review" (o agente não consegue: API GraphQL); aprovar ou mudar as specs do #42 e o ADR 0008; responder sobre `ERRO_HTTP` e as donas de `GET /status` e `GET /pedidos/{id}`.
-3. Agente, depois do merge do #40: abrir a [P12] parte 2 (`feature/autenticar-operador-rotas`). Depois do merge do #41: [P04] parte 2 (`feature/banco-migracoes-cli`) e, em seguida, parte 3 (`feature/banco-unidade-de-trabalho`).
-4. Grupo: assumir as linhas do [kickoff](kickoff.md) ("code against contract" e "spec now") e preencher a coluna "Responsável" do quadro por título.
-5. Cada integrante: preencher a própria página em `docs/contribuicoes/` depois do merge do #44.
-6. Integrante com Windows: executar os comandos de PowerShell do README, incluindo a exportação das variáveis do operador (#40).
-7. Grupo: preencher [checkpoint-18-11.md](checkpoint-18-11.md).
-8. PR de acompanhamento da #27: remover `.github/branch-protection-main.json` e a opção `-ProtectBranches` do script.
+Ordem e dependências completas na issue [#53](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/53).
+1. Integrantes: revisar #45 a #52 (fila A). O agente mescla cada PR aprovado depois de atualizá-lo com `main` e esperar a CI.
+2. Agente: abrir os PRs da fila B (18 branches prontas, de [P04] parte 3 a [P19]) à medida que a base de cada um chega a `main`.
+3. Responsável: decidir `ERRO_HTTP` e se a fila B pode abrir como PRs empilhados, para revisão em paralelo.
+4. Agente, depois do fluxo do cliente em `main`: implementar a interface web (#33) a partir da spec do #52.
+5. Cada integrante: preencher a própria página em `docs/contribuicoes/`.
+6. Integrante com Windows: executar os comandos de PowerShell do README.
+7. Grupo: preencher [checkpoint-18-11.md](checkpoint-18-11.md); coleção Postman (#21), documento de caixa-preta (#20), vídeo (#35).
 
 ## Decisões
 | Data | Decisão | Registro |
