@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
 
+from maquina_cafe.api.auth import AuthenticationError, InvalidCredentialsError, InvalidTokenError
 from maquina_cafe.api.responses import MoneyJSONResponse
 from maquina_cafe.domain import errors as domain
 
@@ -80,6 +81,12 @@ ERROR_MAP: Mapping[type[domain.DomainError], tuple[int, str]] = {
     domain.MaquinaEmManutencaoError: (503, "MAQUINA_EM_MANUTENCAO"),
     domain.LimpezaPendenteError: (503, "LIMPEZA_PENDENTE"),
 }
+
+AUTH_ERRORS: Mapping[type[AuthenticationError], tuple[str, str]] = {
+    InvalidTokenError: ("NAO_AUTORIZADO", "Token ausente ou inválido."),
+    InvalidCredentialsError: ("CREDENCIAIS_INVALIDAS", "Usuário ou senha inválidos."),
+}
+"""Exemplo 8 do PDF para ``NAO_AUTORIZADO``; ambos respondem 401 (ADR 0004)."""
 
 MENSAGEM_ERRO_INTERNO = "Erro interno. Tente novamente."
 HTTP_ERRORS: Mapping[int, tuple[str, str]] = {
@@ -173,6 +180,13 @@ async def handle_domain_error(request: Request, exc: domain.DomainError) -> Resp
     return MoneyJSONResponse(error_body(codigo, exc.mensagem), status_code=status)
 
 
+async def handle_auth_error(request: Request, exc: AuthenticationError) -> Response:
+    codigo, mensagem = AUTH_ERRORS.get(type(exc), AUTH_ERRORS[InvalidTokenError])
+    return MoneyJSONResponse(
+        error_body(codigo, mensagem), status_code=401, headers={"WWW-Authenticate": "Bearer"}
+    )
+
+
 async def handle_validation_error(request: Request, exc: RequestValidationError) -> Response:
     detalhes = validation_details(exc.errors())
     corpo = error_body("DADOS_INVALIDOS", validation_message(detalhes), detalhes)
@@ -194,6 +208,7 @@ async def handle_unexpected_error(request: Request, exc: Exception) -> Response:
 def register_error_handlers(app: FastAPI) -> None:
     """Registra os tradutores de exceção da aplicação."""
     app.add_exception_handler(domain.DomainError, handle_domain_error)
+    app.add_exception_handler(AuthenticationError, handle_auth_error)
     app.add_exception_handler(RequestValidationError, handle_validation_error)
     app.add_exception_handler(StarletteHTTPException, handle_http_error)
     app.add_exception_handler(Exception, handle_unexpected_error)
@@ -208,6 +223,8 @@ def _error_catalog() -> dict[str, tuple[int, str]]:
     )
     for status, (codigo, mensagem) in HTTP_ERRORS.items():
         catalogo[codigo] = (status, mensagem)
+    for codigo, mensagem in AUTH_ERRORS.values():
+        catalogo[codigo] = (401, mensagem)
     catalogo["ERRO_INTERNO"] = (500, MENSAGEM_ERRO_INTERNO)
     return catalogo
 

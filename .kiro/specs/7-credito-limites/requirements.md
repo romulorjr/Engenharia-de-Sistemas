@@ -1,8 +1,8 @@
 # Requisitos — [P07] Inserir crédito e validar limites (#7)
 
-Issue: [#7](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/7). Requisito de rastreabilidade: RN01; `GET /status` (rota do PDF sem issue própria, atribuída a esta issue em 29/11/2026, a confirmar pelo responsável). Milestone: M2 – Fluxo do cliente. Decisões aplicáveis: D-4a (crédito só em PRONTA), D-4b e D-Q7 (inserção acima de R$ 50,00 rejeitada inteira, 400 `LIMITE_CREDITO_EXCEDIDO`), D-4e e ADRs [0005](../../../docs/adr/0005-representacao-monetaria.md)/[0007](../../../docs/adr/0007-saida-monetaria.md) (dinheiro), [ADR 0003](../../../docs/adr/0003-modelo-de-erros.md) item 6 (ordem: formato e denominação → estado → limite), [ADR 0002](../../../docs/adr/0002-persistencia-e-atomicidade.md). Contratos: publica C-09, C-15 e o esboço de C-07; consome C-01, C-03, C-04, C-05.
+Issue: [#7](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/7). Requisito de rastreabilidade: RN01; `GET /status` (rota do PDF sem issue própria, atribuída a esta issue pelo responsável em 30/11/2026). Milestone: M2 – Fluxo do cliente. Decisões aplicáveis: D-4a (crédito só em PRONTA), D-4b e D-Q7 (inserção acima de R$ 50,00 rejeitada inteira, 400 `LIMITE_CREDITO_EXCEDIDO`), D-4e e ADRs [0005](../../../docs/adr/0005-representacao-monetaria.md)/[0007](../../../docs/adr/0007-saida-monetaria.md) (dinheiro), [ADR 0003](../../../docs/adr/0003-modelo-de-erros.md) item 6 (ordem: formato e denominação → estado → limite), [ADR 0002](../../../docs/adr/0002-persistencia-e-atomicidade.md). Contratos: publica C-09, C-15 e o esboço de C-07; consome C-01, C-03, C-04, C-05.
 
-Status: **rascunho para aprovação** (30/11/2026). Nenhum código.
+Status: **aprovada** (PR #42, 30/11/2026).
 
 ## Introdução
 O cliente insere dinheiro antes de pedir (RN01). Só seis valores são aceitos e o saldo não passa de R$ 50,00. Pelas decisões de 25 e 26/11, o crédito só entra com a máquina PRONTA, e uma inserção que passaria do limite é recusada inteira. Esta issue também entrega `GET /status` (estado e crédito) e o esboço de `atualizar_preparo`, que a [P10] completa.

@@ -2,7 +2,7 @@
 
 Issue: [#13](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/13). Requisito de rastreabilidade: RN08 (e a parte de RN07 que diz respeito à saída: limpeza pendente). Milestone: M3 – Operador e manutenção. Decisões aplicáveis: D-4f (409 `ESTADO_INVALIDO` para o operador no estado errado), D-4d e [ADR 0004](../../../docs/adr/0004-autenticacao-operador-jwt.md) (token), [ADR 0003](../../../docs/adr/0003-modelo-de-erros.md) item 5, [ADR 0008](../../../docs/adr/0008-controle-de-estados.md), re-escopo [#37](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/37) (a [P15] usa `limpeza_pendente` desta issue). Contratos: publica C-14; consome C-01, C-03, C-04, C-05, C-06, C-07, C-10.
 
-Status: **rascunho para aprovação** (30/11/2026). Nenhum código.
+Status: **aprovada** (PR #42, 30/11/2026).
 
 ## Introdução
 O operador coloca a máquina em manutenção para reabastecer ([P14]) ou limpar ([P15]) e depois a devolve ao uso. Pelo PDF, só se entra em manutenção com a máquina PRONTA ou AGUARDANDO_LIMPEZA, e ao sair a máquina volta a PRONTA, ou a AGUARDANDO_LIMPEZA se a limpeza ainda estiver pendente.

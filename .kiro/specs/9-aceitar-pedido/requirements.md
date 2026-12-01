@@ -2,7 +2,7 @@
 
 Issue: [#9](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/9). Requisitos de rastreabilidade: RN02, RN03; RN04 (só o início: pedido EM_PREPARO e máquina PREPARANDO). Milestone: M2 – Fluxo do cliente. Escopo reduzido em 30/11/2026: o teste de pedidos concorrentes com conexões independentes é a issue [#36](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/36). Decisões aplicáveis: [ADR 0002](../../../docs/adr/0002-persistencia-e-atomicidade.md) (uma transação), [ADR 0003](../../../docs/adr/0003-modelo-de-erros.md) itens 5 e 6 (estado atualizado antes; ordem formato → bebida → estado → crédito → estoque), D-4b (preço gravado no pedido), [ADR 0008](../../../docs/adr/0008-controle-de-estados.md) (proposto: enum + tabela de transições), ADRs 0005/0007 (dinheiro). Contratos: publica C-10, C-11; consome C-01, C-02, C-03, C-04, C-05, C-07, C-08, C-09, C-12.
 
-Status: **rascunho para aprovação** (30/11/2026). Nenhum código.
+Status: **aprovada** (PR #42, 30/11/2026).
 
 ## Introdução
 É o centro do fluxo do cliente: o pedido só é aceito com a máquina PRONTA, crédito que cubra o preço e estoque de todos os ingredientes, do açúcar escolhido e do copo (RN02). Ao aceitar, preço e ingredientes saem na mesma transação, o pedido nasce EM_PREPARO e a máquina passa a PREPARANDO (RN03, RN04). Esta issue também cria a tabela de transições de estado usada por [P10], [P11], [P13] e [P15], e a tabela de pedidos.

@@ -1,6 +1,6 @@
 # Tarefas — [P07] Inserir crédito e validar limites (#7)
 
-Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: spec em rascunho (30/11/2026); implementação depois da aprovação.
+Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: spec aprovada (PR #42, 30/11/2026).
 
 - [ ] 1. `domain/guards.py`, `domain/credit.py`; `tests/unit/test_guards.py`, `tests/unit/test_credit.py`. _Requisitos 1–3_
 - [ ] 2. `services/preparation.py` (esboço de `atualizar_preparo`) e `services/credit.py`. _Requisitos 2.3, 4_
