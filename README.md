@@ -121,6 +121,9 @@ Swagger em <http://127.0.0.1:8000/docs> e OpenAPI em <http://127.0.0.1:8000/open
 4. Esperar cerca de 12 s → o pedido passa a CONCLUIDO sem recarregar a página.
 5. Devolver troco → "Troco devolvido: R$ 3,50".
 6. Inserir R$ 2 e pedir Chocolate quente → "HTTP 402 CREDITO_INSUFICIENTE"; inserir R$ 5, pedir e cancelar → "Valor restituído: R$ 7,00".
+7. Na área do operador, entrar com `OPERADOR_USUARIO` e `OPERADOR_SENHA`. O token fica só na memória da aba: recarregar a página pede login de novo.
+8. Reabastecer fora da manutenção → "HTTP 409 ESTADO_INVALIDO". Entrar em manutenção, reabastecer acima da capacidade → "HTTP 422 CAPACIDADE_EXCEDIDA"; registrar limpeza; sair da manutenção.
+9. Alterar o preço de uma bebida (o cardápio do cliente muda) e consultar o relatório com `De` e `Até` no formato `2026-12-01T00:00:00`.
 
 **Um único processo.** Execute o uvicorn sem `--workers` (ou com `--workers 1`) e sem `WEB_CONCURRENCY` maior que 1. A API aplica as migrações do banco ao iniciar (#4), e isso supõe um processo só ([ADR 0001, adendo de 29/11](docs/adr/0001-escolha-da-stack.md#adendo-de-29112026--um-único-processo)). A aplicação avisa no log quando `WEB_CONCURRENCY` > 1, mas não consegue detectar `--workers N` na linha de comando.
 

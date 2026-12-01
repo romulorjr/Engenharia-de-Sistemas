@@ -114,7 +114,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **Vídeo de demonstração (E07) (#35):** não iniciado.
 
-**Interface web de demonstração (#33):** área do cliente (tarefas 1 e 2) em `feature/interface-cliente`, empilhada sobre o fluxo do cliente ([P11]); roteiro manual do cliente executado em Chrome headless sem divergência. Área do operador (tarefa 3) depois das rotas do operador.
+**Interface web de demonstração (#33):** área do cliente (tarefas 1 e 2) em `feature/interface-cliente`, empilhada sobre o fluxo do cliente ([P11]); área do operador (tarefa 3) em `feature/interface-operador`, empilhada sobre a do cliente e sobre as rotas do operador ([P17]). Roteiro manual completo (26 passos, cliente e operador) executado em Chrome headless contra a API, sem divergência nem erro de console.
 
 **[P24] Auditar e entregar os sete artefatos (#24):** não iniciado.
 

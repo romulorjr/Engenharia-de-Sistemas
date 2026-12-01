@@ -61,6 +61,76 @@
         <button type="button" id="troco">Devolver troco</button>
       </div>
     </section>
+
+    <section aria-labelledby="titulo-operador">
+      <h2 id="titulo-operador">Operador</h2>
+
+      <form class="painel" id="form-login">
+        <h3>Entrar</h3>
+        <label for="usuario">Usuário</label>
+        <input id="usuario" autocomplete="username">
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" autocomplete="current-password">
+        <button type="submit">Entrar</button>
+      </form>
+
+      <div id="area-operador" hidden>
+        <div class="painel">
+          <h3>Sessão</h3>
+          <p>Token válido até <span id="expira"></span>. Ele fica só nesta aba e some ao recarregar.</p>
+          <button type="button" id="logout">Encerrar sessão</button>
+        </div>
+
+        <div class="painel">
+          <h3>Estoque</h3>
+          <p id="alertas"></p>
+          <table>
+            <thead><tr><th>Item</th><th>Atual</th><th>Capacidade</th><th>Nível baixo</th></tr></thead>
+            <tbody id="estoque"></tbody>
+          </table>
+          <button type="button" id="atualizar-estoque">Atualizar estoque</button>
+        </div>
+
+        <div class="painel">
+          <h3>Manutenção e limpeza</h3>
+          <button type="button" id="manutencao-entrar">Entrar em manutenção</button>
+          <button type="button" id="manutencao-sair">Sair da manutenção</button>
+          <button type="button" id="limpeza">Registrar limpeza</button>
+        </div>
+
+        <form class="painel" id="form-reabastecer">
+          <h3>Reabastecer</h3>
+          <label for="item">Item</label>
+          <select id="item"></select>
+          <label for="quantidade">Quantidade a acrescentar</label>
+          <input id="quantidade" type="number" step="any" inputmode="numeric">
+          <button type="submit">Reabastecer</button>
+        </form>
+
+        <form class="painel" id="form-preco">
+          <h3>Alterar preço</h3>
+          <label for="produto-preco">Bebida</label>
+          <select id="produto-preco"></select>
+          <label for="novo-preco">Novo preço (R$)</label>
+          <input id="novo-preco" type="number" step="any" inputmode="decimal">
+          <button type="submit">Alterar</button>
+        </form>
+
+        <form class="painel" id="form-relatorio">
+          <h3>Relatório de vendas</h3>
+          <label for="relatorio-de">De (AAAA-MM-DDTHH:MM:SS, fuso opcional)</label>
+          <input id="relatorio-de">
+          <label for="relatorio-ate">Até</label>
+          <input id="relatorio-ate">
+          <button type="submit">Consultar</button>
+          <p id="relatorio-resumo"></p>
+          <table>
+            <thead><tr><th>Bebida</th><th>Quantidade</th><th>Faturamento</th></tr></thead>
+            <tbody id="relatorio"></tbody>
+          </table>
+        </form>
+      </div>
+    </section>
   </main>
 </body>
 </html>

@@ -10,3 +10,5 @@ th, td { border-bottom: 1px solid #eee; padding: 0.25rem 0.5rem; text-align: lef
 #mensagem { min-height: 1.5rem; }
 #mensagem.erro { color: #a50e0e; }
 #mensagem ul { margin: 0.25rem 0 0; }
+tr.alerta td { background: #fdecea; font-weight: 600; }
+[hidden] { display: none !important; }

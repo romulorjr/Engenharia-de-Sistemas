@@ -21,7 +21,10 @@ NUMBER = re.compile(r"(?<![\w$.])\d+(?:\.\d+)?(?![\w.])")
 ALLOWED_NUMBERS = {
     "0": "falha de rede (status 0) e lista vazia",
     "2000": "intervalo de consulta do pedido em ms (Requisito 2.5)",
+    "401": "resposta que descarta o token do operador (Requisito 3.3)",
 }
+# Único caminho fora de ROUTES: o prefixo que decide se a chamada leva o token.
+ALLOWED_PATHS = {"/operador/": "rotas que recebem o cabeçalho Authorization (Requisito 3.1)"}
 FORBIDDEN_APIS = (
     "innerHTML",
     "outerHTML",
@@ -79,15 +82,17 @@ def test_demo_routes_exist_in_openapi(client: TestClient, script: str) -> None:
     paths = client.get("/openapi.json").json()["paths"]
     for method, path in rotas:
         assert method.lower() in paths.get(path, {}), f"{method} {path} não está no OpenAPI"
-    # Toda chamada passa por api(ROUTES.x) e usa só caminhos relativos (mesma origem).
-    assert script.count("fetch(") == 1
+    # Uma única chamada de rede; caminhos só em ROUTES e relativos (mesma origem).
+    codigo = COMMENT.sub("", script)
+    assert codigo.count("fetch(") == 1
+    fora_de_routes = codigo.replace(routes_block(script), "")
+    caminhos = set(re.findall(r"[\"'`](/[^\"'`]*)[\"'`]", fora_de_routes))
+    assert caminhos <= ALLOWED_PATHS.keys(), f"caminhos fora de ROUTES: {sorted(caminhos)}"
+    assert "://" not in codigo
+    # Toda referência ROUTES.x existe, e toda rota declarada é usada.
     chaves = set(re.findall(r"^\s*(\w+):\s*\[", routes_block(script), re.MULTILINE))
-    chamadas = re.findall(r"(?<!function )\bapi\((\S+?)[,)]", COMMENT.sub("", script))
-    assert chamadas
-    for chamada in chamadas:
-        assert chamada.startswith("ROUTES."), f"api({chamada}) não usa ROUTES"
-        assert chamada.removeprefix("ROUTES.") in chaves, f"{chamada} não existe em ROUTES"
-    assert "://" not in script
+    usadas = set(re.findall(r"\bROUTES\.(\w+)", fora_de_routes))
+    assert usadas == chaves, f"sem uso: {chaves - usadas}; inexistentes: {usadas - chaves}"
 
 
 def test_demo_script_has_no_business_constants(script: str) -> None:

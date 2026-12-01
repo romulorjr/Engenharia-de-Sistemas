@@ -10,10 +10,18 @@ const ROUTES = Object.freeze({
   criarPedido: ["POST", "/pedidos"],
   pedido: ["GET", "/pedidos/{id}"],
   cancelar: ["POST", "/pedidos/{id}/cancelar"],
+  login: ["POST", "/operador/login"],
+  estoque: ["GET", "/operador/estoque"],
+  reabastecer: ["POST", "/operador/estoque/reabastecer"],
+  manutencao: ["POST", "/operador/manutencao"],
+  limpeza: ["POST", "/operador/limpeza"],
+  preco: ["PUT", "/operador/produtos/{id}/preco"],
+  relatorio: ["GET", "/operador/relatorio"],
 });
 
 const INTERVALO_CONSULTA_MS = 2000;
 const EM_PREPARO = "EM_PREPARO";
+const NAO_AUTORIZADO = 401;
 
 const $ = (id) => document.getElementById(id);
 const reais = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -21,19 +29,27 @@ const reais = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL
 let pedidoAtual = null;
 let statusPedido = null;
 let consulta = null;
+// Token do operador: só nesta variável do módulo, fora de qualquer armazenamento do navegador.
+let token = null;
 
-function caminho(modelo, params = {}) {
-  return modelo.replace(/\{(\w+)\}/g, (_, nome) => encodeURIComponent(params[nome]));
+function caminho(modelo, params = {}, query = {}) {
+  const url = modelo.replace(/\{(\w+)\}/g, (_, nome) => encodeURIComponent(params[nome]));
+  const busca = new URLSearchParams(Object.entries(query).filter(([, valor]) => valor !== ""));
+  const texto = busca.toString();
+  return texto ? `${url}?${texto}` : url;
 }
 
 // Única chamada à API. Devolve {ok, status, data}; nunca lança por erro HTTP.
-// status 0 indica falha de rede.
-async function api([method, modelo], { params, body } = {}) {
+// status 0 indica falha de rede. O token vai só para as rotas do operador; 401 o descarta.
+async function api([method, modelo], { params, query, body } = {}) {
   const headers = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
+  const operador = modelo.startsWith("/operador/");
+  if (operador && token !== null) headers.Authorization = `Bearer ${token}`;
   const opcoes = { method, headers, body: JSON.stringify(body) }; // undefined vira sem corpo
-  const resposta = await fetch(caminho(modelo, params), opcoes).catch(() => null);
+  const resposta = await fetch(caminho(modelo, params, query), opcoes).catch(() => null);
   if (resposta === null) return { ok: false, status: 0, data: null };
+  if (operador && token !== null && resposta.status === NAO_AUTORIZADO) encerrarSessao();
   const data = await resposta.json().catch(() => null);
   return { ok: resposta.ok, status: resposta.status, data };
 }
@@ -92,9 +108,16 @@ async function carregarCardapio() {
       return linha;
     }),
   );
-  const escolhida = $("bebida").value;
-  $("bebida").replaceChildren(...r.data.map((p) => new Option(p.nome, p.id)));
-  if (escolhida) $("bebida").value = escolhida;
+  for (const id of ["bebida", "produto-preco"]) {
+    preencher(id, r.data.map((p) => new Option(p.nome, p.id)));
+  }
+}
+
+// Troca as opções de um select mantendo a escolha atual, se ela ainda existir.
+function preencher(id, opcoes) {
+  const escolhida = $(id).value;
+  $(id).replaceChildren(...opcoes);
+  if (escolhida) $(id).value = escolhida;
 }
 
 async function atualizarStatus() {
@@ -191,6 +214,107 @@ $("troco").addEventListener("click", async () => {
   if (r.ok) mostrar(`Troco devolvido: ${reais.format(r.data.valorDevolvido)}.`);
   else mostrarErro(r);
   await atualizarStatus();
+});
+
+// Área do operador.
+
+function encerrarSessao() {
+  token = null;
+  $("area-operador").hidden = true;
+  $("form-login").hidden = false;
+  $("usuario").focus();
+}
+
+async function carregarEstoque() {
+  const r = await api(ROUTES.estoque);
+  if (!r.ok) return mostrarErro(r);
+  const { reservatorios } = r.data;
+  $("estoque").replaceChildren(
+    ...reservatorios.map((n) => {
+      const linha = document.createElement("tr");
+      linha.classList.toggle("alerta", n.nivelBaixo);
+      const baixo = celula(n.nivelBaixo ? "sim" : "não");
+      linha.append(celula(n.item), celula(n.atual), celula(n.capacidade), baixo);
+      return linha;
+    }),
+  );
+  const baixos = reservatorios.filter((n) => n.nivelBaixo).map((n) => n.item);
+  $("alertas").textContent = baixos.length
+    ? `Nível baixo: ${baixos.join(", ")}.`
+    : "Nenhum alerta de nível baixo.";
+  preencher("item", reservatorios.map((n) => new Option(n.item, n.item)));
+}
+
+async function operar(rota, opcoes, sucesso) {
+  const r = await api(rota, opcoes);
+  if (r.ok) mostrar(sucesso(r.data));
+  else mostrarErro(r);
+  await Promise.all([atualizarTudo(), token === null ? null : carregarEstoque()]);
+}
+
+$("form-login").addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const body = { usuario: $("usuario").value, senha: $("senha").value };
+  const r = await api(ROUTES.login, { body });
+  $("senha").value = "";
+  if (!r.ok) return mostrarErro(r);
+  token = r.data.token;
+  $("expira").textContent = r.data.expiraEm;
+  $("form-login").hidden = true;
+  $("area-operador").hidden = false;
+  mostrar("Sessão do operador iniciada.");
+  await carregarEstoque();
+});
+
+$("logout").addEventListener("click", () => {
+  encerrarSessao();
+  mostrar("Sessão do operador encerrada.");
+});
+
+$("atualizar-estoque").addEventListener("click", carregarEstoque);
+
+for (const acao of ["ENTRAR", "SAIR"]) {
+  $(`manutencao-${acao.toLowerCase()}`).addEventListener("click", () =>
+    operar(ROUTES.manutencao, { body: { acao } }, (d) => `Estado da máquina: ${d.estado}.`),
+  );
+}
+
+$("limpeza").addEventListener("click", () =>
+  operar(ROUTES.limpeza, {}, (d) => {
+    const contador = `preparos desde a limpeza: ${d.preparosDesdeLimpeza}`;
+    return `Limpeza registrada. Estado: ${d.estado}; ${contador}.`;
+  }),
+);
+
+$("form-reabastecer").addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  const body = { item: $("item").value, quantidade: numero("quantidade") };
+  operar(ROUTES.reabastecer, { body }, (d) => `${d.item}: ${d.atual} de ${d.capacidade}.`);
+});
+
+$("form-preco").addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  const id = $("produto-preco").value;
+  const opcoes = { params: { id }, body: { preco: numero("novo-preco") } };
+  operar(ROUTES.preco, opcoes, (d) => `Novo preço de ${d.nome}: ${reais.format(d.preco)}.`);
+});
+
+$("form-relatorio").addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const query = { from: $("relatorio-de").value.trim(), to: $("relatorio-ate").value.trim() };
+  const r = await api(ROUTES.relatorio, { query });
+  if (!r.ok) return mostrarErro(r);
+  const d = r.data;
+  mostrar(`Relatório de ${d.from} a ${d.to}.`);
+  const total = reais.format(d.faturamentoTotal);
+  $("relatorio-resumo").textContent = `${d.quantidadeTotal} bebida(s), ${total} no total.`;
+  $("relatorio").replaceChildren(
+    ...d.porBebida.map((v) => {
+      const linha = document.createElement("tr");
+      linha.append(celula(v.produto), celula(v.quantidade), celula(reais.format(v.faturamento)));
+      return linha;
+    }),
+  );
 });
 
 atualizarTudo();
