@@ -2,7 +2,7 @@
 
 Issue: [#5](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/5). Requisitos de rastreabilidade: CAT01, RN10 (parte do cardápio; a alteração de preço é a [P16], #16). Milestone: M2 – Fluxo do cliente. Decisões aplicáveis: D-Q3 (disponibilidade), D-4e e [ADR 0005](../../../docs/adr/0005-representacao-monetaria.md)/[0007](../../../docs/adr/0007-saida-monetaria.md) (dinheiro), [ADR 0002](../../../docs/adr/0002-persistencia-e-atomicidade.md) (unidade de trabalho), resposta 4 da spec da #4 (cardápio como constantes; no banco só o preço). Contratos: [docs/contratos/wave-2.md](../../../docs/contratos/wave-2.md) (publica C-08; consome C-01, C-02, C-03, C-04).
 
-Status: **rascunho para aprovação** (30/11/2026). Nenhum código.
+Status: **aprovada** (PR #42, 30/11/2026).
 
 ## Introdução
 O cliente consulta o cardápio antes de pedir. O PDF fixa cinco bebidas, com receita, tempo de preparo e preço inicial (CAT01), e pede que o cardápio diga se cada bebida está disponível, isto é, se há estoque para prepará-la agora (RN10). O preço pode ser alterado pelo operador ([P16]), por isso fica no banco; receitas, nomes e tempos ficam como constantes no domínio.

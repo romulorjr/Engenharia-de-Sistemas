@@ -1,6 +1,6 @@
 # Design — [P13] Entrar e sair da manutenção (#13)
 
-Requisitos: [requirements.md](requirements.md). Status: **rascunho para aprovação** (30/11/2026). Contratos: [docs/contratos/wave-2.md](../../../docs/contratos/wave-2.md).
+Requisitos: [requirements.md](requirements.md). Status: **aprovada** (PR #42, 30/11/2026). Contratos: [docs/contratos/wave-2.md](../../../docs/contratos/wave-2.md).
 
 ## Visão geral
 ```mermaid

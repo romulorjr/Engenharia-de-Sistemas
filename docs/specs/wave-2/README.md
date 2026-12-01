@@ -1,6 +1,6 @@
 # Specs da onda 2 — índice
 
-Atualizado em 30/11/2026. As specs ficam em `.kiro/specs/<número>-<resumo>/`, como manda o steering; este arquivo só as reúne. Todas estão **em rascunho para aprovação**: o responsável aprova no PR `docs/specs/wave-2` ou pede mudanças. Nenhuma tem código.
+Atualizado em 30/11/2026. As specs ficam em `.kiro/specs/<número>-<resumo>/`, como manda o steering; este arquivo só as reúne. **Aprovadas** com o PR #42 (revisão de pedro-henryk, 30/11/2026); decisões confirmadas pelo responsável em 30/11 na tabela abaixo.
 
 Cada spec tem `requirements.md` (critérios no formato SE/QUANDO … DEVE), `design.md` (interfaces públicas, mudanças no modelo de dados, contrato HTTP, lista exata de testes com um critério de aceite por teste) e `tasks.md` (passos curtos). As assinaturas compartilhadas estão em [docs/contratos/wave-2.md](../../contratos/wave-2.md) (PR `docs/contratos/wave-2`).
 
@@ -16,13 +16,13 @@ Cada spec tem `requirements.md` (critérios no formato SE/QUANDO … DEVE), `des
 Total: 86 testes planejados, 7 rotas das 14 do PDF.
 
 ## Decisões que as specs propõem
-Valem só depois da aprovação do responsável.
+Todas confirmadas em 30/11/2026 (aprovação do PR #42 e decisões do responsável).
 
 | Decisão | Onde | Motivo |
 |---|---|---|
-| Estados por enum + tabela de transições, sem padrão State | [ADR 0008](../../adr/0008-controle-de-estados.md) (Proposto) | Os estados não têm comportamento próprio; sete transições numa tabela testável por inteiro |
+| Estados por enum + tabela de transições, sem padrão State | [ADR 0008](../../adr/0008-controle-de-estados.md) (Aceito) | Os estados não têm comportamento próprio; sete transições numa tabela testável por inteiro |
 | Instantes na API com deslocamento −03:00 e precisão de segundos; `criado_em` truncado, `previsao_termino` arredondado para cima, `concluido_em = previsao_termino` | spec da [P09], requisito 3; contrato C-12 | O pedido nunca conclui antes do tempo da receita; o relatório ([P17]) compara instantes inteiros |
-| `GET /status` na [P07] e `GET /pedidos/{id}` na [P10] | specs da [P07] e da [P10] | Rotas do PDF sem issue própria; proposta de 29/11/2026, **confirmação pendente** |
+| `GET /status` na [P07] e `GET /pedidos/{id}` na [P10] | specs da [P07] e da [P10] | Rotas do PDF sem issue própria; atribuídas pelo responsável em 30/11/2026 |
 | `atualizar_preparo` chamado no início de todo serviço que lê ou muda estado, crédito ou pedidos | contrato C-07 | ADR 0003 item 5 e sugestão do PDF em RN04 (sem timer) |
 | Índice único parcial: no máximo um pedido EM_PREPARO | spec da [P09], migração `0003` | Segunda barreira, além do `BEGIN IMMEDIATE`, contra dois pedidos aceitos juntos |
 | Módulos em inglês: `services/preparation.py` (e não `preparo.py`), `api/routes/products.py`, `credit.py`, `orders.py`, `maintenance.py` | specs | Regra de nomenclatura de 27/11 (módulos em inglês) |
