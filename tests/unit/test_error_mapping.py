@@ -139,7 +139,14 @@ def test_error_body_omits_empty_details():
 
 
 def test_error_catalog_has_every_code_and_the_pdf_example():
-    esperado = {**ADR_0003, "NAO_ENCONTRADO": 404, "METODO_NAO_PERMITIDO": 405, "ERRO_INTERNO": 500}
+    esperado = {
+        **ADR_0003,
+        "NAO_ENCONTRADO": 404,
+        "METODO_NAO_PERMITIDO": 405,
+        "NAO_AUTORIZADO": 401,
+        "CREDENCIAIS_INVALIDAS": 401,
+        "ERRO_INTERNO": 500,
+    }
     assert {codigo: status for codigo, (status, _) in ERROR_CATALOG.items()} == esperado
     assert ERROR_CATALOG["CREDITO_INSUFICIENTE"][1] == (
         "Crédito de R$ 3,50 não cobre o preço de R$ 7,00."
