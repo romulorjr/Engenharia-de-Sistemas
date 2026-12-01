@@ -72,7 +72,7 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, fim do 
 ## Andamento por issue
 Uma linha por issue, separada por linha em branco: cada PR altera só a linha da própria issue (evita conflito entre PRs paralelos). Título da issue como chave. Situação em 30/11/2026, depois do merge dos PRs #38 a #44.
 
-**[P04] Criar banco, migrações e inicialização idempotente (#4):** parte 1 em `main` ([#41](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/41)); parte 2 (CLI, modelos) em PR [#45](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/45); partes 3a (unidade de trabalho) e 3b (`create_app` com banco) em branch, PR depois do #45.
+**[P04] Criar banco, migrações e inicialização idempotente (#4):** partes 1 e 2 em `main` (#41, #45); parte 3a em PR #54; parte 3b (`create_app` abre e inicializa o banco, `WEB_CONCURRENCY`) em PR empilhado sobre o #54. Fecha a #4.
 
 **[P05] Implementar cardápio e disponibilidade (#5):** parte 1 (domínio) em PR #48; parte 2 (`0002`, `uow.precos`, `GET /produtos`) em PR, depois da [P04] parte 3b, da [P12] parte 2 e do #48.
 
