@@ -52,7 +52,8 @@ src/maquina_cafe/
   domain/stock.py       ItemEstoque, CAPACIDADES do EST01 (#4)
   services/             regras de negócio e transações (vazio)
   domain/               entidades, receitas, estados (erros, dinheiro, máquina e estoque por enquanto)
-  persistence/          database.py (SQLite com BEGIN IMMEDIATE), initialization.py, migrations/ (Alembic, 0001_initial_schema) (#4); repositories na parte 3
+  persistence/          database.py (SQLite com BEGIN IMMEDIATE), models.py, initialization.py, migrations/ (Alembic, 0001_initial_schema) (#4); repositories na parte 3
+alembic.ini             CLI do Alembic (#4); a URL vem de MAQUINA_CAFE_DATABASE_URL
 tests/
   conftest.py           fixtures settings, clock (FakeClock) e operator_env (#12)
   unit/                 config, camadas, scripts de CI, exceções, dinheiro, mapeamento de erros
@@ -135,6 +136,17 @@ $env:OPERADOR_USUARIO = "operador"
 $env:OPERADOR_SENHA = "troque-esta-senha"
 $env:JWT_SECRET = python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
+
+### Banco de dados e migrações
+O banco é um arquivo SQLite. Com a URL padrão, `maquina_cafe.db` fica na pasta onde o comando é executado. O esquema muda só por migrações Alembic em `src/maquina_cafe/persistence/migrations/versions/`, numeradas (`0001_initial_schema`; `0002` reservada para preços, #5; `0003` para pedidos, #9; [contrato C-02](docs/contratos/wave-2.md#c-02--esquema-migrações-e-inicialização)). Comandos na raiz do repositório, com o ambiente ativado; eles leem só `MAQUINA_CAFE_DATABASE_URL`, sem as variáveis do operador:
+
+```bash
+alembic upgrade head                                 # aplica as migrações pendentes
+alembic current                                      # mostra a versão aplicada
+alembic revision --rev-id 0004 -m "add refill log"   # cria uma migração vazia, já formatada pelo Ruff
+```
+
+Escreva a migração à mão a partir do modelo em `persistence/models.py`, com `downgrade`, e confira que `upgrade head` → `downgrade` → `upgrade head` funciona. O modo offline (`--sql`) não é suportado.
 
 Os comandos de Linux foram executados na CI (instalação e teste de fumaça com uvicorn). Os comandos de Windows ainda não foram executados por um integrante. Não versionar credenciais nem o banco local.
 

@@ -1,6 +1,6 @@
 # Design — [P09] Aceitar pedido e debitar atomicamente (#9)
 
-Requisitos: [requirements.md](requirements.md). Status: **rascunho para aprovação** (30/11/2026). Contratos: [docs/contratos/wave-2.md](../../../docs/contratos/wave-2.md). Decisão de padrão: [ADR 0008](../../../docs/adr/0008-controle-de-estados.md) (proposto).
+Requisitos: [requirements.md](requirements.md). Status: **aprovada** (PR #42, 30/11/2026). Contratos: [docs/contratos/wave-2.md](../../../docs/contratos/wave-2.md). Decisão de padrão: [ADR 0008](../../../docs/adr/0008-controle-de-estados.md) (proposto).
 
 ## Visão geral
 ```mermaid

@@ -1,6 +1,6 @@
 # Design — [P10] Concluir preparo e controlar estados (#10)
 
-Requisitos: [requirements.md](requirements.md). Status: **rascunho para aprovação** (30/11/2026). Contratos: [docs/contratos/wave-2.md](../../../docs/contratos/wave-2.md). Padrão: [ADR 0008](../../../docs/adr/0008-controle-de-estados.md) (proposto na spec da [P09]; esta issue era a dona do tema na lista de ADRs pendentes).
+Requisitos: [requirements.md](requirements.md). Status: **aprovada** (PR #42, 30/11/2026). Contratos: [docs/contratos/wave-2.md](../../../docs/contratos/wave-2.md). Padrão: [ADR 0008](../../../docs/adr/0008-controle-de-estados.md) (proposto na spec da [P09]; esta issue era a dona do tema na lista de ADRs pendentes).
 
 ## Visão geral
 ```mermaid
@@ -105,5 +105,5 @@ Requisito 5 vale para todos: o revisor confere que nenhum teste usa `time.sleep`
 | Risco | Mitigação |
 |---|---|
 | Alguma operação esquecer de chamar `atualizar_preparo` | Regra no contrato C-07 e no checklist das specs; `test_new_order_after_deadline_is_accepted` e `test_status_after_deadline_is_pronta` falham se `POST /pedidos` ou `GET /status` esquecerem |
-| Rota `GET /pedidos/{id}` sem dona no plano | Atribuída aqui (proposta de 29/11); confirmação pendente do responsável |
+| Rota `GET /pedidos/{id}` sem dona no plano original | Atribuída a esta issue pelo responsável em 30/11/2026 |
 | Relógio do sistema muda para trás | Fora do escopo; a conclusão usa só `agora >= previsao_termino` |
