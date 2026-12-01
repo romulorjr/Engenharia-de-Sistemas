@@ -36,18 +36,22 @@ tests/integration/test_demo_page.py
 `app.js` tem uma única função de chamada:
 
 ```javascript
-async function api(method, path, body) // devolve {ok, status, data}; nunca lança por erro HTTP
+async function api([method, modelo], { params, body } = {}) // devolve {ok, status, data}; nunca lança por erro HTTP
 ```
 - Cabeçalho `Authorization: Bearer <token>` só nas rotas `/operador/*`, se houver token.
 - Corpo de erro mostrado como "HTTP 402 CREDITO_INSUFICIENTE: Crédito de R$ 3,50 não cobre o preço de R$ 7,00.".
-- Lista de rotas usadas, numa constante `ROUTES` no topo do arquivo, conferida pelo teste `test_demo_routes_exist_in_openapi`.
+- Lista de rotas usadas, numa constante `ROUTES` no topo do arquivo (`chave: ["MÉTODO", "/caminho/{param}"]`), conferida pelo teste `test_demo_routes_exist_in_openapi`. Toda chamada é `api(ROUTES.chave, ...)`; `fetch` aparece uma vez só, e não há URL absoluta.
+- Status 0 no resultado indica falha de rede (Requisito 4.2).
+- `app.js` é carregado como módulo (`type="module"`): as variáveis, inclusive o token do operador, não ficam em `window`.
 
 ## Testes
 | Teste | Arquivo | Tipo | Critério de aceite (uma linha) | Req. |
 |---|---|---|---|---|
 | `test_demo_page_is_served` | `tests/integration/test_demo_page.py` | integração | `GET /demo/` → 200 `text/html`; `app.js` e `style.css` → 200 | 5.1 |
 | `test_demo_routes_exist_in_openapi` | `tests/integration/test_demo_page.py` | integração | cada par método + caminho de `ROUTES` em `app.js` existe no `/openapi.json` da aplicação | 1.3 |
-| `test_demo_script_has_no_business_constants` | `tests/integration/test_demo_page.py` | integração | `app.js` não contém os preços, capacidades, limiares, denominações nem o limite de R$ 50,00 do PDF | 1.1 |
+| `test_demo_script_has_no_business_constants` | `tests/integration/test_demo_page.py` | integração | fora dos comentários, os únicos números de `app.js` são 0 e 2000 (intervalo de consulta), e não há `R$` seguido de número: nenhum preço, capacidade, limiar, denominação, faixa de açúcar ou limite de crédito do PDF | 1.1 |
+| `test_app_starts_without_demo_folder` | `tests/integration/test_demo_page.py` | integração | sem a pasta da página, a aplicação sobe, as rotas respondem e `/demo/` dá 404 | 5.1 |
+| `test_demo_missing_file_uses_error_envelope` | `tests/integration/test_demo_page.py` | integração | arquivo inexistente em `/demo/` → 404 `NAO_ENCONTRADO` no envelope do ADR 0003 | 4.1 |
 | `test_demo_script_never_uses_inner_html` | `tests/integration/test_demo_page.py` | integração | `app.js` não usa `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `localStorage`, `sessionStorage` nem `document.cookie` | 3.1, 5.2 |
 | `test_demo_files_are_packaged` | etapa "Pacote" da CI | CI | o wheel contém os três arquivos de `api/static/demo/` | 5.3 |
 
