@@ -63,6 +63,19 @@ jobs:
         if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         run: python scripts/ci/radon_gate.py src
 
+      # As migrações precisam estar no pacote instalado, não só no repositório (#4).
+      - name: Pacote (migrações no wheel)
+        id: wheel
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
+        run: |
+          python -m pip wheel . --no-deps --wheel-dir dist
+          python -m zipfile -l dist/*.whl > dist/wheel-contents.txt
+          for f in env.py script.py.mako versions/0001_initial_schema.py; do
+            grep -q "maquina_cafe/persistence/migrations/$f" dist/wheel-contents.txt \
+              || { echo "::error::$f ausente do wheel"; exit 1; }
+          done
+          echo "Migrações presentes no wheel."
+
       - name: Fumaça (uvicorn)
         id: smoke
         if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
