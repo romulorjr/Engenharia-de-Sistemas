@@ -82,7 +82,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P08] Devolver troco (#8):** sem spec.
 
-**[P09] Aceitar pedido e debitar atomicamente (#9):** spec em `main`; código ainda não iniciado.
+**[P09] Aceitar pedido e debitar atomicamente (#9):** parte 1 (tabela de transições, C-10) em PR; parte 2 (pedido no domínio: `Pedido`, `aceitar_pedido`) depois das partes 1 da [P05] e da [P07]; parte 3 (migração `0003`, `PedidoService`, `POST /pedidos`) depois da [P04] parte 3b e da [P12] parte 2.
 
 **[P10] Concluir preparo e controlar estados (#10):** spec em `main` (dona de `GET /pedidos/{id}`, decidido em 30/11); código ainda não iniciado.
 
