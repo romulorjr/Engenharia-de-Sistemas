@@ -72,7 +72,7 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, fim do 
 ## Andamento por issue
 Uma linha por issue, separada por linha em branco: cada PR altera só a linha da própria issue (evita conflito entre PRs paralelos). Título da issue como chave. Situação em 30/11/2026, depois do merge dos PRs #38 a #44.
 
-**[P04] Criar banco, migrações e inicialização idempotente (#4):** partes 1 e 2 em `main` (#41, #45); parte 3a (unidade de trabalho, repositories) em PR; parte 3b (`create_app` abre o banco) a seguir, empilhada sobre a 3a.
+**[P04] Criar banco, migrações e inicialização idempotente (#4):** partes 1 e 2 em `main` (#41, #45); parte 3a em PR #54; parte 3b (`create_app` abre e inicializa o banco, `WEB_CONCURRENCY`) em PR empilhado sobre o #54. Fecha a #4.
 
 **[P05] Implementar cardápio e disponibilidade (#5):** spec em `main`; código ainda não iniciado.
 
