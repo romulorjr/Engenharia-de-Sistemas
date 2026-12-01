@@ -74,11 +74,11 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P04] Criar banco, migrações e inicialização idempotente (#4):** parte 1 em `main` ([#41](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/41)); parte 2 (CLI, modelos) em PR [#45](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/45); partes 3a (unidade de trabalho) e 3b (`create_app` com banco) em branch, PR depois do #45.
 
-**[P05] Implementar cardápio e disponibilidade (#5):** spec em `main`; código ainda não iniciado.
+**[P05] Implementar cardápio e disponibilidade (#5):** parte 1 (domínio: receitas, consumo, disponibilidade) em PR; parte 2 (preço no banco, migração `0002`, `GET /produtos`) depois da [P04] parte 3b e da [P12] parte 2.
 
 **[P06] Consultar estoque e alertas (#6):** sem spec.
 
-**[P07] Inserir crédito e validar limites (#7):** spec em `main` (dona de `GET /status`, decidido em 30/11); código ainda não iniciado.
+**[P07] Inserir crédito e validar limites (#7):** parte 1 (domínio: denominações, estado, limite, `exigir_pronta`) em PR; parte 2 (esboço de `atualizar_preparo`, `CreditoService`, `POST /credito`, `GET /status`) depois da [P04] parte 3b e da [P12] parte 2. Dona de `GET /status` (decidido em 30/11).
 
 **[P08] Devolver troco (#8):** sem spec.
 
