@@ -108,7 +108,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P21] Documentar API, arquitetura e padrões (#21):** contrato das 14 rotas em `main` (#44); coleção Postman, `test_openapi_contract` e `test_postman_collection` em branch `docs/openapi-postman`, no topo da pilha.
 
-**Documento de projeto e diagrama (E04) (#34):** rascunho completo em `main` (#44).
+**Documento de projeto e diagrama (E04) (#34):** versão revisada com o código implementado em branch `docs/documento-de-projeto`, no topo da pilha; conferir de novo no commit entregue.
 
 **[P23] Reunir contribuições, declarações e vídeo (#23):** modelos por integrante em `main` (#44); nenhum preenchido.
 
