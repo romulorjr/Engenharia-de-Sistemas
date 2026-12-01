@@ -36,7 +36,7 @@ Versões resolvidas na CI em 27/11 e iguais em 29/11 (artefato `pip-freeze.txt`)
 | 27/11/2026 | testes de integração (`fastapi.testclient`) | `StarletteDeprecationWarning`: o Starlette 1.10 pede `httpx2` em vez de `httpx` no `TestClient`. Não falha hoje; uma versão futura do Starlette pode quebrar os testes de integração | Avaliar a troca para `httpx2` | [#30](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/30) |
 
 ## Critérios de teste funcional (caixa-preta)
-Partições de equivalência, valores-limite e transições de estado por regra, rastreados em [rastreabilidade](rastreabilidade.md). Exemplos previstos no [plano](plano-de-projeto.md#testes-e-rastreabilidade). Na #2: partições de configuração (variável ausente, válida, vazia, só espaços). Na #18: partições e limites de dinheiro (0; 0,5; 49,99; 999.999.999.999,99 aceito e 10¹² recusado; 10,505; negativos; tipos errados; NaN e infinito) e uma linha de teste por código do ADR 0003.
+Partições de equivalência, valores-limite e transições de estado de cada regra RN01 a RN12 e da persistência, com o nome do teste que cobre cada critério: [docs/testes/caixa-preta.md](testes/caixa-preta.md). `tests/unit/test_docs_references.py` falha se o documento citar um teste que não existe.
 
 ## Conclusão
 Preencher na entrega final: cobertura obtida, resultado da análise estática, principais smells corrigidos e limitações conhecidas.
