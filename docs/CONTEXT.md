@@ -74,15 +74,15 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P04] Criar banco, migrações e inicialização idempotente (#4):** partes 1 e 2 em `main` (#41, #45); parte 3a em PR #54; parte 3b (`create_app` abre e inicializa o banco, `WEB_CONCURRENCY`) em PR empilhado sobre o #54. Fecha a #4.
 
-**[P05] Implementar cardápio e disponibilidade (#5):** spec em `main`; código ainda não iniciado.
+**[P05] Implementar cardápio e disponibilidade (#5):** parte 1 (domínio: receitas, consumo, disponibilidade) em PR; parte 2 (preço no banco, migração `0002`, `GET /produtos`) depois da [P04] parte 3b e da [P12] parte 2.
 
 **[P06] Consultar estoque e alertas (#6):** sem spec.
 
-**[P07] Inserir crédito e validar limites (#7):** spec em `main` (dona de `GET /status`, decidido em 30/11); código ainda não iniciado.
+**[P07] Inserir crédito e validar limites (#7):** parte 1 (domínio: denominações, estado, limite, `exigir_pronta`) em PR; parte 2 (esboço de `atualizar_preparo`, `CreditoService`, `POST /credito`, `GET /status`) depois da [P04] parte 3b e da [P12] parte 2. Dona de `GET /status` (decidido em 30/11).
 
 **[P08] Devolver troco (#8):** sem spec.
 
-**[P09] Aceitar pedido e debitar atomicamente (#9):** spec em `main`; código ainda não iniciado.
+**[P09] Aceitar pedido e debitar atomicamente (#9):** parte 1 (tabela de transições, C-10) em PR; parte 2 (pedido no domínio: `Pedido`, `aceitar_pedido`) depois das partes 1 da [P05] e da [P07]; parte 3 (migração `0003`, `PedidoService`, `POST /pedidos`) depois da [P04] parte 3b e da [P12] parte 2.
 
 **[P10] Concluir preparo e controlar estados (#10):** spec em `main` (dona de `GET /pedidos/{id}`, decidido em 30/11); código ainda não iniciado.
 
@@ -92,7 +92,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P13] Entrar e sair da manutenção (#13):** spec em `main`; código ainda não iniciado.
 
-**[P14] Reabastecer reservatórios (#14):** sem spec.
+**[P14] Reabastecer reservatórios (#14):** spec (rascunho) e parte 1 (domínio: `reabastecer`) em PR; parte 2 (`POST /operador/estoque/reabastecer`) depois da [P06] e da [P13].
 
 **[P15] Registrar limpeza obrigatória (#15):** sem spec; inclui RN07 desde 30/11 (#37).
 
@@ -114,7 +114,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **Vídeo de demonstração (E07) (#35):** não iniciado.
 
-**Interface web de demonstração (#33):** sem spec; começa depois do fluxo do cliente estável (decisão de 30/11).
+**Interface web de demonstração (#33):** spec (rascunho) em PR; área do cliente e do operador (decisão de 30/11); implementação depois do fluxo do cliente em `main`.
 
 **[P24] Auditar e entregar os sete artefatos (#24):** não iniciado.
 
