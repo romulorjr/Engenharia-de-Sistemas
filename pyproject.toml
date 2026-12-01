@@ -20,7 +20,6 @@ authors = [
 # Só as dependências diretas são fixadas com "=="; as indiretas são resolvidas
 # pelo pip e registradas no artefato pip-freeze.txt de cada execução da CI.
 # Lock completo com hashes está fora do escopo (ADR 0006).
-# SQLAlchemy e Alembic entram na #4.
 dependencies = [
   "fastapi==0.165.0",
   "pydantic==2.14.4",
@@ -42,6 +41,11 @@ dev = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+# migrations/ e versions/ entram como pacotes de namespace; o modelo do Alembic
+# não é .py e precisa ser declarado (#4).
+[tool.setuptools.package-data]
+"maquina_cafe.persistence.migrations" = ["script.py.mako"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -37,6 +37,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - CI no GitHub Actions (`.github/workflows/ci.yml`, job `testes-e-analise`, Python 3.12): Ruff lint e formatação, pytest com cobertura de linhas e ramos ≥ 75%, Radon (falha em CC classe D+ e MI abaixo de A, aviso em CC classe C), teste de fumaça com uvicorn, resumo do job e artefato `relatorios-qualidade` (#3).
 - `scripts/ci/radon_gate.py`, `scripts/ci/smoke.py`, `scripts/ci/summary.py` e seus testes; teste de camadas `tests/unit/test_architecture.py` (#3).
 - Banco, parte 1 (#4, ADR 0002): `domain/machine.py` (`EstadoMaquina`, `Maquina`, `MAQUINA_INICIAL`) e `domain/stock.py` (`ItemEstoque`, `CAPACIDADES` do EST01); `persistence/database.py` (`create_engine_from`: SQLite com chaves estrangeiras, espera de 5 s e `BEGIN IMMEDIATE`); migração Alembic `0001_initial_schema` (tabelas `maquina` e `reservatorio` com restrições de integridade e carga do EST01, com `downgrade`); `persistence/initialization.py` (`initialize_database`, idempotente); dependências `sqlalchemy==2.1.9` e `alembic==1.20.1`; testes `test_database.py`, `test_migrations.py` e `test_domain_machine_stock.py`. A aplicação ainda não abre o banco (parte 3) (#4).
+- Banco, parte 2 (#4): CLI do Alembic (`alembic.ini` na raiz, `database_url_from_env`, `script.py.mako`, formatação da revisão nova pelo Ruff, modo offline recusado); `persistence/models.py` como `target_metadata`; `script.py.mako` em `package-data` e etapa da CI que confere as migrações dentro do wheel; testes da CLI, da inicialização simultânea e dos limites de negócio fora do banco (#4).
 - Primeira medição real no relatório de qualidade: 46 testes, cobertura 100% do código atual, Radon CC média A (2,2) (#3, #20).
 - `.github/ruleset-main.json` com a proteção recomendada de `main` (PR obrigatório, check `testes-e-analise` do GitHub Actions, sem bypass), a aplicar pelo administrador (#27).
 - Diagrama do código implementado em `docs/arquitetura.md` (#2).
@@ -88,6 +89,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - `.gitignore` inclui os relatórios gerados pela CI (#3).
 - Mensagens de commit passam a ser em inglês a partir de 27/11/2026 (steering, plano, README) (#2).
 - Cobertura medida por pasta (`--cov=src/maquina_cafe`) na CI, no README, no relatório de qualidade e no `pyproject.toml`, para incluir `env.py` e as revisões do Alembic; limite de 75% inalterado. Spec da #4: implementação em três partes, nota do SQLAlchemy 2.1.9 e teste de bloqueio corrigido (#4).
+- README: seção "Banco de dados e migrações" (onde o arquivo é criado, `alembic upgrade head`, como criar migração) (#4).
 - Specs de #2 e #3 aprovadas; exceção de configuração renomeada de `ConfiguracaoInvalida` para `InvalidSettingsError` na spec da #2, pela convenção de nomes e pela regra N818 do Ruff (#2).
 - `docs/CONTEXT.md` reorganizado nas seções Estado atual, Próximos passos, Decisões e Bloqueios (#1).
 - `docs/rastreabilidade.md` passa a ter as colunas Implementação e Documentação (#1).

@@ -1,16 +1,20 @@
-"""ENG-PERSIST (#4): migração inicial, carga e reversão."""
+"""ENG-PERSIST (#4): migrações Alembic, carga inicial e CLI."""
 
 import sqlite3
 from pathlib import Path
 
 import pytest
 from alembic import command
+from alembic.config import Config
 from alembic.script import ScriptDirectory
 
+from maquina_cafe.config import DATABASE_URL_ENV, DEFAULT_DATABASE_URL, InvalidSettingsError
 from maquina_cafe.domain.machine import EstadoMaquina
 from maquina_cafe.domain.stock import CAPACIDADES
-from maquina_cafe.persistence.database import create_engine_from
+from maquina_cafe.persistence.database import create_engine_from, database_url_from_env
 from maquina_cafe.persistence.initialization import alembic_config
+
+ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
 
 
 def tables(path: Path) -> set[str]:
@@ -46,8 +50,30 @@ def test_migrations_downgrade_and_upgrade(tmp_path):
     assert found == [full, {"alembic_version"}, full]
 
 
-@pytest.mark.parametrize("sql", [False, True])
-def test_migrations_require_shared_connection(sql):
-    """Sem a conexão de ``initialize_database`` (ou com ``--sql``), o env.py recusa rodar."""
-    with pytest.raises(RuntimeError, match="initialize_database"):
-        command.upgrade(alembic_config(), "head", sql=sql)
+def test_alembic_cli_uses_settings(tmp_path, monkeypatch):
+    """Sem conexão compartilhada, ``alembic.ini`` usa o banco de ``MAQUINA_CAFE_DATABASE_URL``."""
+    path = tmp_path / "cli.db"
+    monkeypatch.setenv(DATABASE_URL_ENV, f"sqlite:///{path}")
+    command.upgrade(Config(str(ALEMBIC_INI)), "head")
+    assert tables(path) == {"alembic_version", "maquina", "reservatorio"}
+
+
+def test_alembic_offline_mode_is_rejected():
+    """``alembic upgrade --sql`` falha em vez de aplicar no banco sem avisar."""
+    with pytest.raises(RuntimeError, match="offline"):
+        command.upgrade(alembic_config(), "head", sql=True)
+
+
+@pytest.mark.parametrize(
+    ("environ", "expected"),
+    [({}, DEFAULT_DATABASE_URL), ({DATABASE_URL_ENV: "sqlite:///x.db"}, "sqlite:///x.db")],
+)
+def test_database_url_from_env(environ, expected):
+    """A CLI lê só a URL do banco, com o mesmo padrão de ``Settings``."""
+    assert database_url_from_env(environ) == expected
+
+
+@pytest.mark.parametrize("valor", ["", "  "])
+def test_database_url_from_env_rejects_empty(valor):
+    with pytest.raises(InvalidSettingsError, match=DATABASE_URL_ENV):
+        database_url_from_env({DATABASE_URL_ENV: valor})
