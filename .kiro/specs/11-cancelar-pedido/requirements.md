@@ -2,7 +2,7 @@
 
 Issue: [#11](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/11). Requisito de rastreabilidade: RN05. Milestone: M2 – Fluxo do cliente. Decisões aplicáveis: D-4b (restitui o preço cobrado, gravado no pedido; o saldo nunca passa de R$ 50,00), D-Q8 (409 `PEDIDO_NAO_CANCELAVEL` para CONCLUIDO ou CANCELADO; 404 para inexistente), [ADR 0002](../../../docs/adr/0002-persistencia-e-atomicidade.md), [ADR 0003](../../../docs/adr/0003-modelo-de-erros.md) item 5, [ADR 0008](../../../docs/adr/0008-controle-de-estados.md). Contratos: não publica contrato; consome C-03, C-04, C-05, C-07, C-10, C-11, C-12, C-13.
 
-Status: **rascunho para aprovação** (30/11/2026). Nenhum código.
+Status: **aprovada** (PR #42, 30/11/2026).
 
 ## Introdução
 Enquanto o pedido está EM_PREPARO, o cliente pode cancelá-lo (RN05). O preço volta ao crédito, mas os ingredientes já consumidos não voltam ao estoque, e a máquina volta a PRONTA. Pedido que já terminou não pode ser cancelado: o término é verificado antes (`atualizar_preparo`), então cancelar no instante exato da previsão já encontra o pedido CONCLUIDO.

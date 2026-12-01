@@ -1,6 +1,6 @@
 # Design — [P07] Inserir crédito e validar limites (#7)
 
-Requisitos: [requirements.md](requirements.md). Status: **rascunho para aprovação** (30/11/2026). Contratos: [docs/contratos/wave-2.md](../../../docs/contratos/wave-2.md).
+Requisitos: [requirements.md](requirements.md). Status: **aprovada** (PR #42, 30/11/2026). Contratos: [docs/contratos/wave-2.md](../../../docs/contratos/wave-2.md).
 
 ## Visão geral
 ```mermaid
@@ -112,6 +112,6 @@ Ambas as rotas declaram os erros com `error_responses(...)` (#18). A descrição
 ## Riscos
 | Risco | Mitigação |
 |---|---|
-| Rota `GET /status` sem dona no plano | Atribuída a esta issue (proposta de 29/11); confirmação pendente do responsável, registrada no CONTEXT |
+| Rota `GET /status` sem dona no plano original | Atribuída a esta issue pelo responsável em 30/11/2026 |
 | Esboço de `atualizar_preparo` e corpo da [P10] no mesmo arquivo | A [P10] troca só o corpo; assinatura fixa em C-07 |
 | [P08] acrescenta `devolver_troco` ao `CreditoService` | Método novo no fim da classe, sem mudar os existentes (C-15) |

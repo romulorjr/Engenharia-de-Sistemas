@@ -1,6 +1,6 @@
 # Tarefas — [P11] Cancelar pedido sem repor ingredientes (#11)
 
-Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: spec em rascunho (30/11/2026); implementação depois da aprovação e do PR da [P10] aberto.
+Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: spec aprovada (PR #42, 30/11/2026); implementação depois da [P10].
 
 - [ ] 1. `cancelar_pedido` em `domain/order.py`; `tests/unit/test_order_cancel.py`. _Requisitos 1.1–1.3, 2.1_
 - [ ] 2. `PedidoService.cancelar` e `POST /pedidos/{id}/cancelar`; `tests/integration/test_cancel_api.py`. _Requisitos 1, 2, 3_

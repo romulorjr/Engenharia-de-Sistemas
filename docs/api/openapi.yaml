@@ -75,7 +75,7 @@ paths:
       summary: Estado da máquina e crédito atual
       description: >-
         Estado depois de concluir um preparo já vencido (ADR 0003 item 5).
-        Atribuída à #7 em 29/11/2026; confirmação pendente do responsável.
+        Dona: #7 (decisão do responsável de 30/11/2026).
       responses:
         "200":
           description: Estado e crédito.
@@ -229,8 +229,7 @@ paths:
       description: >-
         O status é calculado na consulta: a partir da previsão de término, o
         pedido aparece CONCLUIDO, e a conclusão é contada uma única vez
-        (RN04). Atribuída à #10 em 29/11/2026; confirmação pendente do
-        responsável.
+        (RN04). Dona: #10 (decisão do responsável de 30/11/2026).
       parameters:
         - $ref: "#/components/parameters/PedidoId"
       responses:

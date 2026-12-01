@@ -1,6 +1,6 @@
 # Tarefas — [P09] Aceitar pedido e debitar atomicamente (#9)
 
-Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: spec em rascunho (30/11/2026); implementação depois da aprovação da spec e do ADR 0008.
+Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: spec e ADR 0008 aprovados (PR #42, 30/11/2026).
 
 - [ ] 1. `domain/state.py` e `tests/unit/test_state.py`; ADR 0008 aceito. _Requisito 4_
 - [ ] 2. `domain/order.py` e `tests/unit/test_order.py`. _Requisitos 1.3–1.6, 2.1, 3.2_
