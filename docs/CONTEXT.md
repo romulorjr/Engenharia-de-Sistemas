@@ -76,7 +76,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P05] Implementar cardápio e disponibilidade (#5):** parte 1 (domínio) em PR #48; parte 2 (`0002`, `uow.precos`, `GET /produtos`) em PR, depois da [P04] parte 3b, da [P12] parte 2 e do #48.
 
-**[P06] Consultar estoque e alertas (#6):** sem spec.
+**[P06] Consultar estoque e alertas (#6):** spec e código (limiares, `EstoqueService`, `GET /operador/estoque`) em branch `feature/consultar-estoque`, PR depois da [P13].
 
 **[P07] Inserir crédito e validar limites (#7):** parte 1 (domínio) em PR #49; parte 2 (`atualizar_preparo` esboço, `CreditoService`, `POST /credito`, `GET /status`) em branch `feature/inserir-credito-rotas`, PR depois da [P05] parte 2. Dona de `GET /status` (decidido em 30/11).
 
@@ -90,15 +90,15 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P12] Autenticar e autorizar operador (#12):** parte 1 em `main` ([#40](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/40)); parte 2 (login, `require_operator`) em PR [#46](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/46).
 
-**[P13] Entrar e sair da manutenção (#13):** spec em `main`; código ainda não iniciado.
+**[P13] Entrar e sair da manutenção (#13):** código (domínio, serviço, `POST /operador/manutencao`) em branch `feature/manutencao`, PR depois da [P11] e da [P12] parte 2.
 
-**[P14] Reabastecer reservatórios (#14):** sem spec.
+**[P14] Reabastecer reservatórios (#14):** spec e parte 1 (domínio) em PR #51; parte 2 (`POST /operador/estoque/reabastecer`) em branch `feature/reabastecer-rota`, PR depois da [P06].
 
-**[P15] Registrar limpeza obrigatória (#15):** sem spec; inclui RN07 desde 30/11 (#37).
+**[P15] Registrar limpeza obrigatória (#15):** spec e código (RN07 na conclusão, `POST /operador/limpeza`) em branch `feature/registrar-limpeza`, PR depois da [P14] parte 2.
 
-**[P16] Alterar preço de bebida (#16):** sem spec.
+**[P16] Alterar preço de bebida (#16):** spec e código (`validar_preco`, `PUT /operador/produtos/{id}/preco`) em branch `feature/alterar-preco`, PR depois da [P15].
 
-**[P17] Consultar relatório por período (#17):** sem spec.
+**[P17] Consultar relatório por período (#17):** spec e código (`gerar_relatorio`, `parse_instant`, `GET /operador/relatorio`) em branch `feature/relatorio-periodo`, PR depois da [P16].
 
 **[P19] Validar persistência e recuperação (#19):** sem spec.
 

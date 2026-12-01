@@ -26,3 +26,11 @@ class Maquina:
 
 
 MAQUINA_INICIAL = Maquina(EstadoMaquina.PRONTA, 0, 0)
+
+LIMITE_PREPAROS_LIMPEZA = 30
+"""RN07: a cada 30 preparos concluídos desde a última limpeza, a limpeza é obrigatória."""
+
+
+def limpeza_pendente(maquina: Maquina) -> bool:
+    """RN07: 30 ou mais preparos concluídos desde a última limpeza."""
+    return maquina.preparos_desde_limpeza >= LIMITE_PREPAROS_LIMPEZA
