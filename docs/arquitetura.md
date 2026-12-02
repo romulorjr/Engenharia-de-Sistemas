@@ -25,6 +25,12 @@ flowchart LR
   Tokens --> Clock
   Deps["api.dependencies: require_operator, get_clock"] --> Tokens
   Handlers --> Auth401["401 NAO_AUTORIZADO / CREDENCIAIS_INVALIDAS"]
+  CreateApp -- "lifespan" --> Db["persistence.runtime.Database"]
+  Db --> Init
+  Db -- "app.state.unit_of_work_factory" --> Uow["persistence.unit_of_work.SqlAlchemyUnitOfWork"]
+  Uow -. "implementa" .-> UowP["services.unit_of_work.UnitOfWork (Protocol)"]
+  Uow --> Repos["repositories: maquina, estoque"]
+  Repos --> Engine
   Init["persistence.initialization.initialize_database(engine)"] --> Engine["persistence.database.create_engine_from(url)"]
   Init --> Mig["Alembic: migrations/env.py, versions/0001_initial_schema"]
   Engine --> Banco[("SQLite: maquina, reservatorio")]
@@ -39,9 +45,9 @@ flowchart LR
 - `services.clock.Clock` é a única fonte da hora; `create_app(settings, *, clock)` guarda o relógio em `app.state.clock` e os testes passam um relógio falso (ADR 0006).
 - `api.auth.TokenService` emite e confere o JWT HS256 de 1 hora (ADR 0004); `api.dependencies.require_operator` protege as rotas `/operador/*`; `api.routes.ROUTERS` lista os routers que `create_app` inclui. Cada módulo de rota recebe dependências do FastAPI e chama um serviço; regras ficam em `services`/`domain`.
 - `api.schemas.ApiModel` converte nomes para camelCase no JSON; `api.time.format_instant` escreve instantes com deslocamento −03:00 e precisão de segundos (contrato C-12).
-- `persistence.database.create_engine_from(url)` cria o engine do SQLite com chaves estrangeiras, espera de 5 s por bloqueio e `BEGIN IMMEDIATE` em toda transação (receita do SQLAlchemy para pysqlite, ADR 0002). `persistence.initialization.initialize_database(engine)` aplica as migrações numa única transação; a `0001` cria `maquina` e `reservatorio` e grava a carga do EST01. Ninguém chama `initialize_database` ainda: `create_app` passa a chamá-la na parte 3 da #4, junto com a unidade de trabalho.
-- `domain.machine` (`EstadoMaquina`, `Maquina`, `MAQUINA_INICIAL`) e `domain.stock` (`ItemEstoque`, `CAPACIDADES`) são os tipos que os repositories vão devolver.
-- `services` existe como pacote vazio, com a responsabilidade descrita na docstring.
+- `persistence.database.create_engine_from(url)` cria o engine do SQLite com chaves estrangeiras, espera de 5 s por bloqueio e `BEGIN IMMEDIATE` em toda transação (receita do SQLAlchemy para pysqlite, ADR 0002). `persistence.initialization.initialize_database(engine)` aplica as migrações numa única transação; a `0001` cria `maquina` e `reservatorio` e grava a carga do EST01. `create_app` monta um `persistence.runtime.Database` e, na subida (`lifespan`), chama `initialize_database`; na descida, fecha o engine. Criar a aplicação não abre o banco. A camada `api` usa `Database` para não importar SQLAlchemy.
+- `services.unit_of_work` define as interfaces (`UnitOfWork`, `MaquinaRepository`, `EstoqueRepository`); `persistence.unit_of_work.SqlAlchemyUnitOfWork` abre uma sessão por bloco `with`, grava no fim e desfaz com exceção (ADR 0002). Rotas recebem a fábrica por `api.dependencies.get_unit_of_work_factory` e a passam aos serviços.
+- `domain.machine` (`EstadoMaquina`, `Maquina`, `MAQUINA_INICIAL`) e `domain.stock` (`ItemEstoque`, `CAPACIDADES`) são os tipos que os repositories devolvem.
 - As regras de importação entre camadas são verificadas por `tests/unit/test_architecture.py`:
 
 | Camada | Não pode importar |
