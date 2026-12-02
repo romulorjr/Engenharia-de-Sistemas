@@ -112,11 +112,11 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P23] Reunir contribuições, declarações e vídeo (#23):** modelos por integrante em `main` (#44); nenhum preenchido.
 
-**Vídeo de demonstração (E07) (#35):** não iniciado.
+**Vídeo de demonstração (E07) (#35):** roteiro em PR (`docs/video/roteiro.md`); gravação depois de todas as rotas em `main`.
 
-**Interface web de demonstração (#33):** sem spec; começa depois do fluxo do cliente estável (decisão de 30/11).
+**Interface web de demonstração (#33):** spec (rascunho) em PR; área do cliente e do operador (decisão de 30/11); implementação depois do fluxo do cliente em `main`.
 
-**[P24] Auditar e entregar os sete artefatos (#24):** não iniciado.
+**[P24] Auditar e entregar os sete artefatos (#24):** checklist dos sete artefatos e do ensaio final em PR (`docs/entrega/checklist.md`).
 
 ## Próximos passos
 Ordem e dependências completas na issue [#53](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/53).
