@@ -1,4 +1,4 @@
-"""Dependências do FastAPI compartilhadas pelas rotas (contratos C-04 a C-06).
+"""Dependências do FastAPI compartilhadas pelas rotas (contratos C-03 a C-06).
 
 Os objetos vêm de ``app.state``, preenchido por ``create_app``.
 """
@@ -10,6 +10,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from maquina_cafe.api.auth import InvalidTokenError, TokenService
 from maquina_cafe.services.clock import Clock
+from maquina_cafe.services.unit_of_work import UnitOfWorkFactory
 
 bearer = HTTPBearer(
     auto_error=False,
@@ -36,3 +37,8 @@ def require_operator(
 
 
 Operador = Annotated[str, Depends(require_operator)]
+
+
+def get_unit_of_work_factory(request: Request) -> UnitOfWorkFactory:
+    """Fábrica de unidades de trabalho da aplicação (contrato C-03)."""
+    return request.app.state.unit_of_work_factory
