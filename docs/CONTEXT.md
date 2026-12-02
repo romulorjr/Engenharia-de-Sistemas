@@ -112,11 +112,11 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P23] Reunir contribuições, declarações e vídeo (#23):** modelos por integrante em `main` (#44); nenhum preenchido.
 
-**Vídeo de demonstração (E07) (#35):** não iniciado.
+**Vídeo de demonstração (E07) (#35):** roteiro em PR (`docs/video/roteiro.md`); gravação depois de todas as rotas em `main`.
 
 **Interface web de demonstração (#33):** área do cliente (tarefas 1 e 2) em `feature/interface-cliente`, empilhada sobre o fluxo do cliente ([P11]); área do operador (tarefa 3) em `feature/interface-operador`, empilhada sobre a do cliente e sobre as rotas do operador ([P17]). Roteiro manual completo (26 passos, cliente e operador) executado em Chrome headless contra a API, sem divergência nem erro de console.
 
-**[P24] Auditar e entregar os sete artefatos (#24):** não iniciado.
+**[P24] Auditar e entregar os sete artefatos (#24):** checklist dos sete artefatos e do ensaio final em PR (`docs/entrega/checklist.md`).
 
 ## Próximos passos
 Ordem e dependências completas na issue [#53](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/53).
