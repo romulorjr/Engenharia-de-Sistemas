@@ -82,7 +82,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P08] Devolver troco (#8):** spec e código (domínio, serviço, `POST /troco`) em branch `feature/devolver-troco`, PR depois da [P07] parte 2.
 
-**[P09] Aceitar pedido e debitar atomicamente (#9):** spec em `main`; código ainda não iniciado.
+**[P09] Aceitar pedido e debitar atomicamente (#9):** parte 1 (tabela de transições, C-10) em PR; parte 2 (pedido no domínio: `Pedido`, `aceitar_pedido`) depois das partes 1 da [P05] e da [P07]; parte 3 (migração `0003`, `PedidoService`, `POST /pedidos`) depois da [P04] parte 3b e da [P12] parte 2.
 
 **[P10] Concluir preparo e controlar estados (#10):** spec em `main` (dona de `GET /pedidos/{id}`, decidido em 30/11); código ainda não iniciado.
 
@@ -92,7 +92,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P13] Entrar e sair da manutenção (#13):** spec em `main`; código ainda não iniciado.
 
-**[P14] Reabastecer reservatórios (#14):** sem spec.
+**[P14] Reabastecer reservatórios (#14):** spec (rascunho) e parte 1 (domínio: `reabastecer`) em PR; parte 2 (`POST /operador/estoque/reabastecer`) depois da [P06] e da [P13].
 
 **[P15] Registrar limpeza obrigatória (#15):** sem spec; inclui RN07 desde 30/11 (#37).
 
@@ -112,11 +112,11 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P23] Reunir contribuições, declarações e vídeo (#23):** modelos por integrante em `main` (#44); nenhum preenchido.
 
-**Vídeo de demonstração (E07) (#35):** não iniciado.
+**Vídeo de demonstração (E07) (#35):** roteiro em PR (`docs/video/roteiro.md`); gravação depois de todas as rotas em `main`.
 
-**Interface web de demonstração (#33):** sem spec; começa depois do fluxo do cliente estável (decisão de 30/11).
+**Interface web de demonstração (#33):** spec (rascunho) em PR; área do cliente e do operador (decisão de 30/11); implementação depois do fluxo do cliente em `main`.
 
-**[P24] Auditar e entregar os sete artefatos (#24):** não iniciado.
+**[P24] Auditar e entregar os sete artefatos (#24):** checklist dos sete artefatos e do ensaio final em PR (`docs/entrega/checklist.md`).
 
 ## Próximos passos
 Ordem e dependências completas na issue [#53](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/53).
