@@ -29,6 +29,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Schema `DetalheErro` com `motivo` em lista fechada no contrato parcial `docs/api/openapi.yaml` (#18).
 - Contratos da onda 2 em `docs/contratos/wave-2.md`: C-01 a C-15 com assinatura, issue dona, consumidoras, situação e risco de integração; tabela das 14 rotas com dona e corpo; arquivos alterados por mais de uma issue e como resolver o conflito (#4, #5, #7, #9, #10, #11, #12, #13).
 - Verificação da proteção de `main` registrada em `docs/configuracao-github.md` e na #27 (#27).
+- Roteiro do vídeo de demonstração em `docs/video/roteiro.md` (cerca de 13 minutos: arquitetura, uma regra e seu teste, suíte com cobertura, fluxo do PDF e do operador pelo Swagger, reinício) e checklist de entrega em `docs/entrega/checklist.md` (os sete artefatos com local, verificação e responsável; ensaio final em ambiente limpo) (#35, #24).
 - Specs da #4 (`.kiro/specs/4-banco-inicializacao/`) e da #18 (`.kiro/specs/18-contrato-erros/`), em rascunho para revisão no PR #32; nenhum código (#4, #18).
 - Issue #31 com o re-escopo de M1: #4 e #18 passam para M2 (#31).
 - Seção "Andamento por issue" em `docs/CONTEXT.md`, uma linha por issue (#1).
