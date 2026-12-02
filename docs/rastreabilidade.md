@@ -40,16 +40,17 @@ Estados: Planejado → Em andamento → Em revisão → Concluído (PR mesclado,
 | CHECKPOINT | [#22](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/22) | — | checkpoint realizado em 18/11; sem demonstração do fluxo (não havia código) | [checkpoint-18-11.md](checkpoint-18-11.md) | Concluído (fechada em 26/11; conteúdo a preencher pelo grupo) |
 | E05 | [#23](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/23) | — | checklist de evidências | — | Planejado |
 | E06 | [#23](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/23) | — | checklist de evidências | — | Planejado |
-| E07 | [#35](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/35) | `docs/video/roteiro.md` | vídeo de 10–15 min sobre commit com CI verde | README (link) | Planejado (de #23 em 30/11) |
-| E01 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | — | ensaio final em ambiente limpo | — | Planejado |
-| E02 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | — | ensaio final em ambiente limpo | — | Planejado |
-| E03 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | — | ensaio final em ambiente limpo | — | Planejado |
-| E04 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | — | ensaio final em ambiente limpo | — | Planejado |
-| E05 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | — | ensaio final em ambiente limpo | — | Planejado |
-| E06 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | — | ensaio final em ambiente limpo | — | Planejado |
-| E07 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | — | ensaio final em ambiente limpo | — | Planejado |
+| E07 | [#35](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/35) | `docs/video/roteiro.md` | vídeo de 10–15 min sobre commit com CI verde | README (link) | Em andamento (roteiro em PR) |
+| E01 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | `docs/entrega/checklist.md` | ensaio final em ambiente limpo | — | Em andamento (checklist em PR) |
+| E02 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | `docs/entrega/checklist.md` | ensaio final em ambiente limpo | — | Em andamento (checklist em PR) |
+| E03 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | `docs/entrega/checklist.md` | ensaio final em ambiente limpo | — | Em andamento (checklist em PR) |
+| E04 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | `docs/entrega/checklist.md` | ensaio final em ambiente limpo | — | Em andamento (checklist em PR) |
+| E05 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | `docs/entrega/checklist.md` | ensaio final em ambiente limpo | — | Em andamento (checklist em PR) |
+| E06 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | `docs/entrega/checklist.md` | ensaio final em ambiente limpo | — | Em andamento (checklist em PR) |
+| E07 | [#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24) | `docs/entrega/checklist.md` | ensaio final em ambiente limpo | — | Em andamento (checklist em PR) |
 | ENG-QUAL | [#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27) | ruleset 28239929 a partir de `.github/ruleset-main.json`; proteção clássica removida | verificação `gh api` de 29/11, 13:31, publicada na #27 | configuracao-github.md | Verificado; aguardando a verificação do responsável para fechar |
 | ENG-DOC | [#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31) | re-escopo de M1: #4 e #18 para M2 | — | plano-de-projeto.md, README, CONTEXT | Em revisão |
 | ENG-QUAL | [#30](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/30) | — | CI sem `StarletteDeprecationWarning` | quality-report.md (dívida técnica) | Planejado (M4, prioridade baixa) |
+| E02 | [#33](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/33) | — | test_demo_page_is_served; test_demo_routes_exist_in_openapi; test_demo_script_has_no_business_constants; test_demo_script_never_uses_inner_html; roteiro manual com capturas | spec `.kiro/specs/33-interface-demonstracao/` | Spec em PR |
 
 RN01–RN12 estão cobertas no planejamento. Aprovação desta matriz não significa aprovação da implementação. ENG-* e E01–E07 foram definidos pelo plano para rastrear engenharia e entregas.
