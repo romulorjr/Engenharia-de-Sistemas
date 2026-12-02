@@ -53,7 +53,7 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, fim do 
 | RN01–RN12 | Nenhuma implementada; interpretações decididas |
 | 14 endpoints mínimos | 1 implementado (`POST /operador/login`, #12); os 14 descritos em `docs/api/openapi.yaml` |
 | Estados PRONTA / PREPARANDO / AGUARDANDO_LIMPEZA / MANUTENCAO | Não implementados |
-| Persistência | Parte 1 da #4 em `main` (PR #41, 30/11): conexão com `BEGIN IMMEDIATE`, migração `0001`, inicialização idempotente. Parte 2 (CLI do Alembic, modelos ORM, migrações no wheel) em PR. A API ainda não abre o banco: parte 3 (unidade de trabalho, `create_app`) |
+| Persistência | #4 completa em quatro PRs: parte 1 em `main` (PR #41); parte 2 (CLI, modelos), 3a (unidade de trabalho, repositories) e 3b (`create_app` abre e inicializa o banco) em PR ou branch. Estoque, crédito e estado persistem; pedidos entram na #9 |
 | Validação e erros padronizados | Implementados na #18 (PR #32, em revisão), com rotas de teste; cada rota do PDF usará o contrato |
 | Swagger/OpenAPI ou Postman | Swagger da aplicação base em `/docs`; contrato planejado das 14 rotas em `docs/api/openapi.yaml` no PR #44 |
 | Testes e cobertura ≥ 75% | 219 testes na CI do PR #32, cobertura 100% do código atual (aplicação base, erros e dinheiro) |
@@ -72,17 +72,17 @@ Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, fim do 
 ## Andamento por issue
 Uma linha por issue, separada por linha em branco: cada PR altera só a linha da própria issue (evita conflito entre PRs paralelos). Título da issue como chave. Situação em 30/11/2026, depois do merge dos PRs #38 a #44.
 
-**[P04] Criar banco, migrações e inicialização idempotente (#4):** parte 1 em `main` ([#41](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/41)); parte 2 (CLI, modelos) em PR [#45](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/45); partes 3a (unidade de trabalho) e 3b (`create_app` com banco) em branch, PR depois do #45.
+**[P04] Criar banco, migrações e inicialização idempotente (#4):** partes 1 e 2 em `main` (#41, #45); parte 3a em PR #54; parte 3b (`create_app` abre e inicializa o banco, `WEB_CONCURRENCY`) em PR empilhado sobre o #54. Fecha a #4.
 
-**[P05] Implementar cardápio e disponibilidade (#5):** spec em `main`; código ainda não iniciado.
+**[P05] Implementar cardápio e disponibilidade (#5):** parte 1 (domínio: receitas, consumo, disponibilidade) em PR; parte 2 (preço no banco, migração `0002`, `GET /produtos`) depois da [P04] parte 3b e da [P12] parte 2.
 
 **[P06] Consultar estoque e alertas (#6):** sem spec.
 
-**[P07] Inserir crédito e validar limites (#7):** spec em `main` (dona de `GET /status`, decidido em 30/11); código ainda não iniciado.
+**[P07] Inserir crédito e validar limites (#7):** parte 1 (domínio: denominações, estado, limite, `exigir_pronta`) em PR; parte 2 (esboço de `atualizar_preparo`, `CreditoService`, `POST /credito`, `GET /status`) depois da [P04] parte 3b e da [P12] parte 2. Dona de `GET /status` (decidido em 30/11).
 
 **[P08] Devolver troco (#8):** sem spec.
 
-**[P09] Aceitar pedido e debitar atomicamente (#9):** spec em `main`; código ainda não iniciado.
+**[P09] Aceitar pedido e debitar atomicamente (#9):** parte 1 (tabela de transições, C-10) em PR; parte 2 (pedido no domínio: `Pedido`, `aceitar_pedido`) depois das partes 1 da [P05] e da [P07]; parte 3 (migração `0003`, `PedidoService`, `POST /pedidos`) depois da [P04] parte 3b e da [P12] parte 2.
 
 **[P10] Concluir preparo e controlar estados (#10):** spec em `main` (dona de `GET /pedidos/{id}`, decidido em 30/11); código ainda não iniciado.
 
@@ -92,7 +92,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P13] Entrar e sair da manutenção (#13):** spec em `main`; código ainda não iniciado.
 
-**[P14] Reabastecer reservatórios (#14):** sem spec.
+**[P14] Reabastecer reservatórios (#14):** spec (rascunho) e parte 1 (domínio: `reabastecer`) em PR; parte 2 (`POST /operador/estoque/reabastecer`) depois da [P06] e da [P13].
 
 **[P15] Registrar limpeza obrigatória (#15):** sem spec; inclui RN07 desde 30/11 (#37).
 
@@ -114,7 +114,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **Vídeo de demonstração (E07) (#35):** roteiro em PR (`docs/video/roteiro.md`); gravação depois de todas as rotas em `main`.
 
-**Interface web de demonstração (#33):** sem spec; começa depois do fluxo do cliente estável (decisão de 30/11).
+**Interface web de demonstração (#33):** spec (rascunho) em PR; área do cliente e do operador (decisão de 30/11); implementação depois do fluxo do cliente em `main`.
 
 **[P24] Auditar e entregar os sete artefatos (#24):** checklist dos sete artefatos e do ensaio final em PR (`docs/entrega/checklist.md`).
 
