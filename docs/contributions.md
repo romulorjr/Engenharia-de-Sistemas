@@ -66,6 +66,7 @@ Uma linha por PR ou mudança relevante. Manter em ordem cronológica.
 | 30/11/2026 | [#42](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/42) | #5, #7, #9, #10, #11, #13 | Specs da onda 2 (86 testes planejados) e ADR 0008 proposto | Kiro Agent | romulorjr | Pendente |
 | 30/11/2026 | [#43](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/43) | #4, #5, #7, #9–#13 | Contratos C-01 a C-15 em `docs/contratos/wave-2.md` | Kiro Agent | romulorjr | Pendente |
 | 30/11/2026 | [#44](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/44) | #21, #23, #34 | Rascunhos de E02 (OpenAPI das 14 rotas), E04 (documento de projeto) e E06 (modelos por integrante) | Kiro Agent | romulorjr | Pendente |
+| 01/12/2026 | [#57](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/57) | #18, #23 | `ERRO_HTTP` aprovado; papéis e regras da fase de revisão; segundo agente (Claude) registrado | Kiro Agent | romulorjr (decisões) | Pendente |
 
 ## Declarações individuais (E06)
 Cada integrante preenche a própria seção com poucas linhas: módulos, testes e revisões, com links para PRs. Desde 30/11/2026 cada um tem uma página com o modelo completo em [docs/contribuicoes/](contribuicoes/README.md); a seção abaixo resume e liga para ela.
