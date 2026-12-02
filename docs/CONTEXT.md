@@ -120,10 +120,10 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 ## Próximos passos
 Ordem e dependências completas na issue [#53](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/53).
-1. Integrantes: revisar #45 a #52 (fila A). O agente mescla cada PR aprovado depois de atualizá-lo com `main` e esperar a CI.
-2. Agente: abrir os PRs da fila B (18 branches prontas, de [P04] parte 3 a [P19]) à medida que a base de cada um chega a `main`.
-3. Responsável: decidir `ERRO_HTTP` e se a fila B pode abrir como PRs empilhados, para revisão em paralelo.
-4. Agente, depois do fluxo do cliente em `main`: implementar a interface web (#33) a partir da spec do #52.
+1. Pedro, Bruno e Thales: revisar, testar localmente e aprovar os PRs do lote atual, na ordem da issue #53.
+2. Agente Kiro: abrir a fila B em lotes de 5 a partir da base da pilha; depois de cada merge, atualizar o próximo PR com `main`, esperar a CI e pedir nova aprovação.
+3. Agente Claude: relatório de qualidade (E03) e a própria nota de uso.
+4. Cada integrante: entender o código que revisou, para o vídeo (#35) e a declaração (E06).
 5. Cada integrante: preencher a própria página em `docs/contribuicoes/`.
 6. Integrante com Windows: executar os comandos de PowerShell do README.
 7. Grupo: preencher [checkpoint-18-11.md](checkpoint-18-11.md); coleção Postman (#21), documento de caixa-preta (#20), vídeo (#35).
@@ -195,11 +195,12 @@ Ordem e dependências completas na issue [#53](https://github.com/romulorjr/Enge
 | 30/11/2026 | Specs da onda 2 em `.kiro/specs/` (regra do steering), com índice em `docs/specs/wave-2/README.md` | PR #42 |
 | 30/11/2026 | Divisões: [P21] → E02 + #34 (E04); [P23] → E05/E06 + #35 (E07); teste de concorrência da [P09] → #36; RN07 de [P10] para [P15] (#37) | PR #39 |
 | 30/11/2026 | Proposta: módulos `services/preparation.py`, `api/routes/products.py`, `credit.py`, `orders.py`, `maintenance.py`, `login.py` (nomes de módulo em inglês) | PR #42, contratos |
+| 01/12/2026 | `ERRO_HTTP` aprovado: status HTTP de erro lançado pelo framework que não seja 404 nem 405 mantém o status e os cabeçalhos e responde `{"erro": "ERRO_HTTP", "mensagem": "Não foi possível atender à requisição."}`. Já estava implementado e testado desde a #18 (`test_other_http_errors_keep_status_and_headers`); só a documentação mudou | decisão do responsável; #18 |
+| 01/12/2026 | Fase de revisão: o código de RN01–RN12 e das 14 rotas está pronto. Pedro, Bruno e Thales revisam, testam localmente e aprovam; o agente Kiro abre a fila B em lotes de 5 a partir da base da pilha, atualiza cada PR com `main` e corrige a CI; o agente Claude, de um integrante, ajuda nas revisões e na documentação e mantém o E03 | decisão do responsável; [contribuições](contributions.md#fase-de-revisão-e-validação-desde-01122026), #53 |
 
 **Decisões pendentes (aguardando o responsável)**
-1. `ERRO_HTTP` como código para status HTTP de erro do framework que não sejam 404 nem 405 (proposto na implementação da #18).
-2. Distribuição das issues entre os cinco integrantes.
-3. Conteúdo do registro do checkpoint.
+1. Distribuição das issues entre os cinco integrantes.
+2. Conteúdo do registro do checkpoint.
 
 ## Bloqueios
 | Bloqueio | Efeito | Mitigação |

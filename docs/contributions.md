@@ -7,11 +7,11 @@ As contas abaixo são colaboradoras do repositório. A correspondência com os n
 
 | Integrante | Conta GitHub | Papel |
 |---|---|---|
-| Bruno de Andrade Gama Kraker | BrunoKraker | A definir |
-| Pedro Henryk Bezerra Souza | pedro-henryk | A definir |
+| Bruno de Andrade Gama Kraker | BrunoKraker | Revisão, teste local e aprovação dos PRs (desde 01/12/2026) |
+| Pedro Henryk Bezerra Souza | pedro-henryk | Revisão, teste local e aprovação dos PRs (desde 01/12/2026) |
 | Rodrigo Franco de Moraes | rodr1gofm | A definir |
-| Rômulo Maurício Fonseca Júnior | romulorjr | A definir |
-| Thales Iamamura | t-iamamura | A definir |
+| Rômulo Maurício Fonseca Júnior | romulorjr | Responsável: decisões de produto; solicita e acompanha o trabalho do agente Kiro |
+| Thales Iamamura | t-iamamura | Revisão, teste local e aprovação dos PRs (desde 01/12/2026) |
 
 ## Revisões
 
@@ -26,6 +26,23 @@ As contas abaixo são colaboradoras do repositório. A correspondência com os n
 
 ## Uso de agente de IA
 Commits com autor `Kiro Agent` foram gerados pelo agente Kiro em sessões abertas pela conta indicada na coluna "Solicitado por". O integrante que solicitou revisa o PR e responde pelo conteúdo. Confirmar com o docente se o uso precisa constar também nas declarações individuais.
+
+Desde 01/12/2026 há um segundo agente, Claude, usado por um integrante (conta a registrar aqui). Ele comenta nas revisões, ajuda na documentação e mantém o relatório de qualidade (E03, `docs/quality-report.md`) e a própria nota de uso.
+
+## Fase de revisão e validação (desde 01/12/2026)
+O código das regras RN01–RN12 e das 14 rotas do PDF está pronto, dividido em PRs empilhados de até 400 linhas (fila na issue [#53](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/53)). A participação dos integrantes passa de escrever código para revisar, testar e entender o que foi entregue.
+
+| Quem | Faz |
+|---|---|
+| Pedro, Bruno e Thales | Revisam os PRs do lote atual na ordem da #53: leem a descrição e o diff, rodam os testes indicados, conferem a rota no Swagger (`/docs`) ou na página `/demo/` e dão a aprovação formal. Cada um registra na própria página de [docs/contribuicoes/](contribuicoes/README.md) o que revisou e testou. |
+| Rômulo (responsável) | Decide questões de produto e acompanha a fila. Não aprova os PRs do agente Kiro, que saem pela conta dele. |
+| Agente Kiro (sessões de romulorjr) | Abre a fila B em lotes de 5 a partir da base da pilha, atualiza cada PR com `main` depois de cada merge, corrige falhas de CI causadas pelas atualizações e mantém a #53. Mescla só PR com aprovação válida no head atual e CI verde. |
+| Agente Claude (de um integrante) | Comenta nas revisões, ajuda na documentação e mantém o E03. |
+
+Regras da fase:
+- A aprovação que conta para o ruleset é de um integrante, no head atual do PR. Revisão de agente entra como comentário e não substitui a leitura de quem aprova: o vídeo (E07) e a declaração (E06) pedem que cada integrante explique o código que aprovou.
+- Em PR empilhado (base diferente de `main`), revise e comente já. A aprovação formal vale quando a base for `main`: dada antes, o ruleset pode descartá-la quando a base mudar (aconteceu com os PRs #48 a #52 em 01/12), e o agente pede de novo na #53.
+- Cada PR diz no topo qual é a base, o que revisar em 5 minutos e como testar localmente.
 
 ## Registro de mudanças
 Uma linha por PR ou mudança relevante. Manter em ordem cronológica.
