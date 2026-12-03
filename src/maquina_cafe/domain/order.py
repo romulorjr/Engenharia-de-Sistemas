@@ -114,3 +114,24 @@ def aceitar_pedido(
         previsao_termino=arredondar_para_cima_no_segundo(termino),
     )
     return AceitePedido(nova_maquina, novo_estoque, pedido)
+
+
+@dataclass(frozen=True)
+class CancelamentoPedido:
+    maquina: Maquina
+    pedido: Pedido
+
+
+def cancelar_pedido(maquina: Maquina, pedido: Pedido, agora: datetime) -> CancelamentoPedido:
+    """RN05: o preço cobrado volta ao crédito, a máquina volta a PRONTA, o estoque não muda.
+
+    ``PedidoNaoCancelavelError`` se o pedido não estiver EM_PREPARO (D-Q8). Pelo D-4b, a
+    soma nunca passa de R$ 50,00: o saldo só diminui enquanto o pedido está em preparo.
+    """
+    cancelado = pedido.cancelar(agora)
+    nova = replace(
+        maquina,
+        estado=transicionar(maquina.estado, EventoMaquina.PEDIDO_CANCELADO),
+        credito_centavos=maquina.credito_centavos + pedido.preco_centavos,
+    )
+    return CancelamentoPedido(nova, cancelado)
