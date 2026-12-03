@@ -245,7 +245,7 @@ Contrato implementado na #18 (PR #32), conforme o [ADR 0003](docs/adr/0003-model
 | 409 | `PEDIDO_NAO_CANCELAVEL` | Cancelar pedido CONCLUIDO ou CANCELADO |
 | 422 | `CAPACIDADE_EXCEDIDA` | Reabastecimento acima da capacidade |
 | 500 | `ERRO_INTERNO` | Erro não previsto; mensagem genérica, sem detalhes internos no corpo (detalhes só no log) |
-| outro | `ERRO_HTTP` (proposto, a aprovar) | Status HTTP de erro lançado pelo próprio framework que não seja 404 nem 405; mantém status e cabeçalhos |
+| outro | `ERRO_HTTP` | Status HTTP de erro lançado pelo próprio framework que não seja 404 nem 405; mantém status e cabeçalhos |
 | 503 | `MAQUINA_EM_MANUTENCAO` / `LIMPEZA_PENDENTE` | Pedido ou crédito com a máquina em MANUTENCAO ou AGUARDANDO_LIMPEZA |
 
 ## Cronograma e entregas

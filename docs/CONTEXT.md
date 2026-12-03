@@ -18,7 +18,7 @@ Decidida pelo responsável em 27/11/2026; regra completa no [steering](../.kiro/
 - **Exceções** (decidido em 28/11/2026). Exceções de domínio representam conceitos do domínio: português com sufixo `Error`. Decididas em 28/11: `SaldoInsuficienteError`, `EstoqueInsuficienteError`, `MaquinaOcupadaError`, `PedidoNaoCancelavelError`, `CapacidadeExcedidaError`, `LimiteCreditoExcedidoError`, `EstadoInvalidoError`; em 29/11: `ProdutoNaoEncontradoError`, `PedidoNaoEncontradoError`, `DadosInvalidosError`, `MaquinaEmManutencaoError`, `LimpezaPendenteError`. Exceções técnicas ficam em inglês: `InvalidSettingsError` (configuração), as de autenticação (#12: `AuthenticationError`, base de `InvalidCredentialsError` e `InvalidTokenError`, em `api/auth.py`) e as de persistência e infraestrutura que surgirem. A regra N818 do Ruff (nome de exceção termina em `Error`) continua ativa. Tabela completa (classe, código, HTTP, mensagem) na [spec da #18](../.kiro/specs/18-contrato-erros/design.md#exceções-de-domínio).
 
 ## Estado atual
-Relatório de estado produzido em 25/11/2026 e atualizado em 30/11/2026, fim do dia: PRs #38 a #44 em `main`; todas as regras RN01 a RN12 e as 14 rotas do PDF implementadas e testadas em PRs abertos e branches empilhadas (659 testes, 100% de cobertura na pilha completa, CI verde). **Estado vivo** (PRs, dependências, CI, bloqueios, próxima ação): issue [#53](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/53), atualizada pelo agente a cada merge.
+Relatório de estado produzido em 25/11/2026; número de testes atualizado em 03/12/2026: PRs #38 a #56 em `main` (438 testes, 100%). O código de RN01 a RN12, das 14 rotas do PDF e da interface `/demo/` está nas 21 branches da fila B, que entram em `main` em lotes de 5 PRs; **com as 21 juntas, 674 testes (397 unitários, 277 de integração) e 100% de linhas e ramos** (medido em 03/12/2026 com as versões da CI). O resto desta seção descreve 30/11. **Estado vivo** (PRs, dependências, CI, bloqueios, próxima ação): issue [#53](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/53), atualizada pelo agente a cada merge.
 
 **Execução paralela (30/11/2026).** Diretriz do responsável: máximo de vazão sem cortar escopo, em paralelo pelo grafo real de dependências, sem afrouxar nenhuma verificação (testes, cobertura ≥ 75%, Radon, Ruff, CI verde, 1 aprovação por PR). Folha de início: [kickoff](kickoff.md). Sete PRs abertos no mesmo dia, mesclados nesta ordem: kickoff; issues divididas; specs da onda 2; contratos da onda 2; rascunhos de E02, E04 e E06; código da [P12]; código da [P04] (parte 1). Números dos PRs e situação de cada um no fim de "Feito".
 
@@ -120,13 +120,30 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 ## Próximos passos
 Ordem e dependências completas na issue [#53](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/53).
-1. Integrantes: revisar #45 a #52 (fila A). O agente mescla cada PR aprovado depois de atualizá-lo com `main` e esperar a CI.
-2. Agente: abrir os PRs da fila B (18 branches prontas, de [P04] parte 3 a [P19]) à medida que a base de cada um chega a `main`.
-3. Responsável: decidir `ERRO_HTTP` e se a fila B pode abrir como PRs empilhados, para revisão em paralelo.
-4. Agente, depois do fluxo do cliente em `main`: implementar a interface web (#33) a partir da spec do #52.
+1. Pedro, Bruno, Rodrigo e Thales: revisar, testar localmente e aprovar os PRs do lote atual, na ordem da issue #53, sem clicar em merge.
+2. Agente Kiro: abrir a fila B em lotes de 5 a partir da base da pilha; depois de cada merge, atualizar o próximo PR com `main`, esperar a CI e pedir nova aprovação.
+3. Agente Claude: relatório de qualidade (E03) e a própria nota de uso.
+4. Cada integrante: entender o código que revisou, para o vídeo (#35) e a declaração (E06).
 5. Cada integrante: preencher a própria página em `docs/contribuicoes/`.
 6. Integrante com Windows: executar os comandos de PowerShell do README.
 7. Grupo: preencher [checkpoint-18-11.md](checkpoint-18-11.md); coleção Postman (#21), documento de caixa-preta (#20), vídeo (#35).
+
+## Roteiro do Vídeo
+Roteiro detalhado, com tempos, comandos e as requisições exatas: [docs/video/roteiro.md](video/roteiro.md) (#35). O PDF pede de 10 a 15 minutos "mostrando o código, a execução dos testes e as chamadas"; uma pessoa só pode gravar e narrar. Gravar depois que as 21 PRs da fila B estiverem em `main` com a CI verde, a partir de um clone limpo e de um banco novo.
+
+O que o vídeo precisa mostrar, em cerca de 13 minutos:
+- **Abertura (1 min):** o problema do PDF (cinco bebidas, seis reservatórios, crédito, quatro estados, operador), a equipe e a stack: Python 3.12, FastAPI, SQLite com SQLAlchemy e Alembic.
+- **Arquitetura (2 min):** as camadas `api/` → `services/` → `domain/` → `persistence/` e o diagrama de [arquitetura.md](arquitetura.md); rota fina, regra no domínio, transação no serviço; Repository e Unidade de Trabalho (ADR 0002); tabela de transições de estado (ADR 0008); `tests/unit/test_architecture.py` falha se uma camada importar o que não pode.
+- **Uma regra no código e o teste que a prova (1 min):** `aceitar_pedido` em `domain/order.py` (estado → crédito → estoque) e `test_accept_order_pdf_example` (R$ 10,00, cappuccino com 2 açúcares, sobra R$ 3,50).
+- **Testes e cobertura (1,5 min):** `pytest` com cobertura no terminal. Com o código completo: 674 testes e 100% de linhas e ramos (a CI exige 75%). Conferir o número no run de `main` do commit gravado.
+- **Análise estática (0,5 min):** Ruff (lint e formatação) e Radon (complexidade e manutenibilidade, limites em `scripts/ci/radon_gate.py`); relatório de qualidade (E03) em [quality-report.md](quality-report.md).
+- **Fluxo do cliente (3,5 min), no Swagger (`/docs`) ou em `/demo/`:** cardápio; crédito de R$ 10,00 e um valor recusado (400); cappuccino com 2 açúcares; outro pedido durante o preparo (409); CONCLUIDO depois de 12 s; crédito insuficiente (402); troco de R$ 3,50; um cancelamento.
+- **Fluxo do operador (2 min):** rota sem token (401); login; estoque com alerta de nível baixo; manutenção; reabastecimento acima da capacidade (422); limpeza; alteração de preço; relatório por período.
+- **Persistência (0,5 min):** parar e subir a API de novo; crédito, estado e estoque continuam iguais.
+- **CI e processo (1 min):** o run verde do GitHub Actions (`testes-e-analise`: lint, formatação, testes com cobertura, Radon, wheel e fumaça) do commit gravado; o ruleset de `main` (1 aprovação e CI obrigatórias); PRs de até 400 linhas revisados por um integrante; a issue #53. O projeto não tem implantação automática (CD): a entrega é o repositório.
+- **Contribuições (0,5 min):** quem revisou e testou cada parte ([contributions.md](contributions.md) e `docs/contribuicoes/`) e como os agentes de IA (Kiro e Claude) foram usados.
+- **Quem narra:** uma pessoa pode gravar tudo. Se o grupo dividir, cada integrante apresenta a parte que revisou, que é a mesma que vai na declaração (E06).
+- **Depois de gravar:** link que abra sem login, hash do commit e run da CI no README e no [checklist de entrega](entrega/checklist.md); quem gravou e editou em [contributions.md](contributions.md).
 
 ## Decisões
 | Data | Decisão | Registro |
@@ -195,11 +212,13 @@ Ordem e dependências completas na issue [#53](https://github.com/romulorjr/Enge
 | 30/11/2026 | Specs da onda 2 em `.kiro/specs/` (regra do steering), com índice em `docs/specs/wave-2/README.md` | PR #42 |
 | 30/11/2026 | Divisões: [P21] → E02 + #34 (E04); [P23] → E05/E06 + #35 (E07); teste de concorrência da [P09] → #36; RN07 de [P10] para [P15] (#37) | PR #39 |
 | 30/11/2026 | Proposta: módulos `services/preparation.py`, `api/routes/products.py`, `credit.py`, `orders.py`, `maintenance.py`, `login.py` (nomes de módulo em inglês) | PR #42, contratos |
+| 01/12/2026 | `ERRO_HTTP` aprovado: status HTTP de erro lançado pelo framework que não seja 404 nem 405 mantém o status e os cabeçalhos e responde `{"erro": "ERRO_HTTP", "mensagem": "Não foi possível atender à requisição."}`. Já estava implementado e testado desde a #18 (`test_other_http_errors_keep_status_and_headers`); só a documentação mudou | decisão do responsável; #18 |
+| 01/12/2026 | Fase de revisão: o código de RN01–RN12 e das 14 rotas está pronto. Pedro, Bruno, Rodrigo e Thales revisam, testam localmente e aprovam; o agente Kiro abre a fila B em lotes de 5 a partir da base da pilha, atualiza cada PR com `main` e corrige a CI; o agente Claude, de um integrante, ajuda nas revisões e na documentação e mantém o E03 | decisão do responsável; [contribuições](contributions.md#fase-de-revisão-e-validação-desde-01122026), #53 |
+| 03/12/2026 | Rodrigo entra no rodízio de revisão; integrantes aprovam mas não clicam em merge (quem mescla é o responsável ou o agente Kiro); PR empilhado leva o aviso "⚠️ DO NOT MERGE" no topo; a matriz de rastreabilidade cita o PR de cada parte mesclada; número de testes para documentos, vídeo e declarações: o do produto completo (674 em 03/12) | decisão do responsável; [contribuições](contributions.md) |
 
 **Decisões pendentes (aguardando o responsável)**
-1. `ERRO_HTTP` como código para status HTTP de erro do framework que não sejam 404 nem 405 (proposto na implementação da #18).
-2. Distribuição das issues entre os cinco integrantes.
-3. Conteúdo do registro do checkpoint.
+1. Distribuição das issues entre os cinco integrantes.
+2. Conteúdo do registro do checkpoint.
 
 ## Bloqueios
 | Bloqueio | Efeito | Mitigação |
