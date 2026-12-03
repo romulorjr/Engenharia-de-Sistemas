@@ -3,6 +3,6 @@
 Cada issue que cria rotas acrescenta o seu router a esta tupla (contrato C-04).
 """
 
-from maquina_cafe.api.routes import login
+from maquina_cafe.api.routes import login, products
 
-ROUTERS = (login.router,)
+ROUTERS = (login.router, products.router)
