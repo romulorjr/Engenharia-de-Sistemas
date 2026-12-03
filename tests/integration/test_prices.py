@@ -28,7 +28,9 @@ def database(database_path) -> Iterator[Database]:
 
 def tables(path: str) -> set[str]:
     with sqlite3.connect(path) as connection:
-        rows = connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+        rows = connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+        )
         return {name for (name,) in rows}
 
 
@@ -60,7 +62,7 @@ def test_price_migration_downgrade(database_path, database):
     engine = database._engine
     for passo, revisao, esperado in [
         (command.downgrade, "0001", {"alembic_version", "maquina", "reservatorio"}),
-        (command.upgrade, "head", {"alembic_version", "maquina", "reservatorio", "preco"}),
+        (command.upgrade, "0002", {"alembic_version", "maquina", "reservatorio", "preco"}),
     ]:
         with engine.begin() as connection:
             config.attributes["connection"] = connection

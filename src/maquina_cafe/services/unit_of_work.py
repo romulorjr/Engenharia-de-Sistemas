@@ -15,6 +15,7 @@ from collections.abc import Callable
 from typing import Protocol, Self
 
 from maquina_cafe.domain.machine import Maquina
+from maquina_cafe.domain.order import Pedido
 from maquina_cafe.domain.stock import ItemEstoque
 
 
@@ -37,10 +38,20 @@ class PrecoRepository(Protocol):
     def set(self, produto_id: int, preco_centavos: int) -> None: ...
 
 
+class PedidoRepository(Protocol):
+    """Pedidos (#9, contrato C-11). Instantes sempre com fuso (UTC)."""
+
+    def add(self, pedido: Pedido) -> Pedido: ...  # devolve o pedido com id
+    def get(self, pedido_id: int) -> Pedido | None: ...
+    def get_em_preparo(self) -> Pedido | None: ...
+    def save(self, pedido: Pedido) -> None: ...  # status e instantes de um pedido gravado
+
+
 class UnitOfWork(Protocol):
     maquina: MaquinaRepository
     estoque: EstoqueRepository
     precos: PrecoRepository
+    pedidos: PedidoRepository
 
     def __enter__(self) -> Self: ...
 
