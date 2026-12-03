@@ -185,7 +185,7 @@ Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planeja
 | POST | `/credito` | Inserir crédito (0,50; 1; 2; 5; 10; 20; saldo até R$ 50,00; só em PRONTA) | implementada (#7) |
 | POST | `/troco` | Devolver todo o saldo, em qualquer estado | implementada (#8) |
 | POST | `/pedidos` | Criar pedido (produto e 0 a 3 porções de açúcar); débito de preço e insumos numa transação | implementada (#9) |
-| GET | `/pedidos/{id}` | Consultar preparo | planejada |
+| GET | `/pedidos/{id}` | Consultar pedido; CONCLUIDO a partir da previsão de término | implementada (#10) |
 | POST | `/pedidos/{id}/cancelar` | Cancelar em preparo | planejada |
 | POST | `/operador/login` | Obter token | implementada (#12) |
 | GET | `/operador/estoque` | Estoque e alertas | planejada |

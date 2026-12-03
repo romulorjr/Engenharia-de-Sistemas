@@ -1,8 +1,9 @@
-"""Pedidos: aceitação atômica (RN02, RN03, RN04; ADR 0002; contrato C-11)."""
+"""Pedidos: aceitação atômica e consulta (RN02, RN03, RN04; ADR 0002; contratos C-11, C-13)."""
 
 from dataclasses import dataclass
 
 from maquina_cafe.domain.catalog import obter_receita
+from maquina_cafe.domain.errors import PedidoNaoEncontradoError
 from maquina_cafe.domain.order import Pedido, aceitar_pedido
 from maquina_cafe.services.clock import Clock
 from maquina_cafe.services.preparation import atualizar_preparo
@@ -14,6 +15,12 @@ class PedidoCriado:
     pedido: Pedido
     produto: str
     credito_restante_centavos: int
+
+
+@dataclass(frozen=True)
+class PedidoConsultado:
+    pedido: Pedido
+    produto: str
 
 
 class PedidoService:
@@ -37,3 +44,12 @@ class PedidoService:
                     uow.estoque.set(item, quantidade)
             pedido = uow.pedidos.add(aceite.pedido)
         return PedidoCriado(pedido, receita.nome, aceite.maquina.credito_centavos)
+
+    def consultar(self, pedido_id: int) -> PedidoConsultado:
+        """Pedido com o status atualizado (RN04); ``PedidoNaoEncontradoError`` se não existir."""
+        with self._uow_factory() as uow:
+            atualizar_preparo(uow, self._clock.now())
+            pedido = uow.pedidos.get(pedido_id)
+        if pedido is None:
+            raise PedidoNaoEncontradoError()
+        return PedidoConsultado(pedido, obter_receita(pedido.produto_id).nome)
