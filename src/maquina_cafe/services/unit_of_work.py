@@ -28,9 +28,19 @@ class EstoqueRepository(Protocol):
     def set(self, item: ItemEstoque, quantidade: int) -> None: ...
 
 
+class PrecoRepository(Protocol):
+    """Preços em centavos (#5, contrato C-08); ``get`` e ``set`` lançam
+    ``ProdutoNaoEncontradoError`` para bebida sem preço."""
+
+    def get(self, produto_id: int) -> int: ...
+    def get_all(self) -> dict[int, int]: ...
+    def set(self, produto_id: int, preco_centavos: int) -> None: ...
+
+
 class UnitOfWork(Protocol):
     maquina: MaquinaRepository
     estoque: EstoqueRepository
+    precos: PrecoRepository
 
     def __enter__(self) -> Self: ...
 
