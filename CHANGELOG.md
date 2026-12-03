@@ -75,6 +75,8 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Seção "Como executar" em `docs/configuracao-github.md`, com pré-requisitos (GitHub CLI com papel Admin, PowerShell 7) e comandos (#27).
 
 ### Changed
+- `ERRO_HTTP` deixa de ser proposta: aprovado pelo responsável em 01/12 (README, design da #18, CONTEXT); o código e o teste não mudam (#18).
+- `docs/contributions.md`: papéis da fase de revisão (Pedro, Bruno, Rodrigo e Thales revisam, testam e aprovam, sem clicar em merge; agentes abrem PRs, atualizam branches e documentam), uso do segundo agente e revisores de #32 a #56 no registro de mudanças; CONTEXT com os próximos passos dessa fase, a seção "Roteiro do Vídeo" e 674 testes com o código completo; matriz com o estado das entregas e das issues já fechadas (#23, #35).
 - Decisões do responsável de 30/11 registradas: `GET /status` na #7, `GET /pedidos/{id}` na #10, instantes com −03:00 e segundos, `services/preparation.py`, interface web (#33) no produto final; specs da onda 2 aprovadas e ADR 0008 aceito (CONTEXT, specs, contratos, OpenAPI, plano, índice de ADRs) (#7, #10, #33).
 - Branches passam a usar um resumo do título da issue, sem número (steering, README, plano); steering ganha a seção "Onda 2" sobre kickoff e contratos; CONTEXT registra o plano de execução paralela de 30/11 (#1).
 - `create_app` registra o contrato de erros, a resposta padrão com dinheiro em duas casas e o OpenAPI ajustado (#18).
