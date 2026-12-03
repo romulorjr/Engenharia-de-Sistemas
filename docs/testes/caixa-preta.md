@@ -2,7 +2,7 @@
 
 Issue: [#20](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/20) "[P20] Consolidar testes de caixa-preta e relatório de qualidade". O PDF pede testes "de acordo com critérios de teste funcional ou caixa-preta". Para cada regra: partições de equivalência (classes válidas e inválidas), valores-limite e transições de estado, com o nome do teste que cobre cada uma. Os testes estão em `tests/unit/` (regras no domínio) e `tests/integration/` (pela API, com banco SQLite temporário e relógio falso).
 
-Atualizado em 01/12/2026, sobre a pilha completa de branches (659+ testes, 100% de cobertura de linhas e ramos).
+Atualizado em 03/12/2026. Com o código completo (as 21 branches da fila B juntas): 674 testes (397 unitários, 277 de integração), 100% de cobertura de linhas e de ramos.
 
 ## RN01 — Crédito
 | Critério | Classe ou valor | Esperado | Teste |
