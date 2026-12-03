@@ -132,3 +132,10 @@ INSERT INTO preco VALUES (1, 400), (2, 450), (3, 600), (4, 650), (5, 700);
 | [P04] parte 3 (C-03) ainda não mesclada | Código contra contrato (kickoff); os testes de integração da rota esperam a parte 3 |
 | [P09] também acrescenta um atributo à unidade de trabalho | Conflito de uma linha em `services/unit_of_work.py` e `persistence/unit_of_work.py`; a [P09] depende da [P05] e atualiza depois |
 | Preço alterado entre listar e pedir | Esperado: o pedido grava o preço cobrado ([P09]) |
+
+## Desvios da implementação (30/11/2026)
+1. **Duas partes:** domínio (PR #48) e banco + rota (este PR), para ficar abaixo de 400 linhas e permitir revisão em paralelo.
+2. **`PrecoRepository` em `services/unit_of_work.py`**, junto das outras interfaces de repository: `UnitOfWork` declara `precos: PrecoRepository`, e com a interface em `services/catalog.py` os dois módulos se importariam. O contrato C-08 foi ajustado; nenhuma assinatura mudou.
+3. **`PrecoModel` em `persistence/models.py`**, para `Base.metadata` (alvo do Alembic) ter todas as tabelas; `persistence/prices.py` só tem o repository.
+4. **`get_all` lança `MissingSeedError`** se faltar o preço de alguma das cinco bebidas, como os repositories da #4.
+5. **Teste novo** `test_price_repository_reports_missing_seed`; `test_concurrent_initialization` (#4) passa a comparar com a revisão head, para não mudar a cada migração.

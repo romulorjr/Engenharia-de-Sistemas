@@ -74,7 +74,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P04] Criar banco, migrações e inicialização idempotente (#4):** partes 1 e 2 em `main` (#41, #45); parte 3a em PR #54; parte 3b (`create_app` abre e inicializa o banco, `WEB_CONCURRENCY`) em PR empilhado sobre o #54. Fecha a #4.
 
-**[P05] Implementar cardápio e disponibilidade (#5):** parte 1 (domínio: receitas, consumo, disponibilidade) em PR; parte 2 (preço no banco, migração `0002`, `GET /produtos`) depois da [P04] parte 3b e da [P12] parte 2.
+**[P05] Implementar cardápio e disponibilidade (#5):** parte 1 (domínio) em PR #48; parte 2 (`0002`, `uow.precos`, `GET /produtos`) em PR, depois da [P04] parte 3b, da [P12] parte 2 e do #48.
 
 **[P06] Consultar estoque e alertas (#6):** sem spec.
 
@@ -82,7 +82,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P08] Devolver troco (#8):** sem spec.
 
-**[P09] Aceitar pedido e debitar atomicamente (#9):** parte 1 (tabela de transições, C-10) em PR; parte 2 (pedido no domínio: `Pedido`, `aceitar_pedido`) depois das partes 1 da [P05] e da [P07]; parte 3 (migração `0003`, `PedidoService`, `POST /pedidos`) depois da [P04] parte 3b e da [P12] parte 2.
+**[P09] Aceitar pedido e debitar atomicamente (#9):** parte 1 (transições, C-10) em PR #50; parte 2 (domínio do pedido, C-11) em branch `feature/aceitar-pedido-dominio`, PR depois de #48, #49 e #50; parte 3 (migração `0003`, `PedidoService`, `POST /pedidos`) depois da [P05] e da [P07] partes 2.
 
 **[P10] Concluir preparo e controlar estados (#10):** spec em `main` (dona de `GET /pedidos/{id}`, decidido em 30/11); código ainda não iniciado.
 
