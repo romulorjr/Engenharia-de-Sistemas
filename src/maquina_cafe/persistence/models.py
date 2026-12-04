@@ -6,12 +6,14 @@ no domínio.
 """
 
 from collections.abc import Iterable
+from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, Integer, MetaData, Text
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, MetaData, Text, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from maquina_cafe.domain.machine import EstadoMaquina
+from maquina_cafe.domain.order import StatusPedido
 from maquina_cafe.domain.stock import ItemEstoque
 
 
@@ -67,3 +69,33 @@ class PrecoModel(Base):
 
     produto_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     preco_centavos: Mapped[int] = mapped_column(Integer)
+
+
+class PedidoModel(Base):
+    """Pedido (#9). Instantes em UTC sem fuso; ``persistence/orders.py`` converte."""
+
+    __tablename__ = "pedido"
+    __table_args__ = (
+        CheckConstraint("acucar BETWEEN 0 AND 3", name="acucar"),
+        CheckConstraint("preco_centavos > 0", name="preco"),
+        CheckConstraint(valores_permitidos("status", StatusPedido), name="status"),
+        CheckConstraint("(status = 'CONCLUIDO') = (concluido_em IS NOT NULL)", name="concluido_em"),
+        CheckConstraint("(status = 'CANCELADO') = (cancelado_em IS NOT NULL)", name="cancelado_em"),
+        Index(
+            "ux_pedido_um_em_preparo",
+            "status",
+            unique=True,
+            sqlite_where=text("status = 'EM_PREPARO'"),
+        ),
+        {"sqlite_autoincrement": True},
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    produto_id: Mapped[int] = mapped_column(Integer, ForeignKey("preco.produto_id"))
+    acucar: Mapped[int] = mapped_column(Integer)
+    preco_centavos: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(Text)
+    criado_em: Mapped[datetime] = mapped_column(DateTime)
+    previsao_termino: Mapped[datetime] = mapped_column(DateTime)
+    concluido_em: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    cancelado_em: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
