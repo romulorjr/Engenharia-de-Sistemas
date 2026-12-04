@@ -31,3 +31,8 @@ def inserir_credito(maquina: Maquina, valor_centavos: int) -> Maquina:
     if novo > LIMITE_CREDITO_CENTAVOS:
         raise LimiteCreditoExcedidoError()
     return replace(maquina, credito_centavos=novo)
+
+
+def devolver_troco(maquina: Maquina) -> tuple[int, Maquina]:
+    """RN06: devolve todo o crédito, em qualquer estado. ``(valor devolvido, máquina zerada)``."""
+    return maquina.credito_centavos, replace(maquina, credito_centavos=0)

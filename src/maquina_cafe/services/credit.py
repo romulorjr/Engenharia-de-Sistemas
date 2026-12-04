@@ -1,8 +1,8 @@
-"""Crédito e status da máquina (RN01, D-4a, D-4b; contrato C-15)."""
+"""Crédito, troco e status da máquina (RN01, RN06, D-4a, D-4b; contrato C-15)."""
 
 from dataclasses import dataclass
 
-from maquina_cafe.domain.credit import inserir_credito
+from maquina_cafe.domain.credit import devolver_troco, inserir_credito
 from maquina_cafe.domain.machine import EstadoMaquina
 from maquina_cafe.services.clock import Clock
 from maquina_cafe.services.preparation import atualizar_preparo
@@ -12,6 +12,12 @@ from maquina_cafe.services.unit_of_work import UnitOfWorkFactory
 @dataclass(frozen=True)
 class StatusMaquina:
     estado: EstadoMaquina
+    credito_centavos: int
+
+
+@dataclass(frozen=True)
+class Troco:
+    valor_devolvido_centavos: int
     credito_centavos: int
 
 
@@ -33,3 +39,11 @@ class CreditoService:
         with self._uow_factory() as uow:
             maquina = atualizar_preparo(uow, self._clock.now())
         return StatusMaquina(maquina.estado, maquina.credito_centavos)
+
+    def devolver_troco(self) -> Troco:
+        """RN06: devolve todo o crédito e o zera, numa transação, em qualquer estado."""
+        with self._uow_factory() as uow:
+            maquina = atualizar_preparo(uow, self._clock.now())
+            valor, nova = devolver_troco(maquina)
+            uow.maquina.save(nova)
+        return Troco(valor, nova.credito_centavos)

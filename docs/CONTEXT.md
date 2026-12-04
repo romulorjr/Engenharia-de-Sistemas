@@ -80,7 +80,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P07] Inserir crédito e validar limites (#7):** parte 1 (domínio) em PR #49; parte 2 (`atualizar_preparo` esboço, `CreditoService`, `POST /credito`, `GET /status`) em branch `feature/inserir-credito-rotas`, PR depois da [P05] parte 2. Dona de `GET /status` (decidido em 30/11).
 
-**[P08] Devolver troco (#8):** sem spec.
+**[P08] Devolver troco (#8):** spec e código (domínio, serviço, `POST /troco`) em branch `feature/devolver-troco`, PR depois da [P07] parte 2.
 
 **[P09] Aceitar pedido e debitar atomicamente (#9):** parte 1 (transições, C-10) em PR #50; parte 2 (domínio do pedido, C-11) em branch `feature/aceitar-pedido-dominio`, PR depois de #48, #49 e #50; parte 3 (migração `0003`, `PedidoService`, `POST /pedidos`) depois da [P05] e da [P07] partes 2.
 
