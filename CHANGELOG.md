@@ -124,6 +124,9 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - README, steering e CONTEXT informam que a ativação dos hooks do Kiro não foi verificada e que testes e análise estática devem ser executados à mão até a verificação (#1).
 - Critérios de aceite de #4, #5, #7, #11, #17, #21 e #22 atualizados no plano (#1).
 
+### Fixed
+- CI de `main` vermelha desde 04/12: o `opentelemetry-api` 1.46.0, dependência indireta do FastAPI, quebra o FastAPI 0.165.0 em toda requisição. `pyproject.toml` limita a `opentelemetry-api<1.46`; adendo de 04/12 no ADR 0006.
+
 ### Removed
 - Arquivos `.gitkeep` de `src/maquina_cafe/*` e `tests/*`, substituídos por código (#2).
 - Branch `develop`, abandonada; preservada como a tag `archive/develop` (ce5eca4, já contida em `main`) (#1).
