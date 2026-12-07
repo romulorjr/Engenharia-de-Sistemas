@@ -129,21 +129,18 @@ Ordem e dependências completas na issue [#53](https://github.com/romulorjr/Enge
 7. Grupo: preencher [checkpoint-18-11.md](checkpoint-18-11.md); coleção Postman (#21), documento de caixa-preta (#20), vídeo (#35).
 
 ## Roteiro do Vídeo
-Roteiro detalhado, com tempos, comandos e as requisições exatas: [docs/video/roteiro.md](video/roteiro.md) (#35). O PDF pede de 10 a 15 minutos "mostrando o código, a execução dos testes e as chamadas"; uma pessoa só pode gravar e narrar. Gravar depois que as 21 PRs da fila B estiverem em `main` com a CI verde, a partir de um clone limpo e de um banco novo.
+Roteiro completo, com arquivos, comandos, requisições, respostas esperadas e falas: [docs/video/roteiro.md](video/roteiro.md) (#35). O PDF pede de 10 a 15 minutos "mostrando o código, a execução dos testes e as chamadas". Decisão de 04/12: os cinco integrantes apresentam, em 14 min 30 s. Gravar depois que a fila da issue #53 estiver em `main` com a CI verde, a partir de um clone limpo e de um banco novo; os blocos 5 a 7 numa só chamada, na mesma máquina.
 
-O que o vídeo precisa mostrar, em cerca de 13 minutos:
-- **Abertura (1 min):** o problema do PDF (cinco bebidas, seis reservatórios, crédito, quatro estados, operador), a equipe e a stack: Python 3.12, FastAPI, SQLite com SQLAlchemy e Alembic.
-- **Arquitetura (2 min):** as camadas `api/` → `services/` → `domain/` → `persistence/` e o diagrama de [arquitetura.md](arquitetura.md); rota fina, regra no domínio, transação no serviço; Repository e Unidade de Trabalho (ADR 0002); tabela de transições de estado (ADR 0008); `tests/unit/test_architecture.py` falha se uma camada importar o que não pode.
-- **Uma regra no código e o teste que a prova (1 min):** `aceitar_pedido` em `domain/order.py` (estado → crédito → estoque) e `test_accept_order_pdf_example` (R$ 10,00, cappuccino com 2 açúcares, sobra R$ 3,50).
-- **Testes e cobertura (1,5 min):** `pytest` com cobertura no terminal. Com o código completo: 674 testes e 100% de linhas e ramos (a CI exige 75%). Conferir o número no run de `main` do commit gravado.
-- **Análise estática (0,5 min):** Ruff (lint e formatação) e Radon (complexidade e manutenibilidade, limites em `scripts/ci/radon_gate.py`); relatório de qualidade (E03) em [quality-report.md](quality-report.md).
-- **Fluxo do cliente (3,5 min), no Swagger (`/docs`) ou em `/demo/`:** cardápio; crédito de R$ 10,00 e um valor recusado (400); cappuccino com 2 açúcares; outro pedido durante o preparo (409); CONCLUIDO depois de 12 s; crédito insuficiente (402); troco de R$ 3,50; um cancelamento.
-- **Fluxo do operador (2 min):** rota sem token (401); login; estoque com alerta de nível baixo; manutenção; reabastecimento acima da capacidade (422); limpeza; alteração de preço; relatório por período.
-- **Persistência (0,5 min):** parar e subir a API de novo; crédito, estado e estoque continuam iguais.
-- **CI e processo (1 min):** o run verde do GitHub Actions (`testes-e-analise`: lint, formatação, testes com cobertura, Radon, wheel e fumaça) do commit gravado; o ruleset de `main` (1 aprovação e CI obrigatórias); PRs de até 400 linhas revisados por um integrante; a issue #53. O projeto não tem implantação automática (CD): a entrega é o repositório.
-- **Contribuições (0,5 min):** quem revisou e testou cada parte ([contributions.md](contributions.md) e `docs/contribuicoes/`) e como os agentes de IA (Kiro e Claude) foram usados.
-- **Quem narra:** uma pessoa pode gravar tudo. Se o grupo dividir, cada integrante apresenta a parte que revisou, que é a mesma que vai na declaração (E06).
-- **Depois de gravar:** link que abra sem login, hash do commit e run da CI no README e no [checklist de entrega](entrega/checklist.md); quem gravou e editou em [contributions.md](contributions.md).
+| Tempo | Quem | Conteúdo |
+|---|---|---|
+| 0:00–1:30 | Rômulo | Abertura: problema, equipe, stack |
+| 1:30–3:00 | Pedro | Arquitetura: camadas, Repository, Unidade de Trabalho, tabela de estados |
+| 3:00–4:30 | Bruno | `aceitar_pedido` e o teste do exemplo do PDF; reversão da transação |
+| 4:30–6:00 | Rodrigo | 674 testes (397 unitários, 277 de integração), 100% de linhas e ramos; Ruff, Radon, relatório de qualidade |
+| 6:00–9:30 | Thales | Cliente no Swagger e em `/demo/`: 400, 409, conclusão, 402, troco, cancelamento |
+| 9:30–11:30 | Pedro | Operador: 401, login, alerta, 409 fora da manutenção, manutenção, 422, limpeza, preço, relatório |
+| 11:30–13:00 | Rodrigo | Reinício sem perda de dados, CI, E01 e E02 |
+| 13:00–14:30 | Rômulo | Uso de agentes de IA, rastreabilidade, encerramento |
 
 ## Decisões
 | Data | Decisão | Registro |
@@ -215,6 +212,7 @@ O que o vídeo precisa mostrar, em cerca de 13 minutos:
 | 01/12/2026 | `ERRO_HTTP` aprovado: status HTTP de erro lançado pelo framework que não seja 404 nem 405 mantém o status e os cabeçalhos e responde `{"erro": "ERRO_HTTP", "mensagem": "Não foi possível atender à requisição."}`. Já estava implementado e testado desde a #18 (`test_other_http_errors_keep_status_and_headers`); só a documentação mudou | decisão do responsável; #18 |
 | 01/12/2026 | Fase de revisão: o código de RN01–RN12 e das 14 rotas está pronto. Pedro, Bruno, Rodrigo e Thales revisam, testam localmente e aprovam; o agente Kiro abre a fila B em lotes de 5 a partir da base da pilha, atualiza cada PR com `main` e corrige a CI; o agente Claude, de um integrante, ajuda nas revisões e na documentação e mantém o E03 | decisão do responsável; [contribuições](contributions.md#fase-de-revisão-e-validação-desde-01122026), #53 |
 | 03/12/2026 | Rodrigo entra no rodízio de revisão; integrantes aprovam mas não clicam em merge (quem mescla é o responsável ou o agente Kiro); PR empilhado leva o aviso "⚠️ DO NOT MERGE" no topo; a matriz de rastreabilidade cita o PR de cada parte mesclada; número de testes para documentos, vídeo e declarações: o do produto completo (674 em 03/12) | decisão do responsável; [contribuições](contributions.md) |
+| 04/12/2026 | Número oficial de testes: 674 (397 unitários, 277 de integração), 100% de linhas e 100% de ramos. Vídeo dividido entre os cinco integrantes, em 14 min 30 s, nos blocos de [docs/video/roteiro.md](video/roteiro.md) | decisão do responsável; #35 |
 
 **Decisões pendentes (aguardando o responsável)**
 1. Distribuição das issues entre os cinco integrantes.
