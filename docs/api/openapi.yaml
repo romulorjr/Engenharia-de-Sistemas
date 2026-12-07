@@ -6,7 +6,7 @@
 #
 # Extensões:
 #   x-status: planned      rota ainda não está em main;
-#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5; GET /status e POST /credito, #7);
+#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5; GET /status e POST /credito, #7; POST /troco, #8);
 #                          muda para implemented no PR que a implementa.
 #   x-issue: "#n"          issue dona da rota.
 #   x-spec: caminho        spec com o design; ausente = rota ainda sem spec,
@@ -138,13 +138,13 @@ paths:
     post:
       tags: [cliente]
       operationId: devolverTroco
-      x-status: planned
+      x-status: implemented
       x-issue: "#8"
+      x-spec: .kiro/specs/8-devolver-troco/design.md
       summary: Devolve todo o crédito restante
       description: >-
         Devolve todo o saldo e o zera, em qualquer estado (RN06); sem erro
-        de estado (ADR 0003). Formato do exemplo 7 do PDF; confirmado na
-        spec da #8.
+        de estado (ADR 0003). Formato do exemplo 7 do PDF.
       responses:
         "200":
           description: Troco devolvido.

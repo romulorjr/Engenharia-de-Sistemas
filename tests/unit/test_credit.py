@@ -8,6 +8,7 @@ from maquina_cafe.domain.credit import (
     DENOMINACOES_CENTAVOS,
     LIMITE_CREDITO_CENTAVOS,
     MENSAGEM_DENOMINACAO,
+    devolver_troco,
     inserir_credito,
 )
 from maquina_cafe.domain.errors import (
@@ -75,3 +76,10 @@ def test_credit_check_order():
         inserir_credito(com(0, EstadoMaquina.PREPARANDO), 25)
     with pytest.raises(MaquinaEmManutencaoError):
         inserir_credito(com(5000, EstadoMaquina.MANUTENCAO), 2000)
+
+
+@pytest.mark.parametrize("estado", list(EstadoMaquina))
+def test_devolver_troco_in_any_state(estado):
+    """RN06: em qualquer estado, devolve o crédito e zera; estado e contador iguais."""
+    maquina = replace(com(350, estado), preparos_desde_limpeza=7)
+    assert devolver_troco(maquina) == (350, replace(maquina, credito_centavos=0))
