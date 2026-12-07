@@ -59,6 +59,13 @@ O aviso de classe C mostra a tendência antes de o código chegar a D. Se a CI f
 | Meta de cobertura acima de 75% imposta na CI | O PDF pede 75%; uma meta maior pode ser buscada sem bloquear merges |
 | Testes de mutação | Úteis, mas fora do prazo de 09/12 |
 
+## Adendo de 04/12/2026 — teto para uma dependência indireta
+**Contexto.** Em 04/12 o pip passou a resolver `opentelemetry-api` 1.46.0, que o FastAPI 0.165.0 usa por baixo. A versão nova mudou a assinatura de `get_logger`, e toda requisição à aplicação falhou com `TypeError` dentro de `fastapi/telemetry/_asgi.py`. A CI de `main` ficou vermelha no merge do #59 ([run 47395212462](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/47395212462): 89 falhas, 8 erros e a fumaça falhou). O `pip-freeze.txt` do run verde anterior mostrava 1.45.3; o código do projeto não mudou.
+
+**Decisão.** `pyproject.toml` ganha `opentelemetry-api<1.46` nas dependências, com o motivo em comentário. É a única dependência indireta com limite; as outras continuam resolvidas pelo pip. Tirar o teto quando sair um FastAPI compatível com a 1.46, e fixar então a versão nova do FastAPI.
+
+**Alternativa rejeitada.** Trocar a versão do FastAPI agora: mudaria a dependência principal da API na última semana, sem ganho para as regras do PDF.
+
 ## Referências
 - [pytest](https://docs.pytest.org/), [pytest-cov](https://pytest-cov.readthedocs.io/), [coverage.py: medição de ramos](https://coverage.readthedocs.io/en/latest/branch.html)
 - [FastAPI: testes](https://fastapi.tiangolo.com/tutorial/testing/)

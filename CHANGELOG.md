@@ -80,6 +80,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 ### Changed
 - `ERRO_HTTP` deixa de ser proposta: aprovado pelo responsável em 01/12 (README, design da #18, CONTEXT); o código e o teste não mudam (#18).
 - `docs/contributions.md`: papéis da fase de revisão (Pedro, Bruno, Rodrigo e Thales revisam, testam e aprovam, sem clicar em merge; agentes abrem PRs, atualizam branches e documentam), uso do segundo agente e revisores de #32 a #56 no registro de mudanças; CONTEXT com os próximos passos dessa fase, a seção "Roteiro do Vídeo" e 674 testes com o código completo; matriz com o estado das entregas e das issues já fechadas (#23, #35).
+- Roteiro do vídeo dividido entre os cinco integrantes, em 14 min 30 s (`docs/video/roteiro.md`): para cada bloco, os arquivos na tela, os comandos e as requisições com as respostas esperadas (ensaiadas em 04/12 com o código completo) e o que dizer; plano B e preparação da máquina da demonstração; resumo na seção "Roteiro do Vídeo" do CONTEXT (#35).
 - Decisões do responsável de 30/11 registradas: `GET /status` na #7, `GET /pedidos/{id}` na #10, instantes com −03:00 e segundos, `services/preparation.py`, interface web (#33) no produto final; specs da onda 2 aprovadas e ADR 0008 aceito (CONTEXT, specs, contratos, OpenAPI, plano, índice de ADRs) (#7, #10, #33).
 - Branches passam a usar um resumo do título da issue, sem número (steering, README, plano); steering ganha a seção "Onda 2" sobre kickoff e contratos; CONTEXT registra o plano de execução paralela de 30/11 (#1).
 - `create_app` registra o contrato de erros, a resposta padrão com dinheiro em duas casas e o OpenAPI ajustado (#18).
@@ -125,6 +126,9 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Contas GitHub dos integrantes confirmadas no README e em `docs/contributions.md` (#23).
 - README, steering e CONTEXT informam que a ativação dos hooks do Kiro não foi verificada e que testes e análise estática devem ser executados à mão até a verificação (#1).
 - Critérios de aceite de #4, #5, #7, #11, #17, #21 e #22 atualizados no plano (#1).
+
+### Fixed
+- CI de `main` vermelha desde 04/12: o `opentelemetry-api` 1.46.0, dependência indireta do FastAPI, quebra o FastAPI 0.165.0 em toda requisição. `pyproject.toml` limita a `opentelemetry-api<1.46`; adendo de 04/12 no ADR 0006.
 
 ### Removed
 - Arquivos `.gitkeep` de `src/maquina_cafe/*` e `tests/*`, substituídos por código (#2).
