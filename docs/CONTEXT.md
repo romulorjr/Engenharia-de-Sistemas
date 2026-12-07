@@ -129,7 +129,7 @@ Ordem e dependências completas na issue [#53](https://github.com/romulorjr/Enge
 7. Grupo: preencher [checkpoint-18-11.md](checkpoint-18-11.md); coleção Postman (#21), documento de caixa-preta (#20), vídeo (#35).
 
 ## Roteiro do Vídeo
-Roteiro completo, com arquivos, comandos, requisições, respostas esperadas e falas: [docs/video/roteiro.md](video/roteiro.md) (#35). O PDF pede de 10 a 15 minutos "mostrando o código, a execução dos testes e as chamadas". Decisão de 04/12: os cinco integrantes apresentam, em 14 min 30 s. Gravar depois que a fila da issue #53 estiver em `main` com a CI verde, a partir de um clone limpo e de um banco novo; os blocos 5 a 7 numa só chamada, na mesma máquina.
+Roteiro completo, em formato de teleprompter: [docs/video/roteiro.md](video/roteiro.md) (#35). Começa por um tutorial para rodar a aplicação na gravação (instalação, variáveis, banco zerado, Swagger e `/demo/`); cada bloco tem quem fala e o tempo, o que mostrar na tela (arquivo, linhas, rota, botão) e o texto da fala. O PDF pede de 10 a 15 minutos "mostrando o código, a execução dos testes e as chamadas". Decisão de 04/12: os cinco integrantes apresentam, em 14 min 30 s. Gravar depois que a fila da issue #53 estiver em `main` com a CI verde, a partir de um clone limpo e de um banco novo; os blocos 5 a 7 numa só chamada, na mesma máquina.
 
 | Tempo | Quem | Conteúdo |
 |---|---|---|
