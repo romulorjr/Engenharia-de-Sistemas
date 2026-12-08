@@ -1,4 +1,4 @@
-"""Rotas de pedidos: ``POST /pedidos`` (#9)."""
+"""Rotas de pedidos: ``POST /pedidos`` (#9) e ``GET /pedidos/{id}`` (#10)."""
 
 from typing import Annotated
 
@@ -43,6 +43,15 @@ class PedidoCriadoResponse(ApiModel):
     previsao_termino: str = Field(examples=["2026-11-30T14:00:12-03:00"])
 
 
+class PedidoResponse(ApiModel):
+    id: int
+    produto: str
+    acucar: int
+    status: StatusPedido
+    preco: ReaisSaida
+    previsao_termino: str = Field(examples=["2026-11-30T14:00:12-03:00"])
+
+
 @router.post(
     "/pedidos",
     status_code=status.HTTP_201_CREATED,
@@ -75,5 +84,28 @@ def criar_pedido(dados: PedidoRequest, servico: Servico) -> PedidoCriadoResponse
         status=pedido.status,
         preco=pedido.preco_centavos,
         credito_restante=criado.credito_restante_centavos,
+        previsao_termino=format_instant(pedido.previsao_termino),
+    )
+
+
+@router.get(
+    "/pedidos/{id}",
+    response_model=PedidoResponse,
+    summary="Consulta pedido e seu status",
+    description=(
+        "O status é calculado na consulta: a partir da previsão de término, o pedido aparece "
+        "CONCLUIDO, e a conclusão é contada uma única vez (RN04)."
+    ),
+    responses=error_responses("DADOS_INVALIDOS", "PEDIDO_NAO_ENCONTRADO"),
+)
+def consultar_pedido(id: int, servico: Servico) -> PedidoResponse:
+    consultado = servico.consultar(id)
+    pedido = consultado.pedido
+    return PedidoResponse(
+        id=pedido.id,
+        produto=consultado.produto,
+        acucar=pedido.acucar,
+        status=pedido.status,
+        preco=pedido.preco_centavos,
         previsao_termino=format_instant(pedido.previsao_termino),
     )

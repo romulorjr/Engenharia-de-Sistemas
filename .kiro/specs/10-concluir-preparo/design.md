@@ -107,3 +107,7 @@ Requisito 5 vale para todos: o revisor confere que nenhum teste usa `time.sleep`
 | Alguma operação esquecer de chamar `atualizar_preparo` | Regra no contrato C-07 e no checklist das specs; `test_new_order_after_deadline_is_accepted` e `test_status_after_deadline_is_pronta` falham se `POST /pedidos` ou `GET /status` esquecerem |
 | Rota `GET /pedidos/{id}` sem dona no plano original | Atribuída a esta issue pelo responsável em 30/11/2026 |
 | Relógio do sistema muda para trás | Fora do escopo; a conclusão usa só `agora >= previsao_termino` |
+
+## Desvios da implementação (30/11/2026)
+1. **Fixture `em_preparo`** em `tests/integration/conftest.py`: com o corpo de `atualizar_preparo`, uma máquina PREPARANDO sem pedido EM_PREPARO é inconsistente (`RuntimeError`). Os testes de [P07], [P08] e [P09] que gravavam PREPARANDO direto no banco passam a criar um pedido real.
+2. **`memory_uow` só com máquina, estoque e pedidos**, os repositories que os testes unitários usam; as issues seguintes acrescentam o que precisarem.

@@ -84,7 +84,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P09] Aceitar pedido e debitar atomicamente (#9):** parte 1 (transições) em PR #50; partes 2 (domínio), 3 (migração `0003`, repository) e 4 (`PedidoService.criar`, `POST /pedidos`) em branches, PRs na ordem depois das dependências. O teste com conexões independentes fica na #36.
 
-**[P10] Concluir preparo e controlar estados (#10):** spec em `main` (dona de `GET /pedidos/{id}`, decidido em 30/11); código ainda não iniciado.
+**[P10] Concluir preparo e controlar estados (#10):** código (corpo de `atualizar_preparo`, `GET /pedidos/{id}`) em branch `feature/concluir-preparo`, PR depois da [P09]. RN07 (30ª conclusão) fica na [P15] (#37). Dona de `GET /pedidos/{id}` (decidido em 30/11).
 
 **[P11] Cancelar pedido sem repor ingredientes (#11):** spec em `main`; código ainda não iniciado.
 
