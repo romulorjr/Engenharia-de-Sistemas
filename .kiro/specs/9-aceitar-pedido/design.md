@@ -219,3 +219,9 @@ CREATE UNIQUE INDEX ux_pedido_um_em_preparo ON pedido (status) WHERE status = 'E
 | Depende de [P05] (preço, `0002`), [P07] (guarda, esboço de C-07) e [P12] parte 2 (C-12) | Código contra contrato; ordem de merge [P05] → [P07] → [P09] |
 | Dois PRs acrescentando atributos à unidade de trabalho ([P05], [P09]) | A [P09] atualiza a branch depois da [P05]; conflito de uma linha |
 | A tabela de estados não cobre um caso do PDF | ADR 0008 lista as sete transições a partir das regras RN04, RN05, RN07, RN08; revisão da [P10], [P11] e [P13] confere |
+
+## Desvios da implementação (30/11/2026)
+1. **Quatro partes** (limite de 400 linhas): transições (PR #50), domínio do pedido, migração e repository, serviço e rota.
+2. **`PedidoRepository` em `services/unit_of_work.py`**, junto das outras interfaces (como `PrecoRepository`, [P05]); contrato C-11 ajustado sem mudar assinaturas.
+3. **Funções `para_banco` e `do_banco`** em `persistence/orders.py` convertem os instantes; o banco guarda UTC sem fuso.
+4. **Testes a mais:** `test_only_one_order_in_preparation`, `test_order_ids_are_not_reused`, `test_order_times_require_timezone`, `test_timestamp_conversion_round_trip`. Os auxiliares de teste que listam tabelas ignoram `sqlite_sequence`, criada pelo `AUTOINCREMENT`.
