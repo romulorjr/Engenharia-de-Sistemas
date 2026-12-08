@@ -1,0 +1,79 @@
+"""Rotas de pedidos: ``POST /pedidos`` (#9)."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, status
+from pydantic import Field, StrictInt
+
+from maquina_cafe.api.dependencies import get_clock, get_unit_of_work_factory
+from maquina_cafe.api.errors import error_responses
+from maquina_cafe.api.money import ReaisSaida
+from maquina_cafe.api.schemas import ApiModel
+from maquina_cafe.api.time import format_instant
+from maquina_cafe.domain.order import StatusPedido
+from maquina_cafe.services.clock import Clock
+from maquina_cafe.services.orders import PedidoService
+from maquina_cafe.services.unit_of_work import UnitOfWorkFactory
+
+router = APIRouter(tags=["cliente"])
+
+
+def get_pedido_service(
+    fabrica: Annotated[UnitOfWorkFactory, Depends(get_unit_of_work_factory)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> PedidoService:
+    return PedidoService(fabrica, clock)
+
+
+Servico = Annotated[PedidoService, Depends(get_pedido_service)]
+
+
+class PedidoRequest(ApiModel):
+    produto_id: StrictInt = Field(examples=[4])
+    acucar: StrictInt = Field(ge=0, le=3, description="Porções de 5 g, sem custo.", examples=[2])
+
+
+class PedidoCriadoResponse(ApiModel):
+    id: int
+    produto: str
+    acucar: int
+    status: StatusPedido
+    preco: ReaisSaida
+    credito_restante: ReaisSaida
+    previsao_termino: str = Field(examples=["2026-11-30T14:00:12-03:00"])
+
+
+@router.post(
+    "/pedidos",
+    status_code=status.HTTP_201_CREATED,
+    response_model=PedidoCriadoResponse,
+    summary="Cria pedido (produto e porções de açúcar)",
+    description=(
+        "Aceita só com a máquina PRONTA, crédito que cubra o preço e estoque de todos os "
+        "ingredientes, do açúcar escolhido (5 g por porção) e de 1 copo (RN02). Preço e "
+        "ingredientes saem na mesma transação; o pedido nasce EM_PREPARO e a máquina passa "
+        "a PREPARANDO (RN03, RN04). Ordem das verificações: formato e açúcar (400), bebida "
+        "(404), estado (409/503), crédito (402), estoque (409)."
+    ),
+    responses=error_responses(
+        "DADOS_INVALIDOS",
+        "PRODUTO_NAO_ENCONTRADO",
+        "MAQUINA_OCUPADA",
+        "MAQUINA_EM_MANUTENCAO",
+        "LIMPEZA_PENDENTE",
+        "CREDITO_INSUFICIENTE",
+        "ESTOQUE_INSUFICIENTE",
+    ),
+)
+def criar_pedido(dados: PedidoRequest, servico: Servico) -> PedidoCriadoResponse:
+    criado = servico.criar(dados.produto_id, dados.acucar)
+    pedido = criado.pedido
+    return PedidoCriadoResponse(
+        id=pedido.id,
+        produto=criado.produto,
+        acucar=pedido.acucar,
+        status=pedido.status,
+        preco=pedido.preco_centavos,
+        credito_restante=criado.credito_restante_centavos,
+        previsao_termino=format_instant(pedido.previsao_termino),
+    )
