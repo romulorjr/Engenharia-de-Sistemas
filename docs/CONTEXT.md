@@ -59,7 +59,7 @@ Relatório de estado produzido em 25/11/2026; número de testes atualizado em 03
 | Testes e cobertura ≥ 75% | 219 testes na CI do PR #32, cobertura 100% do código atual (aplicação base, erros e dinheiro) |
 | Análise estática com métricas | Ruff e Radon na CI com limites; relatório em [quality-report.md](quality-report.md) |
 | Padrões de projeto e diagrama | Repository e unidade de trabalho decididos (ADR 0002); diagrama do implementado em [arquitetura](arquitetura.md); controle de estados por tabela de transições proposto no ADR 0008 (PR #42) |
-| E01 README | Instruções de execução, testes e análise estática; comandos de Windows não executados por um integrante |
+| E01 README | Instruções de execução, testes e análise estática; comandos de Windows executados por Bruno em 08/12/2026 (Windows 11, pasta limpa, sem erros) |
 | E02 API + documentação | Aplicação base com Swagger; sem endpoints do PDF; contrato das 14 rotas em rascunho (PR #44) |
 | E03 relatório de qualidade | Duas medições reais em [quality-report.md](quality-report.md) |
 | E04 documento de projeto | Primeiro rascunho completo em `docs/documento-de-projeto.md` (PR #44) |
@@ -125,7 +125,7 @@ Ordem e dependências completas na issue [#53](https://github.com/romulorjr/Enge
 3. Agente Claude: relatório de qualidade (E03) e a própria nota de uso.
 4. Cada integrante: entender o código que revisou, para o vídeo (#35) e a declaração (E06).
 5. Cada integrante: preencher a própria página em `docs/contribuicoes/`.
-6. Integrante com Windows: executar os comandos de PowerShell do README.
+6. Feito em 08/12/2026: comandos de PowerShell do README executados por Bruno (#24).
 7. Grupo: preencher [checkpoint-18-11.md](checkpoint-18-11.md); coleção Postman (#21), documento de caixa-preta (#20), vídeo (#35).
 
 ## Roteiro do Vídeo

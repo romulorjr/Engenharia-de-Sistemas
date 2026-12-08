@@ -77,6 +77,7 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Seção "Como executar" em `docs/configuracao-github.md`, com pré-requisitos (GitHub CLI com papel Admin, PowerShell 7) e comandos (#27).
 
 ### Changed
+- `README`: comandos de Windows (PowerShell) verificados por um integrante em pasta limpa, no Windows 11 com Python 3.12.7 (#24).
 - `ERRO_HTTP` deixa de ser proposta: aprovado pelo responsável em 01/12 (README, design da #18, CONTEXT); o código e o teste não mudam (#18).
 - `docs/contributions.md`: papéis da fase de revisão (Pedro, Bruno, Rodrigo e Thales revisam, testam e aprovam, sem clicar em merge; agentes abrem PRs, atualizam branches e documentam), uso do segundo agente e revisores de #32 a #56 no registro de mudanças; CONTEXT com os próximos passos dessa fase, a seção "Roteiro do Vídeo" e 674 testes com o código completo; matriz com o estado das entregas e das issues já fechadas (#23, #35).
 - Roteiro do vídeo dividido entre os cinco integrantes, em 14 min 30 s (`docs/video/roteiro.md`): para cada bloco, os arquivos na tela, os comandos e as requisições com as respostas esperadas (ensaiadas em 04/12 com o código completo) e o que dizer; plano B e preparação da máquina da demonstração; resumo na seção "Roteiro do Vídeo" do CONTEXT (#35).
