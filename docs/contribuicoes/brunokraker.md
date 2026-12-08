@@ -34,14 +34,15 @@ a regra de aceitação do pedido (RN02, RN03) e os testes que a provam.
 | [#66](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/66) | 08/12/2026 | Comentário | 582 testes; transições da RN08 conferidas no Swagger (200, 409, 503, 401) |
 
 ### Outras contribuições
-Specs, ADRs, relatório de qualidade, documento de projeto, vídeo, testes manuais (por exemplo, os comandos de Windows do README).
-
+| Contribuição | Link |
+|---|---|
+| Teste manual da API no Swagger, no Windows, durante as revisões | PRs #68, #63 e #66 acima |
+| Bloco 3 do vídeo | <link do vídeo> |
 
 ## Uso de agente de IA
 Usei o Claude para analisar o repositório e o enunciado, entender a organização do projeto e o
 fluxo de revisão no GitHub, e como guia durante as revisões. Os testes, as chamadas no Swagger e a
 leitura do código foram feitos por mim; as aprovações e os comentários refletem o que eu verifiquei.
-([contribuições](../contributions.md#uso-de-agente-de-ia))._
 
 ## Como conferir
 ```bash
