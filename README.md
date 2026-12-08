@@ -191,7 +191,7 @@ Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planeja
 | GET | `/operador/estoque` | Estoque e alertas | planejada |
 | POST | `/operador/estoque/reabastecer` | Repor insumo em manutenção | planejada |
 | PUT | `/operador/produtos/{id}/preco` | Alterar preço | planejada |
-| POST | `/operador/manutencao` | Entrar/sair da manutenção | planejada |
+| POST | `/operador/manutencao` | Entrar/sair da manutenção (`{"acao": "ENTRAR"}` ou `"SAIR"`) | implementada (#13) |
 | POST | `/operador/limpeza` | Registrar limpeza | planejada |
 | GET | `/operador/relatorio?from=...&to=...` | Vendas e faturamento por período; `from` e `to` obrigatórios, ISO 8601 (`2026-11-01T00:00:00`), inclusivos; sem fuso = UTC−03:00, `Z` e deslocamentos aceitos | planejada |
 
