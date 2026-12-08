@@ -17,12 +17,12 @@ a regra de aceitação do pedido (RN02, RN03) e os testes que a provam.
 ### Issues de que fui responsável
 | Issue (título no GitHub) | O que entreguei | PR |
 |---|---|---|
-| [P24] Auditar e entregar os sete artefatos (#24), parte Windows | Verificação do README no Windows | #<número> |
+| [P24] Auditar e entregar os sete artefatos (#24), parte Windows | Verificação do README no Windows | [#72](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/72)|
 
 ### PRs de que fui autor
 | PR | Arquivos ou módulos principais | Testes que escrevi |
 |---|---|---|
-| #<número do PR> | `README.md` | nenhum (documentação) |
+| [#72](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/72) | `README.md`, `docs/CONTEXT.md`, `CHANGELOG.md` | nenhum (documentação) |
 | #<número do PR> | `docs/contribuicoes/brunokraker.md` | nenhum (documentação) |
 
 ### Revisões que fiz
