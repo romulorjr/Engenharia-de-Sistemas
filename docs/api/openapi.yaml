@@ -6,7 +6,7 @@
 #
 # Extensões:
 #   x-status: planned      rota ainda não está em main;
-#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5; GET /status e POST /credito, #7; POST /troco, #8; POST /pedidos, #9; GET /pedidos/{id}, #10);
+#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5; GET /status e POST /credito, #7; POST /troco, #8; POST /pedidos, #9; GET /pedidos/{id}, #10; POST /pedidos/{id}/cancelar, #11);
 #                          muda para implemented no PR que a implementa.
 #   x-issue: "#n"          issue dona da rota.
 #   x-spec: caminho        spec com o design; ausente = rota ainda sem spec,
@@ -255,7 +255,7 @@ paths:
     post:
       tags: [cliente]
       operationId: cancelarPedido
-      x-status: planned
+      x-status: implemented
       x-issue: "#11"
       x-spec: .kiro/specs/11-cancelar-pedido/design.md
       summary: Cancela pedido em preparo
