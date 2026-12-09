@@ -6,7 +6,7 @@
 #
 # Extensões:
 #   x-status: planned      rota ainda não está em main;
-#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5; GET /status e POST /credito, #7; POST /troco, #8);
+#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5; GET /status e POST /credito, #7; POST /troco, #8; POST /pedidos, #9; GET /pedidos/{id}, #10; POST /pedidos/{id}/cancelar, #11; POST /operador/manutencao, #13; GET /operador/estoque, #6);
 #                          muda para implemented no PR que a implementa.
 #   x-issue: "#n"          issue dona da rota.
 #   x-spec: caminho        spec com o design; ausente = rota ainda sem spec,
@@ -157,7 +157,7 @@ paths:
     post:
       tags: [cliente]
       operationId: criarPedido
-      x-status: planned
+      x-status: implemented
       x-issue: "#9"
       x-spec: .kiro/specs/9-aceitar-pedido/design.md
       summary: Cria pedido (produto e porções de açúcar)
@@ -223,7 +223,7 @@ paths:
     get:
       tags: [cliente]
       operationId: consultarPedido
-      x-status: planned
+      x-status: implemented
       x-issue: "#10"
       x-spec: .kiro/specs/10-concluir-preparo/design.md
       summary: Consulta pedido e seu status
@@ -255,7 +255,7 @@ paths:
     post:
       tags: [cliente]
       operationId: cancelarPedido
-      x-status: planned
+      x-status: implemented
       x-issue: "#11"
       x-spec: .kiro/specs/11-cancelar-pedido/design.md
       summary: Cancela pedido em preparo
@@ -326,13 +326,14 @@ paths:
     get:
       tags: [operador]
       operationId: consultarEstoque
-      x-status: planned
+      x-status: implemented
       x-issue: "#6"
+      x-spec: .kiro/specs/6-consultar-estoque/design.md
       summary: Níveis de cada reservatório e alertas de nível baixo
       description: >-
         `nivelBaixo` é verdadeiro só estritamente abaixo do limiar do EST01
         (água 400 ml, café 100 g, leite 200 ml, chocolate 80 g, açúcar 60 g,
-        copos 10). Formato do exemplo 9 do PDF; confirmado na spec da #6.
+        copos 10). Formato do exemplo 9 do PDF.
       security:
         - bearerAuth: []
       responses:
@@ -443,7 +444,7 @@ paths:
     post:
       tags: [operador]
       operationId: manutencao
-      x-status: planned
+      x-status: implemented
       x-issue: "#13"
       x-spec: .kiro/specs/13-manutencao/design.md
       summary: Entra ou sai do modo de manutenção

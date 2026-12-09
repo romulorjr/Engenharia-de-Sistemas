@@ -76,21 +76,21 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P05] Implementar cardápio e disponibilidade (#5):** parte 1 (domínio) em PR #48; parte 2 (`0002`, `uow.precos`, `GET /produtos`) em PR, depois da [P04] parte 3b, da [P12] parte 2 e do #48.
 
-**[P06] Consultar estoque e alertas (#6):** sem spec.
+**[P06] Consultar estoque e alertas (#6):** revisada no [#67](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/67) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73) (consolidação do lote 2).
 
 **[P07] Inserir crédito e validar limites (#7):** parte 1 (domínio) em PR #49; parte 2 (`atualizar_preparo` esboço, `CreditoService`, `POST /credito`, `GET /status`) em branch `feature/inserir-credito-rotas`, PR depois da [P05] parte 2. Dona de `GET /status` (decidido em 30/11).
 
 **[P08] Devolver troco (#8):** spec e código (domínio, serviço, `POST /troco`) em branch `feature/devolver-troco`, PR depois da [P07] parte 2.
 
-**[P09] Aceitar pedido e debitar atomicamente (#9):** parte 1 (transições) em PR #50; parte 2 (domínio do pedido) e parte 3 (migração `0003`, repository) em branches; parte 4 (`PedidoService.criar`, `POST /pedidos`) a seguir.
+**[P09] Aceitar pedido e debitar atomicamente (#9):** partes 1 a 3 em `main` (#50, #61, #68); parte 4 (`PedidoService.criar`, `POST /pedidos`) revisada no [#63](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/63) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73). O teste com conexões independentes é a #36.
 
-**[P10] Concluir preparo e controlar estados (#10):** spec em `main` (dona de `GET /pedidos/{id}`, decidido em 30/11); código ainda não iniciado.
+**[P10] Concluir preparo e controlar estados (#10):** revisada no [#64](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/64) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73). RN07 (30ª conclusão) fica na [P15] (#37).
 
-**[P11] Cancelar pedido sem repor ingredientes (#11):** spec em `main`; código ainda não iniciado.
+**[P11] Cancelar pedido sem repor ingredientes (#11):** revisada no [#65](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/65) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73).
 
 **[P12] Autenticar e autorizar operador (#12):** parte 1 em `main` ([#40](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/40)); parte 2 (login, `require_operator`) em PR [#46](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/46).
 
-**[P13] Entrar e sair da manutenção (#13):** spec em `main`; código ainda não iniciado.
+**[P13] Entrar e sair da manutenção (#13):** revisada no [#66](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/66) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73).
 
 **[P14] Reabastecer reservatórios (#14):** spec (rascunho) e parte 1 (domínio: `reabastecer`) em PR; parte 2 (`POST /operador/estoque/reabastecer`) depois da [P06] e da [P13].
 
@@ -213,6 +213,7 @@ Roteiro completo, em formato de teleprompter: [docs/video/roteiro.md](video/rote
 | 01/12/2026 | Fase de revisão: o código de RN01–RN12 e das 14 rotas está pronto. Pedro, Bruno, Rodrigo e Thales revisam, testam localmente e aprovam; o agente Kiro abre a fila B em lotes de 5 a partir da base da pilha, atualiza cada PR com `main` e corrige a CI; o agente Claude, de um integrante, ajuda nas revisões e na documentação e mantém o E03 | decisão do responsável; [contribuições](contributions.md#fase-de-revisão-e-validação-desde-01122026), #53 |
 | 03/12/2026 | Rodrigo entra no rodízio de revisão; integrantes aprovam mas não clicam em merge (quem mescla é o responsável ou o agente Kiro); PR empilhado leva o aviso "⚠️ DO NOT MERGE" no topo; a matriz de rastreabilidade cita o PR de cada parte mesclada; número de testes para documentos, vídeo e declarações: o do produto completo (674 em 03/12) | decisão do responsável; [contribuições](contributions.md) |
 | 04/12/2026 | Número oficial de testes: 674 (397 unitários, 277 de integração), 100% de linhas e 100% de ramos. Vídeo dividido entre os cinco integrantes, em 14 min 30 s, nos blocos de [docs/video/roteiro.md](video/roteiro.md) | decisão do responsável; #35 |
+| 09/12/2026 | Os PRs #63 a #67 foram mesclados em 08/12 nas bases empilhadas, não em `main`. O conteúdo, já revisado e aprovado, entra em `main` num PR só ([#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73)), acima do limite de 400 linhas por decisão do responsável. Os PRs restantes (lotes 3 a 5) passam a ter base `main`, com o aviso "DO NOT MERGE" e a ordem de merge na issue #53 | decisão do responsável; #53 |
 
 **Decisões pendentes (aguardando o responsável)**
 1. Distribuição das issues entre os cinco integrantes.
