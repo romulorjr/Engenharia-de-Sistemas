@@ -70,4 +70,4 @@ def test_cleaning_errors(client, auth_headers, uow_factory, com_token):
 def test_openapi_documents_cleaning(client):
     operacao = client.get("/openapi.json").json()["paths"][LIMPEZA]["post"]
     assert {"200", "401", "409"} <= set(operacao["responses"])
-    assert operacao["security"] == [{"HTTPBearer": []}]
+    assert operacao["security"] == [{"bearerAuth": []}]

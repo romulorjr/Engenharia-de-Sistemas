@@ -100,15 +100,15 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P17] Consultar relatório por período (#17):** spec e código (`gerar_relatorio`, `parse_instant`, `GET /operador/relatorio`) em branch `feature/relatorio-periodo`, PR depois da [P16].
 
-**[P19] Validar persistência e recuperação (#19):** sem spec.
+**[P19] Validar persistência e recuperação (#19):** spec e testes de reinício em branch `test/persistencia-recuperacao`, PR depois da [P17] e do #36. Sem mudança de código de produção.
 
-**Testar pedidos concorrentes com conexões independentes (#36):** bloqueada até a [P09].
+**Testar pedidos concorrentes com conexões independentes (#36):** teste em branch `test/pedidos-concorrentes`, PR depois da [P09]; falha se o `BEGIN IMMEDIATE` for trocado por `BEGIN` (verificado em 30/11).
 
-**[P20] Consolidar testes de caixa-preta e relatório de qualidade (#20):** relatório de qualidade atualizado a cada PR; documento de caixa-preta ainda não iniciado.
+**[P20] Consolidar testes de caixa-preta e relatório de qualidade (#20):** documento de caixa-preta (`docs/testes/caixa-preta.md`) e teste de referências em branch `test/caixa-preta-relatorio`, no topo da pilha; o relatório de qualidade recebe uma linha por PR mesclado.
 
-**[P21] Documentar API, arquitetura e padrões (#21):** contrato das 14 rotas em `main` (#44); coleção Postman ainda não iniciada.
+**[P21] Documentar API, arquitetura e padrões (#21):** contrato das 14 rotas em `main` (#44); coleção Postman, `test_openapi_contract` e `test_postman_collection` em branch `docs/openapi-postman`, no topo da pilha.
 
-**Documento de projeto e diagrama (E04) (#34):** rascunho completo em `main` (#44).
+**Documento de projeto e diagrama (E04) (#34):** versão revisada com o código implementado em branch `docs/documento-de-projeto`, no topo da pilha; conferir de novo no commit entregue.
 
 **[P23] Reunir contribuições, declarações e vídeo (#23):** modelos por integrante em `main` (#44); nenhum preenchido.
 

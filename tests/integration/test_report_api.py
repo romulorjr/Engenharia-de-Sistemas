@@ -94,4 +94,4 @@ def test_openapi_documents_report(client):
     assert parametros["to"]["required"]
     assert "pattern" in parametros["from"]["schema"]
     assert {"200", "400", "401"} <= set(operacao["responses"])
-    assert operacao["security"] == [{"HTTPBearer": []}]
+    assert operacao["security"] == [{"bearerAuth": []}]
