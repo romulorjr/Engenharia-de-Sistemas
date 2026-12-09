@@ -98,7 +98,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P16] Alterar preço de bebida (#16):** spec e código (`validar_preco`, `PUT /operador/produtos/{id}/preco`) em branch `feature/alterar-preco`, PR depois da [P15].
 
-**[P17] Consultar relatório por período (#17):** sem spec.
+**[P17] Consultar relatório por período (#17):** spec e código (`gerar_relatorio`, `parse_instant`, `GET /operador/relatorio`) em branch `feature/relatorio-periodo`, PR depois da [P16].
 
 **[P19] Validar persistência e recuperação (#19):** sem spec.
 
