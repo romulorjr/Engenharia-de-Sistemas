@@ -19,7 +19,9 @@ ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
 
 def tables(path: Path) -> set[str]:
     with sqlite3.connect(path) as connection:
-        rows = connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+        rows = connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+        )
         return {name for (name,) in rows}
 
 
@@ -46,7 +48,7 @@ def test_migrations_downgrade_and_upgrade(tmp_path):
             found.append(tables(path))
     finally:
         engine.dispose()
-    full = {"alembic_version", "maquina", "reservatorio", "preco"}
+    full = {"alembic_version", "maquina", "reservatorio", "preco", "pedido"}
     assert found == [full, {"alembic_version"}, full]
 
 
@@ -55,7 +57,7 @@ def test_alembic_cli_uses_settings(tmp_path, monkeypatch):
     path = tmp_path / "cli.db"
     monkeypatch.setenv(DATABASE_URL_ENV, f"sqlite:///{path}")
     command.upgrade(Config(str(ALEMBIC_INI)), "head")
-    assert tables(path) == {"alembic_version", "maquina", "reservatorio", "preco"}
+    assert tables(path) == {"alembic_version", "maquina", "reservatorio", "preco", "pedido"}
 
 
 def test_alembic_offline_mode_is_rejected():
