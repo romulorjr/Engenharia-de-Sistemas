@@ -100,7 +100,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P17] Consultar relatório por período (#17):** spec e código (`gerar_relatorio`, `parse_instant`, `GET /operador/relatorio`) em branch `feature/relatorio-periodo`, PR depois da [P16].
 
-**[P19] Validar persistência e recuperação (#19):** sem spec.
+**[P19] Validar persistência e recuperação (#19):** spec e testes de reinício em branch `test/persistencia-recuperacao`, PR depois da [P17] e do #36. Sem mudança de código de produção.
 
 **Testar pedidos concorrentes com conexões independentes (#36):** teste em branch `test/pedidos-concorrentes`, PR depois da [P09]; falha se o `BEGIN IMMEDIATE` for trocado por `BEGIN` (verificado em 30/11).
 
