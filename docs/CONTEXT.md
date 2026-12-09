@@ -92,7 +92,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P13] Entrar e sair da manutenção (#13):** revisada no [#66](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/66) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73).
 
-**[P14] Reabastecer reservatórios (#14):** spec (rascunho) e parte 1 (domínio: `reabastecer`) em PR; parte 2 (`POST /operador/estoque/reabastecer`) depois da [P06] e da [P13].
+**[P14] Reabastecer reservatórios (#14):** spec e parte 1 (domínio) em PR #51; parte 2 (`POST /operador/estoque/reabastecer`) em branch `feature/reabastecer-rota`, PR depois da [P06].
 
 **[P15] Registrar limpeza obrigatória (#15):** sem spec; inclui RN07 desde 30/11 (#37).
 
