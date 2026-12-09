@@ -114,7 +114,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **Vídeo de demonstração (E07) (#35):** roteiro em PR (`docs/video/roteiro.md`); gravação depois de todas as rotas em `main`.
 
-**Interface web de demonstração (#33):** spec (rascunho) em PR; área do cliente e do operador (decisão de 30/11); implementação depois do fluxo do cliente em `main`.
+**Interface web de demonstração (#33):** área do cliente (tarefas 1 e 2) em `feature/interface-cliente`, empilhada sobre o fluxo do cliente ([P11]); roteiro manual do cliente executado em Chrome headless sem divergência. Área do operador (tarefa 3) depois das rotas do operador.
 
 **[P24] Auditar e entregar os sete artefatos (#24):** checklist dos sete artefatos e do ensaio final em PR (`docs/entrega/checklist.md`).
 

@@ -45,6 +45,7 @@ src/maquina_cafe/
   api/schemas.py        ApiModel: snake_case no Python, camelCase no JSON (#12)
   api/time.py           format_instant: instantes com -03:00 e segundos (#12)
   api/routes/           um módulo por recurso; ROUTERS; login.py (POST /operador/login) (#12)
+  api/static/demo/      página de demonstração em /demo/: index.html, app.js, style.css (#33)
   services/clock.py     Clock, SystemClock: relógio injetável (#12)
   domain/errors.py      exceções de domínio (DomainError e subclasses)
   domain/money.py       format_brl para mensagens
@@ -111,7 +112,15 @@ python -m pip install -e ".[dev]"
 uvicorn maquina_cafe.api.app:create_app --factory --reload
 ```
 
-Swagger em <http://127.0.0.1:8000/docs> e OpenAPI em <http://127.0.0.1:8000/openapi.json>. Nesta versão só existem essas rotas.
+Swagger em <http://127.0.0.1:8000/docs> e OpenAPI em <http://127.0.0.1:8000/openapi.json>.
+
+**Demonstração no navegador (#33):** <http://127.0.0.1:8000/demo/>. A página é só um cliente da API: tudo o que ela mostra vem das rotas, e quem aceita ou recusa cada operação é o servidor. Roteiro do exemplo do PDF, com o banco recém-criado:
+1. Inserir R$ 10 → "Crédito atual: R$ 10,00".
+2. Pedir Cappuccino com 2 porções de açúcar → pedido aceito, máquina em PREPARANDO, crédito restante R$ 3,50.
+3. Pedir de novo durante o preparo → "HTTP 409 MAQUINA_OCUPADA".
+4. Esperar cerca de 12 s → o pedido passa a CONCLUIDO sem recarregar a página.
+5. Devolver troco → "Troco devolvido: R$ 3,50".
+6. Inserir R$ 2 e pedir Chocolate quente → "HTTP 402 CREDITO_INSUFICIENTE"; inserir R$ 5, pedir e cancelar → "Valor restituído: R$ 7,00".
 
 **Um único processo.** Execute o uvicorn sem `--workers` (ou com `--workers 1`) e sem `WEB_CONCURRENCY` maior que 1. A API aplica as migrações do banco ao iniciar (#4), e isso supõe um processo só ([ADR 0001, adendo de 29/11](docs/adr/0001-escolha-da-stack.md#adendo-de-29112026--um-único-processo)). A aplicação avisa no log quando `WEB_CONCURRENCY` > 1, mas não consegue detectar `--workers N` na linha de comando.
 
