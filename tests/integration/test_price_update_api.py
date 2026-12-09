@@ -73,4 +73,4 @@ def test_price_update_unknown_drink_and_token(client, auth_headers):
 def test_openapi_documents_price_update(client):
     operacao = client.get("/openapi.json").json()["paths"]["/operador/produtos/{id}/preco"]["put"]
     assert {"200", "400", "401", "404"} <= set(operacao["responses"])
-    assert operacao["security"] == [{"HTTPBearer": []}]
+    assert operacao["security"] == [{"bearerAuth": []}]

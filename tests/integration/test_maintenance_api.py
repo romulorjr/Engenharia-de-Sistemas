@@ -87,4 +87,4 @@ def test_maintenance_validation_errors(client, auth_headers, corpo, motivo):
 def test_openapi_documents_maintenance(client):
     operacao = client.get("/openapi.json").json()["paths"][URL]["post"]
     assert {"200", "400", "401", "409"} <= set(operacao["responses"])
-    assert operacao["security"] == [{"HTTPBearer": []}]
+    assert operacao["security"] == [{"bearerAuth": []}]

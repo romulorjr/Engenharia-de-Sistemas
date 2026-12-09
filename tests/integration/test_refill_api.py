@@ -83,4 +83,4 @@ def test_refill_survives_restart(settings, clock, client, auth_headers, em_manut
 def test_openapi_documents_refill(client):
     operacao = client.get("/openapi.json").json()["paths"][URL]["post"]
     assert {"200", "400", "401", "409", "422"} <= set(operacao["responses"])
-    assert operacao["security"] == [{"HTTPBearer": []}]
+    assert operacao["security"] == [{"bearerAuth": []}]

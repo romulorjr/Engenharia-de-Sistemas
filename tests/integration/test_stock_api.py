@@ -56,4 +56,4 @@ def test_stock_requires_token(client):
 def test_openapi_documents_stock(client):
     operacao = client.get("/openapi.json").json()["paths"][URL]["get"]
     assert {"200", "401"} <= set(operacao["responses"])
-    assert operacao["security"] == [{"HTTPBearer": []}]
+    assert operacao["security"] == [{"bearerAuth": []}]

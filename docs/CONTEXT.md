@@ -106,7 +106,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P20] Consolidar testes de caixa-preta e relatório de qualidade (#20):** relatório de qualidade atualizado a cada PR; documento de caixa-preta ainda não iniciado.
 
-**[P21] Documentar API, arquitetura e padrões (#21):** contrato das 14 rotas em `main` (#44); coleção Postman ainda não iniciada.
+**[P21] Documentar API, arquitetura e padrões (#21):** contrato das 14 rotas em `main` (#44); coleção Postman, `test_openapi_contract` e `test_postman_collection` em branch `docs/openapi-postman`, no topo da pilha.
 
 **Documento de projeto e diagrama (E04) (#34):** rascunho completo em `main` (#44).
 
