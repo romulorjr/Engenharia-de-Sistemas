@@ -14,6 +14,7 @@ from maquina_cafe.services.unit_of_work import UnitOfWorkFactory
 
 bearer = HTTPBearer(
     auto_error=False,
+    scheme_name="bearerAuth",  # mesmo nome de docs/api/openapi.yaml (#21)
     description="Token obtido em POST /operador/login (JWT HS256, 1 hora, ADR 0004).",
 )
 

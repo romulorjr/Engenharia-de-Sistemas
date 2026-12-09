@@ -31,8 +31,11 @@ def test_change_with_zero_credit(client):
     "estado",
     [EstadoMaquina.PREPARANDO, EstadoMaquina.MANUTENCAO, EstadoMaquina.AGUARDANDO_LIMPEZA],
 )
-def test_change_all_states(client, uow_factory, estado):
-    gravar(uow_factory, estado=estado, credito_centavos=500)
+def test_change_all_states(client, uow_factory, em_preparo, estado):
+    if estado is EstadoMaquina.PREPARANDO:
+        em_preparo(credito_restante=500)
+    else:
+        gravar(uow_factory, estado=estado, credito_centavos=500)
     assert client.post("/troco").json() == {"valorDevolvido": 5.0, "credito": 0.0}
     with uow_factory() as uow:
         assert uow.maquina.get().estado is estado

@@ -6,7 +6,10 @@ no exemplo do PDF (``"previsaoTermino": "2026-03-10T14:30:12"``), com o
 deslocamento explícito.
 """
 
+import re
 from datetime import datetime, timedelta, timezone
+
+from pydantic_core import PydanticCustomError
 
 API_TIMEZONE = timezone(timedelta(hours=-3), "America/Sao_Paulo")
 
@@ -16,3 +19,18 @@ def format_instant(instante: datetime) -> str:
     if instante.tzinfo is None:
         raise ValueError("Instantes da API precisam ter fuso.")
     return instante.astimezone(API_TIMEZONE).replace(microsecond=0).isoformat()
+
+
+_INSTANTE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})?")
+
+
+def parse_instant(valor: object) -> datetime:
+    """D-Q6: ISO 8601 com data e hora; sem fuso, America/Sao_Paulo (-03:00); ``Z`` e
+    deslocamentos aceitos. Data sem hora e qualquer outro formato: ``FORMATO_INVALIDO``."""
+    if not isinstance(valor, str) or not _INSTANTE.fullmatch(valor):
+        raise PydanticCustomError("FORMATO_INVALIDO", "Data e hora ISO 8601 esperadas.")
+    try:
+        instante = datetime.fromisoformat(valor)
+    except ValueError:
+        raise PydanticCustomError("FORMATO_INVALIDO", "Data ou hora inexistente.") from None
+    return instante if instante.tzinfo else instante.replace(tzinfo=API_TIMEZONE)

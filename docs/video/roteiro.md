@@ -330,7 +330,7 @@ Rômulo, 13:00–14:30.
 ### O que mostrar na tela (Screen)
 1. A câmera do Rômulo, por 5 segundos. No GitHub, abra `docs/contributions.md` e role pelas seções "Uso de agente de IA" e "Fase de revisão e validação".
 2. Na mesma página, role até "Registro de mudanças".
-3. Aba Pull requests, filtro "Closed". Abra um PR de código (por exemplo, o #63, `POST /pedidos`) e mostre: a descrição, a aprovação de um integrante na aba "Conversation" e o check verde.
+3. Aba Pull requests, filtro "Closed". Abra um PR de código que entrou em `main` (por exemplo, o #58, `GET /produtos`) e mostre: a descrição, a aprovação de um integrante na aba "Conversation" e o check verde.
 4. Abra `docs/rastreabilidade.md` e role pela tabela até as linhas de RN01 a RN12.
 5. Abra a issue #53.
 6. Volte à câmera para a despedida.

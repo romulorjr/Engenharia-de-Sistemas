@@ -95,3 +95,7 @@ A autenticação é verificada antes do corpo: sem token, a resposta é 401 mesm
 |---|---|
 | Depende de [P12] parte 2 (C-06) e de [P10] (corpo de C-07 para o teste de preparo vencido) | Código contra contrato; `test_enter_maintenance_concludes_due_preparation_first` entra quando a [P10] estiver mesclada |
 | Pydantic pode classificar o enum inválido com outro tipo de erro | O mapeamento da #18 manda tipos desconhecidos para `VALOR_INVALIDO`; o teste fixa o resultado |
+
+## Desvios da implementação (30/11/2026)
+1. **`acao` com tipo errado** (`1`) gera `motivo` `VALOR_INVALIDO`, não `TIPO_INVALIDO`: o Pydantic classifica como erro de enum, e o mapeamento da #18 manda tipos não listados para `VALOR_INVALIDO`. O teste fixa esse resultado.
+2. **Nome do esquema de segurança no OpenAPI gerado:** `HTTPBearer` (nome padrão do FastAPI); o contrato escrito à mão usa `bearerAuth`. A comparação dos dois fica na #21.

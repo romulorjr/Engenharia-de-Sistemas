@@ -63,8 +63,9 @@ jobs:
         if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         run: python scripts/ci/radon_gate.py src
 
-      # As migrações precisam estar no pacote instalado, não só no repositório (#4).
-      - name: Pacote (migrações no wheel)
+      # As migrações (#4) e a página de demonstração (#33) precisam estar no pacote
+      # instalado, não só no repositório.
+      - name: Pacote (migrações e demonstração no wheel)
         id: wheel
         if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         run: |
@@ -74,7 +75,11 @@ jobs:
             grep -q "maquina_cafe/persistence/migrations/$f" dist/wheel-contents.txt \
               || { echo "::error::$f ausente do wheel"; exit 1; }
           done
-          echo "Migrações presentes no wheel."
+          for f in index.html app.js style.css; do
+            grep -q "maquina_cafe/api/static/demo/$f" dist/wheel-contents.txt \
+              || { echo "::error::demo/$f ausente do wheel"; exit 1; }
+          done
+          echo "Migrações e página de demonstração presentes no wheel."
 
       - name: Fumaça (uvicorn)
         id: smoke

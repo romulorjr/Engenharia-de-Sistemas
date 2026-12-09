@@ -50,11 +50,14 @@ def test_invalid_transitions_raise(estado, evento, pendente):
         transicionar(estado, evento, limpeza_pendente=pendente)
 
 
-@pytest.mark.parametrize("contador", [1, 29, 30, 31])
-def test_estado_apos_conclusao_returns_pronta(contador):
-    """Onda 2: a conclusão sempre devolve PRONTA; RN07 entra na [P15] (#37)."""
+@pytest.mark.parametrize(
+    ("contador", "destino"),
+    [(1, E.PRONTA), (29, E.PRONTA), (30, E.AGUARDANDO_LIMPEZA), (31, E.AGUARDANDO_LIMPEZA)],
+)
+def test_estado_apos_conclusao_requires_cleaning_at_30(contador, destino):
+    """RN07 (#15, #37): a 30ª conclusão desde a última limpeza leva a AGUARDANDO_LIMPEZA."""
     maquina = replace(MAQUINA_INICIAL, estado=E.PREPARANDO, preparos_desde_limpeza=contador)
-    assert estado_apos_conclusao(maquina) == E.PRONTA
+    assert estado_apos_conclusao(maquina) == destino
 
 
 def test_estado_apos_conclusao_requires_preparing():

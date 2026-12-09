@@ -70,8 +70,11 @@ def test_post_credito_denomination_error(client):
         (EstadoMaquina.AGUARDANDO_LIMPEZA, 503, "LIMPEZA_PENDENTE"),
     ],
 )
-def test_post_credito_state_errors(client, uow_factory, estado, status_http, erro):
-    gravar(uow_factory, estado=estado, credito_centavos=100)
+def test_post_credito_state_errors(client, uow_factory, em_preparo, estado, status_http, erro):
+    if estado is EstadoMaquina.PREPARANDO:
+        em_preparo(credito_restante=100)
+    else:
+        gravar(uow_factory, estado=estado, credito_centavos=100)
     resposta = client.post("/credito", json={"valor": 1.00})
     assert (resposta.status_code, resposta.json()["erro"]) == (status_http, erro)
     assert credito(client) == 1.0

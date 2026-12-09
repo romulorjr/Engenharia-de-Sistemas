@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Máquina de Café ESI: demonstração</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Máquina de Café ESI</h1>
+    <p>Painel de demonstração. Tudo o que aparece vem da API; as regras ficam no servidor.</p>
+    <p id="mensagem" role="status" aria-live="polite"></p>
+  </header>
+
+  <main>
+    <section aria-labelledby="titulo-cliente">
+      <h2 id="titulo-cliente">Cliente</h2>
+
+      <div class="painel">
+        <h3>Máquina</h3>
+        <p>Estado: <strong id="estado">…</strong> · Crédito: <strong id="credito">…</strong></p>
+        <button type="button" id="atualizar">Atualizar</button>
+      </div>
+
+      <div class="painel">
+        <h3>Cardápio</h3>
+        <table>
+          <thead><tr><th>Bebida</th><th>Preço</th><th>Preparo</th><th>Disponível</th></tr></thead>
+          <tbody id="cardapio"></tbody>
+        </table>
+      </div>
+
+      <form class="painel" id="form-credito">
+        <h3>Inserir crédito</h3>
+        <label for="valor-credito">Valor (R$)</label>
+        <input id="valor-credito" type="number" step="any" inputmode="decimal">
+        <button type="submit">Inserir</button>
+      </form>
+
+      <form class="painel" id="form-pedido">
+        <h3>Pedir</h3>
+        <label for="bebida">Bebida</label>
+        <select id="bebida"></select>
+        <label for="acucar">Porções de açúcar</label>
+        <input id="acucar" type="number" step="any" inputmode="numeric">
+        <button type="submit">Pedir</button>
+      </form>
+
+      <div class="painel" id="painel-pedido" hidden>
+        <h3>Pedido <span id="pedido-id"></span></h3>
+        <p><span id="pedido-produto"></span>: <strong id="pedido-status"></strong></p>
+        <p>Preço: <span id="pedido-preco"></span> · Crédito restante: <span id="pedido-credito"></span></p>
+        <p>Previsão de término: <span id="pedido-previsao"></span></p>
+        <button type="button" id="cancelar">Cancelar pedido</button>
+      </div>
+
+      <div class="painel">
+        <h3>Troco</h3>
+        <button type="button" id="troco">Devolver troco</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

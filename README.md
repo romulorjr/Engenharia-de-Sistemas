@@ -45,6 +45,7 @@ src/maquina_cafe/
   api/schemas.py        ApiModel: snake_case no Python, camelCase no JSON (#12)
   api/time.py           format_instant: instantes com -03:00 e segundos (#12)
   api/routes/           um módulo por recurso; ROUTERS; login.py (POST /operador/login) (#12)
+  api/static/demo/      página de demonstração em /demo/: index.html, app.js, style.css (#33)
   services/clock.py     Clock, SystemClock: relógio injetável (#12)
   domain/errors.py      exceções de domínio (DomainError e subclasses)
   domain/money.py       format_brl para mensagens
@@ -111,7 +112,15 @@ python -m pip install -e ".[dev]"
 uvicorn maquina_cafe.api.app:create_app --factory --reload
 ```
 
-Swagger em <http://127.0.0.1:8000/docs> e OpenAPI em <http://127.0.0.1:8000/openapi.json>. Nesta versão só existem essas rotas.
+Swagger em <http://127.0.0.1:8000/docs> e OpenAPI em <http://127.0.0.1:8000/openapi.json>.
+
+**Demonstração no navegador (#33):** <http://127.0.0.1:8000/demo/>. A página é só um cliente da API: tudo o que ela mostra vem das rotas, e quem aceita ou recusa cada operação é o servidor. Roteiro do exemplo do PDF, com o banco recém-criado:
+1. Inserir R$ 10 → "Crédito atual: R$ 10,00".
+2. Pedir Cappuccino com 2 porções de açúcar → pedido aceito, máquina em PREPARANDO, crédito restante R$ 3,50.
+3. Pedir de novo durante o preparo → "HTTP 409 MAQUINA_OCUPADA".
+4. Esperar cerca de 12 s → o pedido passa a CONCLUIDO sem recarregar a página.
+5. Devolver troco → "Troco devolvido: R$ 3,50".
+6. Inserir R$ 2 e pedir Chocolate quente → "HTTP 402 CREDITO_INSUFICIENTE"; inserir R$ 5, pedir e cancelar → "Valor restituído: R$ 7,00".
 
 **Um único processo.** Execute o uvicorn sem `--workers` (ou com `--workers 1`) e sem `WEB_CONCURRENCY` maior que 1. A API aplica as migrações do banco ao iniciar (#4), e isso supõe um processo só ([ADR 0001, adendo de 29/11](docs/adr/0001-escolha-da-stack.md#adendo-de-29112026--um-único-processo)). A aplicação avisa no log quando `WEB_CONCURRENCY` > 1, mas não consegue detectar `--workers N` na linha de comando.
 
@@ -176,7 +185,7 @@ python scripts/ci/radon_gate.py src
 A CI publica os relatórios (`coverage.xml`, `pytest-junit.xml`, `radon-*.txt`, `radon-gate.json`, `pip-freeze.txt`) no artefato `relatorios-qualidade` e um resumo na página do run.
 
 ## Endpoints principais planejados
-Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planejada. O contrato planejado das 14 rotas, com corpos, erros e exemplos, está em [docs/api/openapi.yaml](docs/api/openapi.yaml) (30/11/2026; cada rota tem `x-status: planned` até ser implementada e `x-issue` com a issue dona). Operações `/operador/*` exigem `Authorization: Bearer <token>`, exceto login, que recebe as credenciais e devolve um JWT válido por 1 hora. Valores monetários em reais com duas casas. OpenAPI será publicado com a aplicação.
+Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planejada. O contrato das 14 rotas, com corpos, erros e exemplos, está em [docs/api/openapi.yaml](docs/api/openapi.yaml) (`x-status` e `x-issue` por rota; conferido com o OpenAPI gerado por `test_openapi_contract`). Coleção Postman com o fluxo completo do PDF em [docs/api/postman/](docs/api/postman/README.md), executada na CI por `test_postman_collection.py`. Operações `/operador/*` exigem `Authorization: Bearer <token>`, exceto login, que recebe as credenciais e devolve um JWT válido por 1 hora. Valores monetários em reais com duas casas. OpenAPI será publicado com a aplicação.
 
 | Método | Rota | Finalidade | Situação |
 |---|---|---|---|
@@ -184,16 +193,16 @@ Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planeja
 | GET | `/status` | Estado e crédito | implementada (#7) |
 | POST | `/credito` | Inserir crédito (0,50; 1; 2; 5; 10; 20; saldo até R$ 50,00; só em PRONTA) | implementada (#7) |
 | POST | `/troco` | Devolver todo o saldo, em qualquer estado | implementada (#8) |
-| POST | `/pedidos` | Criar pedido | planejada |
-| GET | `/pedidos/{id}` | Consultar preparo | planejada |
-| POST | `/pedidos/{id}/cancelar` | Cancelar em preparo | planejada |
+| POST | `/pedidos` | Criar pedido (produto e 0 a 3 porções de açúcar); débito de preço e insumos numa transação | implementada (#9) |
+| GET | `/pedidos/{id}` | Consultar pedido; CONCLUIDO a partir da previsão de término | implementada (#10) |
+| POST | `/pedidos/{id}/cancelar` | Cancelar em preparo; preço volta ao crédito, ingredientes não voltam | implementada (#11) |
 | POST | `/operador/login` | Obter token | implementada (#12) |
-| GET | `/operador/estoque` | Estoque e alertas | planejada |
-| POST | `/operador/estoque/reabastecer` | Repor insumo em manutenção | planejada |
-| PUT | `/operador/produtos/{id}/preco` | Alterar preço | planejada |
-| POST | `/operador/manutencao` | Entrar/sair da manutenção | planejada |
-| POST | `/operador/limpeza` | Registrar limpeza | planejada |
-| GET | `/operador/relatorio?from=...&to=...` | Vendas e faturamento por período; `from` e `to` obrigatórios, ISO 8601 (`2026-11-01T00:00:00`), inclusivos; sem fuso = UTC−03:00, `Z` e deslocamentos aceitos | planejada |
+| GET | `/operador/estoque` | Estoque e alertas (`nivelBaixo` estritamente abaixo do limiar do EST01) | implementada (#6) |
+| POST | `/operador/estoque/reabastecer` | Repor insumo em manutenção (`{"item", "quantidade"}`, sem passar da capacidade) | implementada (#14) |
+| PUT | `/operador/produtos/{id}/preco` | Alterar preço (`{"preco": 6.75}`, maior que zero, em qualquer estado) | implementada (#16) |
+| POST | `/operador/manutencao` | Entrar/sair da manutenção (`{"acao": "ENTRAR"}` ou `"SAIR"`) | implementada (#13) |
+| POST | `/operador/limpeza` | Registrar limpeza (em manutenção; zera o contador de 30 preparos) | implementada (#15) |
+| GET | `/operador/relatorio?from=...&to=...` | Vendas e faturamento por período; `from` e `to` obrigatórios, ISO 8601 (`2026-11-01T00:00:00`), inclusivos; sem fuso = UTC−03:00, `Z` e deslocamentos aceitos | implementada (#17) |
 
 ## Regras de negócio
 | Regra | Resumo |

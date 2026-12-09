@@ -8,8 +8,10 @@ não abre o banco: a subida (``lifespan``) aplica as migrações (#4).
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from maquina_cafe import __version__
 from maquina_cafe.api.auth import TokenService
@@ -22,6 +24,9 @@ from maquina_cafe.persistence.runtime import Database
 from maquina_cafe.services.clock import Clock, SystemClock
 
 logger = logging.getLogger("maquina_cafe")
+
+# Página de demonstração (#33): cliente da API servido na mesma origem.
+DEMO_DIR = Path(__file__).parent / "static" / "demo"
 
 TITLE = "Máquina de Café ESI"
 DESCRIPTION = (
@@ -56,7 +61,8 @@ def create_app(settings: Settings | None = None, *, clock: Clock | None = None) 
     variáveis de ambiente (``Settings.from_env``). ``clock`` substitui o relógio do
     sistema (testes; contrato C-05). Registra o contrato de erros, a resposta
     padrão que escreve dinheiro com duas casas, as rotas de ``ROUTERS``, o OpenAPI
-    ajustado e o banco (``app.state.unit_of_work_factory``, contrato C-03).
+    ajustado, o banco (``app.state.unit_of_work_factory``, contrato C-03) e a página de
+    demonstração em ``/demo`` (#33), quando a pasta estiver no pacote.
     """
     resolved = settings if settings is not None else Settings.from_env()
     database = Database(resolved.database_url)
@@ -75,4 +81,6 @@ def create_app(settings: Settings | None = None, *, clock: Clock | None = None) 
     for router in ROUTERS:
         app.include_router(router)
     install_openapi(app)
+    if DEMO_DIR.is_dir():
+        app.mount("/demo", StaticFiles(directory=DEMO_DIR, html=True), name="demo")
     return app
