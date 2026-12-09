@@ -1,8 +1,8 @@
-"""Cardápio com preço vigente e disponibilidade (#5, RN10, D-Q3; contrato C-08)."""
+"""Cardápio com preço vigente, disponibilidade e alteração de preço (#5, #16; RN10, D-Q3)."""
 
 from dataclasses import dataclass
 
-from maquina_cafe.domain.catalog import CARDAPIO, disponivel
+from maquina_cafe.domain.catalog import CARDAPIO, disponivel, obter_receita, validar_preco
 from maquina_cafe.services.unit_of_work import UnitOfWorkFactory
 
 
@@ -30,3 +30,13 @@ class CardapioService:
             ItemCardapio(r.id, r.nome, precos[r.id], r.tempo_preparo_s, disponivel(r, estoque))
             for r in CARDAPIO
         ]
+
+    def alterar_preco(self, produto_id: int, preco_centavos: int) -> ItemCardapio:
+        """RN10, em qualquer estado (D-4f). Pedidos já aceitos guardam o preço cobrado (D-4b)."""
+        receita = obter_receita(produto_id)
+        validar_preco(preco_centavos)
+        with self._uow_factory() as uow:
+            uow.precos.set(produto_id, preco_centavos)
+            estoque = uow.estoque.get_all()
+        r = receita
+        return ItemCardapio(r.id, r.nome, preco_centavos, r.tempo_preparo_s, disponivel(r, estoque))

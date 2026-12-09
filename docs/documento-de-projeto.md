@@ -2,7 +2,7 @@
 
 Entrega E04 do PDF: decisão sobre padrões de projeto (problema identificado, padrão considerado, benefícios e custos, ou justificativa para não aplicá-lo) e um diagrama simples de classes ou componentes, de no máximo uma página, coerente com o código entregue. Issue: [#34](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/34) "Documento de projeto e diagrama (E04)".
 
-**Status: primeiro rascunho completo, 30/11/2026.** Descreve o código em `main`, o código em PR e o que as specs da onda 2 planejam. Cada item diz em qual dos três estados está. Antes da entrega (09/12), o diagrama precisa ser conferido contra o código final e os itens "planejado" removidos ou confirmados.
+**Status: versão revisada em 01/12/2026**, com todas as rotas implementadas (parte delas ainda em PR). Antes da entrega (09/12), conferir a seção 4 no commit entregue.
 
 ## 1. Arquitetura em camadas
 O PDF (seção 3) pede pelo menos três responsabilidades separadas. O código segue quatro camadas em `src/maquina_cafe/`, e `tests/unit/test_architecture.py` falha se uma camada importar o que não pode ([arquitetura](arquitetura.md)).
@@ -24,9 +24,9 @@ O PDF (seção 3) pede pelo menos três responsabilidades separadas. O código s
 
 **Custos.** Uma interface e uma implementação por repository; um tipo do domínio para cada linha. O `BEGIN IMMEDIATE` serializa todas as operações, o que basta para uma máquina com um cliente por vez, mas não escalaria para muitos clientes simultâneos.
 
-**Situação.** Conexão, migração inicial e inicialização em PR (#41, [P04] parte 1); unidade de trabalho e repositories na [P04] parte 3.
+**Situação.** Implementado: `services/unit_of_work.py` (interfaces), `persistence/unit_of_work.py` e quatro repositories (máquina, estoque, preços, pedidos). Testes: commit, rollback com falha provocada, incrementos concorrentes e dois pedidos simultâneos com conexões independentes (`test_order_atomicity_and_concurrency`, que falha se o `BEGIN IMMEDIATE` for trocado por `BEGIN`).
 
-### 2.2 State — **considerado, não aplicado**; enum + tabela de transições ([ADR 0008](adr/0008-controle-de-estados.md), proposto)
+### 2.2 State — **considerado, não aplicado**; enum + tabela de transições ([ADR 0008](adr/0008-controle-de-estados.md), aceito)
 **Problema.** Quatro estados e as regras RN04, RN05, RN07 e RN08 definem quando a máquina muda de estado. Cinco issues ([P09], [P10], [P11], [P13], [P15]) mudam estado; se cada uma decidir o destino à mão, as regras divergem.
 
 **Padrão considerado.** State: uma classe por estado, cada uma com os métodos das operações. Ajuda quando cada estado tem comportamento próprio.
@@ -49,7 +49,7 @@ stateDiagram-v2
   MANUTENCAO --> AGUARDANDO_LIMPEZA: SAIR_MANUTENCAO (30+ preparos)
 ```
 
-**Situação.** Planejado (spec da [P09], PR #42).
+**Situação.** Implementado em `domain/state.py` e usado por aceite (#9), conclusão (#10), cancelamento (#11), manutenção (#13) e limpeza (#15). Os 24 pares estado × evento são testados (`test_transition_table`, `test_invalid_transitions_raise`).
 
 ### 2.3 Strategy — **considerado, não aplicado**
 **Problema candidato.** O PDF cita Strategy "para diferentes políticas de cálculo". O único cálculo com política seria o preço.
@@ -59,86 +59,77 @@ stateDiagram-v2
 ### 2.4 Factory — **considerado para o domínio, não aplicado**; fábrica da aplicação usada
 **Domínio.** Pedidos, receitas e máquinas não têm variações de criação: uma `Receita` por bebida, constantes no código, e um único tipo de `Pedido`. Construtores de `dataclass` bastam.
 
-**Aplicação.** `api.app.create_app(settings, *, clock)` monta a aplicação FastAPI a partir da configuração e do relógio. É a forma recomendada pelo FastAPI e pelo uvicorn (`--factory`) e permite que cada teste crie uma aplicação com banco temporário e relógio falso. Não é o padrão Factory dos livros de padrões, e o documento final não o apresenta como tal. **Situação:** em `main` (#2) e com o relógio em PR (#40).
+**Aplicação.** `api.app.create_app(settings, *, clock)` monta a aplicação FastAPI a partir da configuração e do relógio. É a forma recomendada pelo FastAPI e pelo uvicorn (`--factory`) e permite que cada teste crie uma aplicação com banco temporário e relógio falso. Não é o padrão Factory dos livros de padrões, e o documento final não o apresenta como tal. **Situação:** em `main` (#2, #40).
 
 ### 2.5 Relógio injetado (decisão de projeto, não padrão do catálogo)
 **Problema.** O preparo dura de 5 a 12 segundos e o token, 1 hora. Testar isso com o relógio real deixaria os testes lentos e instáveis (ADR 0006).
 
-**Decisão.** Serviços e API leem a hora só por um `Clock` (`services/clock.py`); os testes usam um relógio falso que só anda quando o teste manda. Nenhum teste usa `sleep`. **Situação:** em PR (#40).
+**Decisão.** Serviços e API leem a hora só por um `Clock` (`services/clock.py`); os testes usam um relógio falso que só anda quando o teste manda. Nenhum teste usa `sleep`. **Situação:** em `main` (#40); usado nos testes de preparo, cancelamento, token e relatório.
 
 ## 3. Diagrama de componentes (uma página)
-Legenda: verde = em `main`; amarelo = em PR; branco = planejado nas specs da onda 2.
-
 ```mermaid
 flowchart TB
   subgraph api["api/ (controllers)"]
     App["create_app(settings, clock)"]
+    Routes["routes: products, credit, orders, login, maintenance, stock, report"]
+    Deps["dependencies: require_operator, get_clock, get_unit_of_work_factory"]
     Errors["errors: ERROR_MAP, handlers"]
     Money["money: ReaisEntrada, ReaisSaida"]
     Auth["auth: TokenService"]
-    Routes["routes: products, credit, orders, login, maintenance"]
   end
   subgraph services["services/"]
-    Clock["clock: Clock, SystemClock"]
-    UowP["unit_of_work: UnitOfWork (Protocol)"]
+    Svc["CardapioService, CreditoService, PedidoService, ManutencaoService, EstoqueService, RelatorioService"]
     Prep["preparation: atualizar_preparo"]
-    Svc["CardapioService, CreditoService, PedidoService, ManutencaoService"]
+    UowP["unit_of_work: UnitOfWork e repositories (Protocol)"]
+    Clock["clock: Clock"]
   end
   subgraph domain["domain/"]
-    DErr["errors: DomainError e subclasses"]
-    Machine["machine: Maquina, EstadoMaquina"]
-    Stock["stock: ItemEstoque, CAPACIDADES"]
     State["state: TRANSICOES, transicionar"]
-    Rules["catalog, credit, guards, order, maintenance"]
+    Rules["catalog, credit, guards, order, maintenance, refill, report"]
+    Machine["machine, stock: Maquina, ItemEstoque, CAPACIDADES"]
+    DErr["errors: DomainError e subclasses"]
   end
   subgraph persistence["persistence/"]
-    Engine["database: create_engine_from"]
-    Init["initialization: initialize_database"]
-    Mig["migrations 0001, 0002, 0003"]
+    Db["runtime: Database"]
     Repos["SqlAlchemyUnitOfWork e repositories"]
+    Mig["migrations 0001, 0002, 0003"]
   end
-  DB[("SQLite")]
+  SQLite[("SQLite")]
 
-  App --> Errors
-  App --> Routes
+  App --> Routes --> Svc
+  Routes --> Deps --> Auth
+  App --> Errors --> DErr
   Routes --> Money
-  Routes --> Auth
-  Routes --> Svc
-  Svc --> Prep
-  Svc --> UowP
-  Svc --> Rules
-  Prep --> State
-  Rules --> State
+  Svc --> Prep --> State
+  Svc --> Rules --> State
   Rules --> Machine
-  Rules --> Stock
   Rules --> DErr
-  Errors --> DErr
+  Svc --> UowP
+  Svc --> Clock
+  App --> Db --> Mig
+  Db --> Repos
   Repos -. implementa .-> UowP
-  Repos --> Machine
-  Init --> Mig
-  Init --> Engine
-  Repos --> Engine
-  Engine --> DB
-
-  classDef main fill:#d4edda,stroke:#2e7d32
-  classDef pr fill:#fff3cd,stroke:#b8860b
-  class App,Errors,Money,DErr main
-  class Auth,Clock,Machine,Stock,Engine,Init,Mig pr
+  Repos --> SQLite
+  Mig --> SQLite
 ```
 
-## 4. Coerência com o código (conferir antes da entrega)
-| Componente | Situação em 30/11/2026 | Onde |
+Setas: "usa". A linha pontilhada liga a implementação à interface. O domínio não importa nenhuma outra camada; `tests/unit/test_architecture.py` falha se isso mudar.
+
+## 4. Coerência com o código
+Atualizado em 01/12/2026 sobre a pilha completa de branches (todas as rotas). Conferir de novo no commit entregue.
+
+| Componente do diagrama | Arquivos | Issue |
 |---|---|---|
-| `create_app`, contrato de erros, dinheiro | em `main` | PRs #29 e #32 |
-| `Settings` do operador, `Clock`, `TokenService` | em PR | #40 ([P12] parte 1) |
-| `Maquina`, `ItemEstoque`, conexão, migração `0001`, `initialize_database` | em PR | #41 ([P04] parte 1) |
-| Login e `require_operator` | código pronto em branch | `feature/autenticar-operador-rotas` ([P12] parte 2) |
-| Unidade de trabalho e repositories | spec | [P04] parte 3 |
-| Cardápio, crédito, pedido, conclusão, cancelamento, manutenção | spec | PR #42 |
-| Troco, estoque, reabastecimento, preço, limpeza, relatório | sem spec | [P08], [P06], [P14], [P16], [P15], [P17] |
+| `create_app`, erros, dinheiro | `api/app.py`, `api/errors.py`, `api/money.py`, `api/responses.py`, `api/openapi.py` | #2, #18 |
+| `TokenService`, `require_operator` | `api/auth.py`, `api/dependencies.py`, `api/routes/login.py` | #12 |
+| Rotas | `api/routes/products.py`, `credit.py`, `orders.py`, `maintenance.py`, `stock.py`, `report.py` | #5 a #17 |
+| Serviços | `services/catalog.py`, `credit.py`, `orders.py`, `preparation.py`, `maintenance.py`, `stock.py`, `report.py` | #5 a #17 |
+| Unidade de trabalho | `services/unit_of_work.py`, `persistence/unit_of_work.py`, `persistence/repositories.py`, `prices.py`, `orders.py` | #4, #5, #9 |
+| Tabela de transições | `domain/state.py` | #9 |
+| Regras | `domain/catalog.py`, `credit.py`, `guards.py`, `order.py`, `maintenance.py`, `refill.py`, `report.py` | #5 a #17 |
+| Banco e migrações | `persistence/database.py`, `runtime.py`, `initialization.py`, `models.py`, `migrations/versions/0001` a `0003` | #4, #5, #9 |
 
 ## 5. Pendências para a versão final
-- Aceitar ou mudar o ADR 0008 e atualizar a seção 2.2.
-- Trocar as cores do diagrama pelo estado real do código em 09/12 e remover componentes que não forem implementados.
+- Conferir a tabela da seção 4 no commit entregue (todas as branches em `main`).
 - Confirmar que o diagrama cabe em uma página impressa (PDF da entrega).
-- Citar os números de teste e cobertura do [relatório de qualidade](quality-report.md) nas seções 2.1 e 2.5.
+- Citar os números finais de teste e cobertura do [relatório de qualidade](quality-report.md).

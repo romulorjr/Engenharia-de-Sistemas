@@ -185,7 +185,7 @@ python scripts/ci/radon_gate.py src
 A CI publica os relatórios (`coverage.xml`, `pytest-junit.xml`, `radon-*.txt`, `radon-gate.json`, `pip-freeze.txt`) no artefato `relatorios-qualidade` e um resumo na página do run.
 
 ## Endpoints principais planejados
-Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planejada. O contrato planejado das 14 rotas, com corpos, erros e exemplos, está em [docs/api/openapi.yaml](docs/api/openapi.yaml) (30/11/2026; cada rota tem `x-status: planned` até ser implementada e `x-issue` com a issue dona). Operações `/operador/*` exigem `Authorization: Bearer <token>`, exceto login, que recebe as credenciais e devolve um JWT válido por 1 hora. Valores monetários em reais com duas casas. OpenAPI será publicado com a aplicação.
+Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planejada. O contrato das 14 rotas, com corpos, erros e exemplos, está em [docs/api/openapi.yaml](docs/api/openapi.yaml) (`x-status` e `x-issue` por rota; conferido com o OpenAPI gerado por `test_openapi_contract`). Coleção Postman com o fluxo completo do PDF em [docs/api/postman/](docs/api/postman/README.md), executada na CI por `test_postman_collection.py`. Operações `/operador/*` exigem `Authorization: Bearer <token>`, exceto login, que recebe as credenciais e devolve um JWT válido por 1 hora. Valores monetários em reais com duas casas. OpenAPI será publicado com a aplicação.
 
 | Método | Rota | Finalidade | Situação |
 |---|---|---|---|
@@ -198,11 +198,11 @@ Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planeja
 | POST | `/pedidos/{id}/cancelar` | Cancelar em preparo; preço volta ao crédito, ingredientes não voltam | implementada (#11) |
 | POST | `/operador/login` | Obter token | implementada (#12) |
 | GET | `/operador/estoque` | Estoque e alertas (`nivelBaixo` estritamente abaixo do limiar do EST01) | implementada (#6) |
-| POST | `/operador/estoque/reabastecer` | Repor insumo em manutenção | planejada |
-| PUT | `/operador/produtos/{id}/preco` | Alterar preço | planejada |
+| POST | `/operador/estoque/reabastecer` | Repor insumo em manutenção (`{"item", "quantidade"}`, sem passar da capacidade) | implementada (#14) |
+| PUT | `/operador/produtos/{id}/preco` | Alterar preço (`{"preco": 6.75}`, maior que zero, em qualquer estado) | implementada (#16) |
 | POST | `/operador/manutencao` | Entrar/sair da manutenção (`{"acao": "ENTRAR"}` ou `"SAIR"`) | implementada (#13) |
-| POST | `/operador/limpeza` | Registrar limpeza | planejada |
-| GET | `/operador/relatorio?from=...&to=...` | Vendas e faturamento por período; `from` e `to` obrigatórios, ISO 8601 (`2026-11-01T00:00:00`), inclusivos; sem fuso = UTC−03:00, `Z` e deslocamentos aceitos | planejada |
+| POST | `/operador/limpeza` | Registrar limpeza (em manutenção; zera o contador de 30 preparos) | implementada (#15) |
+| GET | `/operador/relatorio?from=...&to=...` | Vendas e faturamento por período; `from` e `to` obrigatórios, ISO 8601 (`2026-11-01T00:00:00`), inclusivos; sem fuso = UTC−03:00, `Z` e deslocamentos aceitos | implementada (#17) |
 
 ## Regras de negócio
 | Regra | Resumo |

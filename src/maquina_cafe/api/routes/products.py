@@ -1,13 +1,14 @@
-"""``GET /produtos``: cardápio com preço, tempo de preparo e disponibilidade (#5)."""
+"""``GET /produtos`` (#5) e ``PUT /operador/produtos/{id}/preco`` (#16)."""
 
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
-from maquina_cafe.api.dependencies import get_unit_of_work_factory
-from maquina_cafe.api.money import ReaisSaida
+from maquina_cafe.api.dependencies import Operador, get_unit_of_work_factory
+from maquina_cafe.api.errors import error_responses
+from maquina_cafe.api.money import ReaisEntrada, ReaisSaida
 from maquina_cafe.api.schemas import ApiModel
-from maquina_cafe.services.catalog import CardapioService
+from maquina_cafe.services.catalog import CardapioService, ItemCardapio
 from maquina_cafe.services.unit_of_work import UnitOfWorkFactory
 
 router = APIRouter(tags=["cliente"])
@@ -29,6 +30,20 @@ class ProdutoResponse(ApiModel):
     tempo_preparo_segundos: int
     disponivel: bool
 
+    @classmethod
+    def de(cls, item: ItemCardapio) -> "ProdutoResponse":
+        return cls(
+            id=item.id,
+            nome=item.nome,
+            preco=item.preco_centavos,
+            tempo_preparo_segundos=item.tempo_preparo_s,
+            disponivel=item.disponivel,
+        )
+
+
+class PrecoRequest(ApiModel):
+    preco: ReaisEntrada
+
 
 @router.get(
     "/produtos",
@@ -39,13 +54,24 @@ class ProdutoResponse(ApiModel):
 def listar_produtos(
     fabrica: Annotated[UnitOfWorkFactory, Depends(get_unit_of_work_factory)],
 ) -> list[ProdutoResponse]:
-    return [
-        ProdutoResponse(
-            id=item.id,
-            nome=item.nome,
-            preco=item.preco_centavos,
-            tempo_preparo_segundos=item.tempo_preparo_s,
-            disponivel=item.disponivel,
-        )
-        for item in CardapioService(fabrica).listar()
-    ]
+    return [ProdutoResponse.de(item) for item in CardapioService(fabrica).listar()]
+
+
+@router.put(
+    "/operador/produtos/{id}/preco",
+    response_model=ProdutoResponse,
+    tags=["operador"],
+    summary="Altera o preço de uma bebida",
+    description=(
+        "Preço maior que zero, com até duas casas (RN10, D-4e); sem restrição de estado (D-4f). "
+        "Pedidos já aceitos mantêm o preço cobrado (D-4b)."
+    ),
+    responses=error_responses("DADOS_INVALIDOS", "NAO_AUTORIZADO", "PRODUTO_NAO_ENCONTRADO"),
+)
+def alterar_preco(
+    _operador: Operador,
+    id: int,
+    dados: PrecoRequest,
+    fabrica: Annotated[UnitOfWorkFactory, Depends(get_unit_of_work_factory)],
+) -> ProdutoResponse:
+    return ProdutoResponse.de(CardapioService(fabrica).alterar_preco(id, dados.preco))

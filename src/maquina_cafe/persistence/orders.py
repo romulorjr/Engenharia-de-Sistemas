@@ -76,3 +76,13 @@ class SqlAlchemyPedidoRepository:
         linha.concluido_em = para_banco(pedido.concluido_em)
         linha.cancelado_em = para_banco(pedido.cancelado_em)
         self._session.flush()
+
+    def list_concluidos(self, inicio: datetime, fim: datetime) -> list[Pedido]:
+        """Pedidos CONCLUIDO com ``concluido_em`` entre ``inicio`` e ``fim``, inclusive (#17)."""
+        consulta = (
+            select(PedidoModel)
+            .where(PedidoModel.status == StatusPedido.CONCLUIDO.value)
+            .where(PedidoModel.concluido_em.between(para_banco(inicio), para_banco(fim)))
+            .order_by(PedidoModel.id)
+        )
+        return [_para_dominio(linha) for linha in self._session.scalars(consulta)]

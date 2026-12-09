@@ -9,8 +9,9 @@ from maquina_cafe.domain.catalog import (
     consumo,
     disponivel,
     obter_receita,
+    validar_preco,
 )
-from maquina_cafe.domain.errors import ProdutoNaoEncontradoError
+from maquina_cafe.domain.errors import DadosInvalidosError, ProdutoNaoEncontradoError
 from maquina_cafe.domain.stock import CAPACIDADES, ItemEstoque
 
 A, C, L, CH = ItemEstoque.AGUA, ItemEstoque.CAFE, ItemEstoque.LEITE, ItemEstoque.CHOCOLATE
@@ -74,3 +75,10 @@ def test_availability_zero_cups_makes_all_unavailable():
 def test_availability_ignores_sugar_stock():
     """Nenhuma receita tem açúcar; o açúcar escolhido é verificado no pedido (RN02)."""
     assert all(disponivel(r, {**CHEIO, ItemEstoque.ACUCAR: 0}) for r in CARDAPIO)
+
+
+def test_validar_preco():
+    """RN10: preço maior que zero."""
+    assert (validar_preco(1), validar_preco(650)) == (1, 650)
+    with pytest.raises(DadosInvalidosError, match="maior que zero"):
+        validar_preco(0)
