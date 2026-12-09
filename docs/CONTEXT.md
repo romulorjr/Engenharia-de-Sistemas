@@ -94,7 +94,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P14] Reabastecer reservatórios (#14):** spec e parte 1 (domínio) em PR #51; parte 2 (`POST /operador/estoque/reabastecer`) em branch `feature/reabastecer-rota`, PR depois da [P06].
 
-**[P15] Registrar limpeza obrigatória (#15):** sem spec; inclui RN07 desde 30/11 (#37).
+**[P15] Registrar limpeza obrigatória (#15):** spec e código (RN07 na conclusão, `POST /operador/limpeza`) em branch `feature/registrar-limpeza`, PR depois da [P14] parte 2.
 
 **[P16] Alterar preço de bebida (#16):** sem spec.
 

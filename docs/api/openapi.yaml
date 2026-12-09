@@ -6,7 +6,7 @@
 #
 # Extensões:
 #   x-status: planned      rota ainda não está em main;
-#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5; GET /status e POST /credito, #7; POST /troco, #8; POST /pedidos, #9; GET /pedidos/{id}, #10; POST /pedidos/{id}/cancelar, #11; POST /operador/manutencao, #13; GET /operador/estoque, #6; POST /operador/estoque/reabastecer, #14);
+#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5; GET /status e POST /credito, #7; POST /troco, #8; POST /pedidos, #9; GET /pedidos/{id}, #10; POST /pedidos/{id}/cancelar, #11; POST /operador/manutencao, #13; GET /operador/estoque, #6; POST /operador/estoque/reabastecer, #14; POST /operador/limpeza, #15);
 #                          muda para implemented no PR que a implementa.
 #   x-issue: "#n"          issue dona da rota.
 #   x-spec: caminho        spec com o design; ausente = rota ainda sem spec,
@@ -481,14 +481,14 @@ paths:
     post:
       tags: [operador]
       operationId: registrarLimpeza
-      x-status: planned
+      x-status: implemented
       x-issue: "#15"
+      x-spec: .kiro/specs/15-registrar-limpeza/design.md
       summary: Registra a limpeza (apenas em manutenção)
       description: >-
         Só em MANUTENCAO; fora dela, 409 ESTADO_INVALIDO (D-4f). Zera o
         contador de preparos desde a última limpeza (RN07); a máquina
-        continua em MANUTENCAO até o operador sair. Formato da resposta
-        proposto; confirmado na spec da #15.
+        continua em MANUTENCAO até o operador sair.
       security:
         - bearerAuth: []
       responses:

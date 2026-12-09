@@ -306,7 +306,7 @@ def transicionar(
 ) -> EstadoMaquina: ...
 
 
-# Onda 2: sempre PRONTA; a [P15] passa limpeza_pendente(maquina) (#37)
+# RN07 (#15): AGUARDANDO_LIMPEZA na 30ª conclusão desde a última limpeza
 def estado_apos_conclusao(maquina: Maquina) -> EstadoMaquina: ...
 ```
 **Risco se mudar:** renomear um evento quebra as quatro consumidoras. Mudar `estado_apos_conclusao` antes da [P15] antecipa RN07 sem o fluxo de limpeza e deixa a máquina presa em AGUARDANDO_LIMPEZA.
@@ -417,7 +417,7 @@ class PedidoService:
 ## C-14 — Manutenção
 Dona: [P13] Entrar e sair da manutenção (#13). Consumidoras: [P14], [P15].
 ```python
-# domain/maintenance.py
+# domain/machine.py (desde a #15; domain/maintenance.py reexporta os dois nomes)
 LIMITE_PREPAROS_LIMPEZA = 30
 
 

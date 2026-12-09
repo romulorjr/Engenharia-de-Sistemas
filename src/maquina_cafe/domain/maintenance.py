@@ -2,15 +2,16 @@
 
 from dataclasses import replace
 
-from maquina_cafe.domain.machine import Maquina
+from maquina_cafe.domain.machine import LIMITE_PREPAROS_LIMPEZA, Maquina, limpeza_pendente
 from maquina_cafe.domain.state import EventoMaquina, transicionar
 
-LIMITE_PREPAROS_LIMPEZA = 30
-"""RN07: a cada 30 preparos concluídos desde a última limpeza, a limpeza é obrigatória."""
-
-
-def limpeza_pendente(maquina: Maquina) -> bool:
-    return maquina.preparos_desde_limpeza >= LIMITE_PREPAROS_LIMPEZA
+__all__ = [
+    "LIMITE_PREPAROS_LIMPEZA",
+    "entrar_manutencao",
+    "limpeza_pendente",
+    "registrar_limpeza",
+    "sair_manutencao",
+]
 
 
 def entrar_manutencao(maquina: Maquina) -> Maquina:
@@ -24,3 +25,9 @@ def sair_manutencao(maquina: Maquina) -> Maquina:
         maquina.estado, EventoMaquina.SAIR_MANUTENCAO, limpeza_pendente=limpeza_pendente(maquina)
     )
     return replace(maquina, estado=destino)
+
+
+def registrar_limpeza(maquina: Maquina) -> Maquina:
+    """RN07: só em MANUTENCAO (``EstadoInvalidoError``); zera o contador, sem mudar o estado."""
+    estado = transicionar(maquina.estado, EventoMaquina.LIMPEZA_REGISTRADA)
+    return replace(maquina, estado=estado, preparos_desde_limpeza=0)
