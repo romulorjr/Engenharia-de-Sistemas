@@ -151,7 +151,7 @@ alembic revision --rev-id 0004 -m "add refill log"   # cria uma migração vazia
 
 Escreva a migração à mão a partir do modelo em `persistence/models.py`, com `downgrade`, e confira que `upgrade head` → `downgrade` → `upgrade head` funciona. O modo offline (`--sql`) não é suportado.
 
-Os comandos de Linux foram executados na CI (instalação e teste de fumaça com uvicorn). Os comandos de Windows ainda não foram executados por um integrante. Não versionar credenciais nem o banco local.
+Os comandos de Linux foram executados na CI (instalação e teste de fumaça com uvicorn). Os comandos de Windows foram executados por um integrante (Bruno, 08/12/2026, Windows 11 Home, Python 3.12.7, commit `ff29082`, em pasta limpa): instalação, API e `/docs`, testes com cobertura (495 testes, 100%), fumaça, Ruff e Radon, todos sem erro. Não versionar credenciais nem o banco local.
 
 ## Testes
 Comandos iguais aos da CI ([workflow](.github/workflows/ci.yml)), com o ambiente ativado:
