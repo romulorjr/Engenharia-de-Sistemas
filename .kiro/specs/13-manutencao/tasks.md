@@ -2,6 +2,6 @@
 
 Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: spec aprovada (PR #42, 30/11/2026).
 
-- [ ] 1. `domain/maintenance.py`; `tests/unit/test_maintenance.py`. _Requisitos 1, 2_
-- [ ] 2. `services/maintenance.py` e `api/routes/maintenance.py`; `tests/integration/test_maintenance_api.py`. _Requisitos 1–4_
+- [x] 1. `domain/maintenance.py`; `tests/unit/test_maintenance.py`. _Requisitos 1, 2_
+- [x] 2. `services/maintenance.py` e `api/routes/maintenance.py`; `tests/integration/test_maintenance_api.py`. _Requisitos 1–4_
 - [ ] 3. CI verde; README, `docs/api/openapi.yaml`, CHANGELOG, CONTEXT, matriz, relatório de qualidade.
