@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from maquina_cafe.domain.errors import ProdutoNaoEncontradoError
+from maquina_cafe.domain.errors import DadosInvalidosError, ProdutoNaoEncontradoError
 from maquina_cafe.domain.stock import ItemEstoque
 
 PORCAO_ACUCAR_G = 5
@@ -72,3 +72,10 @@ def disponivel(receita: Receita, estoque: Mapping[ItemEstoque, int]) -> bool:
     return all(
         estoque.get(item, 0) >= quantidade for item, quantidade in consumo(receita, 0).items()
     )
+
+
+def validar_preco(preco_centavos: int) -> int:
+    """RN10: o operador só define preço maior que zero."""
+    if preco_centavos <= 0:
+        raise DadosInvalidosError("O preço deve ser maior que zero.")
+    return preco_centavos
