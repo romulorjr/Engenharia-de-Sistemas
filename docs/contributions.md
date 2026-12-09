@@ -83,7 +83,10 @@ Uma linha por PR ou mudança relevante. Manter em ordem cronológica.
 | 03/12/2026 | [#61](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/61) | #9 | [P09] parte 2: regra do pedido no domínio | Kiro Agent | romulorjr | pedro-henryk |
 | 03/12/2026 | [#62](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/62) | #9 | [P09] parte 3 (tabela e repository do pedido): mesclado por engano na branch do #60, não em `main`; desfeito por force push por decisão do responsável e substituído pelo [#68](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/68) | Kiro Agent | romulorjr | Mesclado sem aprovação; desfeito |
 | 04/12/2026 | [#59](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/59) | #7 | [P07] parte 2: `POST /credito` e `GET /status` (fecha a #7) | Kiro Agent | romulorjr | pedro-henryk |
-| 04/12/2026 | [#69](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/69) | #35 | Roteiro do vídeo dividido entre os cinco integrantes, com tempos, comandos e respostas esperadas | Kiro Agent | romulorjr (decisões) | Pendente |
+| 04/12/2026 | [#69](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/69) | #35 | Roteiro do vídeo dividido entre os cinco integrantes, com tempos, comandos e respostas esperadas | Kiro Agent | romulorjr (decisões) | pedro-henryk |
+| 04/12/2026 | [#70](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/70) | #3 | Teto `opentelemetry-api<1.46`: a versão 1.46.0, dependência indireta do FastAPI, quebrava toda requisição e deixou a CI de `main` vermelha; adendo ao ADR 0006 | Kiro Agent | romulorjr | pedro-henryk |
+| 07/12/2026 | [#60](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/60) | #8 | [P08] `POST /troco` (fecha a #8), de novo só o troco depois do force push que desfez o #62 | Kiro Agent | romulorjr | pedro-henryk |
+| 07/12/2026 | [#71](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/71) | #35 | Roteiro do vídeo em formato de teleprompter: tutorial para rodar a aplicação na gravação e, por bloco, tela e fala | Kiro Agent | romulorjr | Pendente |
 
 ## Declarações individuais (E06)
 Cada integrante preenche a própria seção com poucas linhas: módulos, testes e revisões, com links para PRs. Desde 30/11/2026 cada um tem uma página com o modelo completo em [docs/contribuicoes/](contribuicoes/README.md); a seção abaixo resume e liga para ela.
