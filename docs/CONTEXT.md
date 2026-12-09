@@ -104,7 +104,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **Testar pedidos concorrentes com conexões independentes (#36):** teste em branch `test/pedidos-concorrentes`, PR depois da [P09]; falha se o `BEGIN IMMEDIATE` for trocado por `BEGIN` (verificado em 30/11).
 
-**[P20] Consolidar testes de caixa-preta e relatório de qualidade (#20):** relatório de qualidade atualizado a cada PR; documento de caixa-preta ainda não iniciado.
+**[P20] Consolidar testes de caixa-preta e relatório de qualidade (#20):** documento de caixa-preta (`docs/testes/caixa-preta.md`) e teste de referências em branch `test/caixa-preta-relatorio`, no topo da pilha; o relatório de qualidade recebe uma linha por PR mesclado.
 
 **[P21] Documentar API, arquitetura e padrões (#21):** contrato das 14 rotas em `main` (#44); coleção Postman, `test_openapi_contract` e `test_postman_collection` em branch `docs/openapi-postman`, no topo da pilha.
 
