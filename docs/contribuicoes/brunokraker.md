@@ -30,13 +30,17 @@ a regra de aceitação do pedido (RN02, RN03) e os testes que a provam.
 |---|---|---|---|
 | [#68](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/68) | 08/12/2026 | Aprovação | Testes de pedido e migrações passando; o índice parcial impede dois pedidos EM_PREPARO |
 | [#71](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/71) | 08/12/2026 | Aprovação | Linhas e arquivos citados no bloco 3 conferidos contra o código |
-| [#63](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/63) | 08/12/2026 | Comentário | 527 testes; fluxo do PDF no Swagger (201 e 409); rollback garante a RN03 |
-| [#66](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/66) | 08/12/2026 | Comentário | 582 testes; transições da RN08 conferidas no Swagger (200, 409, 503, 401) |
+| [#63](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/63) | 08/12/2026 | Comentário | 527 testes; fluxo do PDF no Swagger (201 e 409); rollback garante a RN03. Mesclado na branch empilhada; o código entrou na main pelo #73 |
+| [#66](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/66) | 08/12/2026 | Comentário | 582 testes; transições da RN08 conferidas no Swagger (200, 409, 503, 401). Mesclado na branch empilhada; o código entrou na main pelo #73 |
+| [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73) | 09/12/2026 | Aprovação | Consolidação do lote 2: 595 testes; commits e código conferidos contra o #63 a #67 |
+| [#75](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/75) | 09/12/2026 | Comentário | 614 testes; RN07 (limpeza a cada 30 preparos) e rota de limpeza conferidas no Swagger |
+| [#79](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/79) | 09/12/2026 | Comentário | 659 testes; reinício manual da API com pedido em preparo: estado e crédito preservados |
+| [#83](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/83) | 09/12/2026 | Comentário | 606 testes; página /demo/ testada no navegador; sem innerHTML nem regra de negócio no script |
 
 ### Outras contribuições
 | Contribuição | Link |
 |---|---|
-| Teste manual da API no Swagger, no Windows, durante as revisões | PRs #68, #63 e #66 acima |
+| Teste manual da API (Swagger e /demo/) no Windows, durante as revisões | PRs #68, #63, #66, #73, #75, #79 e #83 acima |
 | Bloco 3 do vídeo | <link do vídeo> |
 
 ## Uso de agente de IA
