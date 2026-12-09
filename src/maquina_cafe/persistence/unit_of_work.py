@@ -10,6 +10,7 @@ from typing import Self
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
+from maquina_cafe.persistence.orders import SqlAlchemyPedidoRepository
 from maquina_cafe.persistence.prices import SqlAlchemyPrecoRepository
 from maquina_cafe.persistence.repositories import (
     SqlAlchemyEstoqueRepository,
@@ -23,6 +24,7 @@ class SqlAlchemyUnitOfWork:
     maquina: SqlAlchemyMaquinaRepository
     estoque: SqlAlchemyEstoqueRepository
     precos: SqlAlchemyPrecoRepository
+    pedidos: SqlAlchemyPedidoRepository
 
     def __init__(self, engine: Engine) -> None:
         self._engine = engine
@@ -36,6 +38,7 @@ class SqlAlchemyUnitOfWork:
         self.maquina = SqlAlchemyMaquinaRepository(session)
         self.estoque = SqlAlchemyEstoqueRepository(session)
         self.precos = SqlAlchemyPrecoRepository(session)
+        self.pedidos = SqlAlchemyPedidoRepository(session)
         return self
 
     def __exit__(self, exc_type: object, exc: object, traceback: object) -> None:

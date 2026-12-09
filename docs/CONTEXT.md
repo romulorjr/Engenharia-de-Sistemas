@@ -59,7 +59,7 @@ Relatório de estado produzido em 25/11/2026; número de testes atualizado em 03
 | Testes e cobertura ≥ 75% | 219 testes na CI do PR #32, cobertura 100% do código atual (aplicação base, erros e dinheiro) |
 | Análise estática com métricas | Ruff e Radon na CI com limites; relatório em [quality-report.md](quality-report.md) |
 | Padrões de projeto e diagrama | Repository e unidade de trabalho decididos (ADR 0002); diagrama do implementado em [arquitetura](arquitetura.md); controle de estados por tabela de transições proposto no ADR 0008 (PR #42) |
-| E01 README | Instruções de execução, testes e análise estática; comandos de Windows não executados por um integrante |
+| E01 README | Instruções de execução, testes e análise estática; comandos de Windows executados por Bruno em 08/12/2026 (Windows 11, pasta limpa, sem erros) |
 | E02 API + documentação | Aplicação base com Swagger; sem endpoints do PDF; contrato das 14 rotas em rascunho (PR #44) |
 | E03 relatório de qualidade | Duas medições reais em [quality-report.md](quality-report.md) |
 | E04 documento de projeto | Primeiro rascunho completo em `docs/documento-de-projeto.md` (PR #44) |
@@ -82,7 +82,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **[P08] Devolver troco (#8):** spec e código (domínio, serviço, `POST /troco`) em branch `feature/devolver-troco`, PR depois da [P07] parte 2.
 
-**[P09] Aceitar pedido e debitar atomicamente (#9):** parte 1 (transições, C-10) em PR #50; parte 2 (domínio do pedido, C-11) em branch `feature/aceitar-pedido-dominio`, PR depois de #48, #49 e #50; parte 3 (migração `0003`, `PedidoService`, `POST /pedidos`) depois da [P05] e da [P07] partes 2.
+**[P09] Aceitar pedido e debitar atomicamente (#9):** parte 1 (transições) em PR #50; parte 2 (domínio do pedido) e parte 3 (migração `0003`, repository) em branches; parte 4 (`PedidoService.criar`, `POST /pedidos`) a seguir.
 
 **[P10] Concluir preparo e controlar estados (#10):** spec em `main` (dona de `GET /pedidos/{id}`, decidido em 30/11); código ainda não iniciado.
 
@@ -125,11 +125,11 @@ Ordem e dependências completas na issue [#53](https://github.com/romulorjr/Enge
 3. Agente Claude: relatório de qualidade (E03) e a própria nota de uso.
 4. Cada integrante: entender o código que revisou, para o vídeo (#35) e a declaração (E06).
 5. Cada integrante: preencher a própria página em `docs/contribuicoes/`.
-6. Integrante com Windows: executar os comandos de PowerShell do README.
+6. Feito em 08/12/2026: comandos de PowerShell do README executados por Bruno (#24).
 7. Grupo: preencher [checkpoint-18-11.md](checkpoint-18-11.md); coleção Postman (#21), documento de caixa-preta (#20), vídeo (#35).
 
 ## Roteiro do Vídeo
-Roteiro completo, com arquivos, comandos, requisições, respostas esperadas e falas: [docs/video/roteiro.md](video/roteiro.md) (#35). O PDF pede de 10 a 15 minutos "mostrando o código, a execução dos testes e as chamadas". Decisão de 04/12: os cinco integrantes apresentam, em 14 min 30 s. Gravar depois que a fila da issue #53 estiver em `main` com a CI verde, a partir de um clone limpo e de um banco novo; os blocos 5 a 7 numa só chamada, na mesma máquina.
+Roteiro completo, em formato de teleprompter: [docs/video/roteiro.md](video/roteiro.md) (#35). Começa por um tutorial para rodar a aplicação na gravação (instalação, variáveis, banco zerado, Swagger e `/demo/`); cada bloco tem quem fala e o tempo, o que mostrar na tela (arquivo, linhas, rota, botão) e o texto da fala. O PDF pede de 10 a 15 minutos "mostrando o código, a execução dos testes e as chamadas". Decisão de 04/12: os cinco integrantes apresentam, em 14 min 30 s. Gravar depois que a fila da issue #53 estiver em `main` com a CI verde, a partir de um clone limpo e de um banco novo; os blocos 5 a 7 numa só chamada, na mesma máquina.
 
 | Tempo | Quem | Conteúdo |
 |---|---|---|
