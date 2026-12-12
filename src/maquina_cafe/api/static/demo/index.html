@@ -3,126 +3,156 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Máquina de Café ESI: demonstração</title>
+  <title>Máquina de Café ESI</title>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <header>
-    <h1>Máquina de Café ESI</h1>
-    <p>Painel de demonstração. Tudo o que aparece vem da API; as regras ficam no servidor.</p>
-    <p id="mensagem" role="status" aria-live="polite"></p>
-  </header>
+  <div class="cena">
+    <main class="maquina" aria-labelledby="marca">
+      <span class="parafuso p1" aria-hidden="true"></span>
+      <span class="parafuso p2" aria-hidden="true"></span>
+      <span class="parafuso p3" aria-hidden="true"></span>
+      <span class="parafuso p4" aria-hidden="true"></span>
 
-  <main>
-    <section aria-labelledby="titulo-cliente">
-      <h2 id="titulo-cliente">Cliente</h2>
+      <header class="placa">
+        <h1 id="marca">ESI <span>Café</span></h1>
+        <p>Máquina de café automática · painel ligado à API: as regras ficam no servidor</p>
+      </header>
 
-      <div class="painel">
-        <h3>Máquina</h3>
-        <p>Estado: <strong id="estado">…</strong> · Crédito: <strong id="credito">…</strong></p>
-        <button type="button" id="atualizar">Atualizar</button>
-      </div>
-
-      <div class="painel">
-        <h3>Cardápio</h3>
-        <table>
-          <thead><tr><th>Bebida</th><th>Preço</th><th>Preparo</th><th>Disponível</th></tr></thead>
-          <tbody id="cardapio"></tbody>
-        </table>
-      </div>
-
-      <form class="painel" id="form-credito">
-        <h3>Inserir crédito</h3>
-        <label for="valor-credito">Valor (R$)</label>
-        <input id="valor-credito" type="number" step="any" inputmode="decimal">
-        <button type="submit">Inserir</button>
-      </form>
-
-      <form class="painel" id="form-pedido">
-        <h3>Pedir</h3>
-        <label for="bebida">Bebida</label>
-        <select id="bebida"></select>
-        <label for="acucar">Porções de açúcar</label>
-        <input id="acucar" type="number" step="any" inputmode="numeric">
-        <button type="submit">Pedir</button>
-      </form>
-
-      <div class="painel" id="painel-pedido" hidden>
-        <h3>Pedido <span id="pedido-id"></span></h3>
-        <p><span id="pedido-produto"></span>: <strong id="pedido-status"></strong></p>
-        <p>Preço: <span id="pedido-preco"></span> · Crédito restante: <span id="pedido-credito"></span></p>
-        <p>Previsão de término: <span id="pedido-previsao"></span></p>
-        <button type="button" id="cancelar">Cancelar pedido</button>
-      </div>
+      <section class="display" id="display" data-tipo="info" aria-label="Display da máquina">
+        <div class="display-linha">
+          <span class="led" aria-hidden="true"></span>
+          <span>Estado: <strong id="estado">…</strong></span>
+          <span class="display-credito">Crédito: <strong id="credito">…</strong></span>
+        </div>
+        <p id="mensagem" class="display-mensagem" role="status" aria-live="polite">Ligando…</p>
+        <div id="detalhe" class="display-detalhe"></div>
+        <div class="progresso" aria-hidden="true"><span id="barra" data-status="VAZIO"></span></div>
+      </section>
 
       <div class="painel">
-        <h3>Troco</h3>
-        <button type="button" id="troco">Devolver troco</button>
+        <section class="teclado" aria-labelledby="titulo-bebidas">
+          <h2 id="titulo-bebidas">Escolha sua bebida</h2>
+          <div id="cardapio" class="bebidas"></div>
+
+          <div class="acucar" role="group" aria-labelledby="titulo-acucar">
+            <span id="titulo-acucar" class="rotulo">Açúcar</span>
+            <button type="button" id="acucar-menos" class="botao-redondo" aria-label="Menos açúcar">−</button>
+            <output id="acucar" class="acucar-valor" aria-live="polite">0</output>
+            <button type="button" id="acucar-mais" class="botao-redondo" aria-label="Mais açúcar">+</button>
+            <span id="cubos" class="cubos" aria-hidden="true"></span>
+          </div>
+        </section>
+
+        <section class="caixa" aria-labelledby="titulo-pagamento">
+          <h2 id="titulo-pagamento">Pagamento</h2>
+          <div class="fenda" aria-hidden="true"><span>insira aqui</span></div>
+
+          <p class="rotulo">Moedas</p>
+          <div class="moedas">
+            <button type="button" class="moeda prata" data-valor="0.50" aria-label="Inserir moeda de R$ 0,50">R$<br>0,50</button>
+            <button type="button" class="moeda bimetal" data-valor="1" aria-label="Inserir moeda de R$ 1,00">R$<br>1</button>
+          </div>
+
+          <p class="rotulo">Cédulas</p>
+          <div class="cedulas">
+            <button type="button" class="cedula azul" data-valor="2" aria-label="Inserir cédula de R$ 2,00">R$ 2</button>
+            <button type="button" class="cedula roxa" data-valor="5" aria-label="Inserir cédula de R$ 5,00">R$ 5</button>
+            <button type="button" class="cedula vermelha" data-valor="10" aria-label="Inserir cédula de R$ 10,00">R$ 10</button>
+            <button type="button" class="cedula amarela" data-valor="20" aria-label="Inserir cédula de R$ 20,00">R$ 20</button>
+          </div>
+
+          <form id="form-credito" class="outro-valor">
+            <label for="valor-credito" class="rotulo">Outro valor (R$)</label>
+            <div class="linha-campo">
+              <input id="valor-credito" type="number" step="any" inputmode="decimal" placeholder="valor livre">
+              <button type="submit" class="botao-metal">Inserir</button>
+            </div>
+          </form>
+
+          <div class="troco-area">
+            <button type="button" id="troco-cancelar" class="troco">Troco<br>Cancelar</button>
+            <p class="dica">Com um pedido em preparo, cancela. Sem pedido em preparo, devolve o troco.</p>
+          </div>
+        </section>
       </div>
-    </section>
 
-    <section aria-labelledby="titulo-operador">
-      <h2 id="titulo-operador">Operador</h2>
+      <section class="saida" aria-labelledby="titulo-saida">
+        <h2 id="titulo-saida" class="sr-only">Saída da bebida</h2>
+        <div class="nicho">
+          <span class="bico" aria-hidden="true"></span>
+          <div id="copo" class="copo" data-status="VAZIO" aria-hidden="true">
+            <span class="vapor v1"></span><span class="vapor v2"></span><span class="vapor v3"></span>
+            <span class="liquido"></span>
+          </div>
+          <div class="grelha" aria-hidden="true"></div>
+        </div>
+        <p id="pedido-info" class="pedido-info">Nenhum pedido.</p>
+      </section>
+    </main>
 
-      <form class="painel" id="form-login">
+    <details class="servico">
+      <summary>Painel de serviço (operador)</summary>
+
+      <form class="bloco" id="form-login">
         <h3>Entrar</h3>
         <label for="usuario">Usuário</label>
         <input id="usuario" autocomplete="username">
         <label for="senha">Senha</label>
         <input id="senha" type="password" autocomplete="current-password">
-        <button type="submit">Entrar</button>
+        <button type="submit" class="botao-metal">Entrar</button>
       </form>
 
-      <div id="area-operador" hidden>
-        <div class="painel">
+      <div id="area-operador" class="grade-servico" hidden>
+        <div class="bloco">
           <h3>Sessão</h3>
           <p>Token válido até <span id="expira"></span>. Ele fica só nesta aba e some ao recarregar.</p>
-          <button type="button" id="logout">Encerrar sessão</button>
+          <button type="button" id="logout" class="botao-metal">Encerrar sessão</button>
         </div>
 
-        <div class="painel">
+        <div class="bloco largo">
           <h3>Estoque</h3>
           <p id="alertas"></p>
           <table>
             <thead><tr><th>Item</th><th>Atual</th><th>Capacidade</th><th>Nível baixo</th></tr></thead>
             <tbody id="estoque"></tbody>
           </table>
-          <button type="button" id="atualizar-estoque">Atualizar estoque</button>
+          <button type="button" id="atualizar-estoque" class="botao-metal">Atualizar estoque</button>
         </div>
 
-        <div class="painel">
+        <div class="bloco">
           <h3>Manutenção e limpeza</h3>
-          <button type="button" id="manutencao-entrar">Entrar em manutenção</button>
-          <button type="button" id="manutencao-sair">Sair da manutenção</button>
-          <button type="button" id="limpeza">Registrar limpeza</button>
+          <button type="button" id="manutencao-entrar" class="botao-metal">Entrar em manutenção</button>
+          <button type="button" id="manutencao-sair" class="botao-metal">Sair da manutenção</button>
+          <button type="button" id="limpeza" class="botao-metal">Registrar limpeza</button>
         </div>
 
-        <form class="painel" id="form-reabastecer">
+        <form class="bloco" id="form-reabastecer">
           <h3>Reabastecer</h3>
           <label for="item">Item</label>
           <select id="item"></select>
           <label for="quantidade">Quantidade a acrescentar</label>
           <input id="quantidade" type="number" step="any" inputmode="numeric">
-          <button type="submit">Reabastecer</button>
+          <button type="submit" class="botao-metal">Reabastecer</button>
         </form>
 
-        <form class="painel" id="form-preco">
+        <form class="bloco" id="form-preco">
           <h3>Alterar preço</h3>
           <label for="produto-preco">Bebida</label>
           <select id="produto-preco"></select>
           <label for="novo-preco">Novo preço (R$)</label>
           <input id="novo-preco" type="number" step="any" inputmode="decimal">
-          <button type="submit">Alterar</button>
+          <button type="submit" class="botao-metal">Alterar</button>
         </form>
 
-        <form class="painel" id="form-relatorio">
+        <form class="bloco largo" id="form-relatorio">
           <h3>Relatório de vendas</h3>
           <label for="relatorio-de">De (AAAA-MM-DDTHH:MM:SS, fuso opcional)</label>
           <input id="relatorio-de">
           <label for="relatorio-ate">Até</label>
           <input id="relatorio-ate">
-          <button type="submit">Consultar</button>
+          <button type="submit" class="botao-metal">Consultar</button>
           <p id="relatorio-resumo"></p>
           <table>
             <thead><tr><th>Bebida</th><th>Quantidade</th><th>Faturamento</th></tr></thead>
@@ -130,7 +160,7 @@
           </table>
         </form>
       </div>
-    </section>
-  </main>
+    </details>
+  </div>
 </body>
 </html>

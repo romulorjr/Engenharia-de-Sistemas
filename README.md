@@ -114,16 +114,16 @@ uvicorn maquina_cafe.api.app:create_app --factory --reload
 
 Swagger em <http://127.0.0.1:8000/docs> e OpenAPI em <http://127.0.0.1:8000/openapi.json>.
 
-**Demonstração no navegador (#33):** <http://127.0.0.1:8000/demo/>. A página é só um cliente da API: tudo o que ela mostra vem das rotas, e quem aceita ou recusa cada operação é o servidor. Roteiro do exemplo do PDF, com o banco recém-criado:
-1. Inserir R$ 10 → "Crédito atual: R$ 10,00".
-2. Pedir Cappuccino com 2 porções de açúcar → pedido aceito, máquina em PREPARANDO, crédito restante R$ 3,50.
-3. Pedir de novo durante o preparo → "HTTP 409 MAQUINA_OCUPADA".
-4. Esperar cerca de 12 s → o pedido passa a CONCLUIDO sem recarregar a página.
-5. Devolver troco → "Troco devolvido: R$ 3,50".
-6. Inserir R$ 2 e pedir Chocolate quente → "HTTP 402 CREDITO_INSUFICIENTE"; inserir R$ 5, pedir e cancelar → "Valor restituído: R$ 7,00".
-7. Na área do operador, entrar com `OPERADOR_USUARIO` e `OPERADOR_SENHA`. O token fica só na memória da aba: recarregar a página pede login de novo.
-8. Reabastecer fora da manutenção → "HTTP 409 ESTADO_INVALIDO". Entrar em manutenção, reabastecer acima da capacidade → "HTTP 422 CAPACIDADE_EXCEDIDA"; registrar limpeza; sair da manutenção.
-9. Alterar o preço de uma bebida (o cardápio do cliente muda) e consultar o relatório com `De` e `Até` no formato `2026-12-01T00:00:00`.
+**Demonstração no navegador (#33):** <http://127.0.0.1:8000/demo/>. A página é um painel de máquina de café (display de LED, teclas de bebida, moedas e cédulas, botão Troco/Cancelar e um copo que enche durante o preparo), mas é só um cliente da API: tudo o que ela mostra vem das rotas, e quem aceita ou recusa cada operação é o servidor. Se aparecer 404, a cópia local está desatualizada ou o servidor antigo ainda está no ar: atualize com `git pull`, rode `python -m pip install -e ".[dev]"` de novo e reinicie o `uvicorn`. Roteiro do exemplo do PDF, com o banco recém-criado:
+1. Cédula de R$ 10 → display "Crédito: R$ 10,00". Em "Outro valor", R$ 3 → o display mostra a recusa do servidor ("Valor não aceito…", erro 400).
+2. Açúcar `+` duas vezes e a tecla Cappuccino → "Preparando Cappuccino…", estado PREPARANDO, crédito R$ 3,50; o copo enche até a previsão de término.
+3. Outra tecla durante o preparo → "A máquina está preparando outra bebida." (erro 409).
+4. Esperar cerca de 12 s → "Cappuccino pronto!", sem recarregar a página.
+5. Troco/Cancelar → "Troco: R$ 3,50".
+6. Cédula de R$ 2 e a tecla Chocolate quente → "Crédito de R$ 2,00 não cobre o preço de R$ 7,00." (erro 402). Cédula de R$ 5, Chocolate quente e, antes de 12 s, Troco/Cancelar → "Pedido #2 cancelado" e o preço volta ao crédito; Troco/Cancelar de novo devolve R$ 7,00.
+7. No "Painel de serviço (operador)", entrar com `OPERADOR_USUARIO` e `OPERADOR_SENHA`. O token fica só na memória da aba: recarregar a página pede login de novo.
+8. Reabastecer fora da manutenção → erro 409 `ESTADO_INVALIDO`. Entrar em manutenção, reabastecer acima da capacidade → erro 422 `CAPACIDADE_EXCEDIDA`; registrar limpeza; sair da manutenção.
+9. Alterar o preço de uma bebida (a tecla do cardápio muda) e consultar o relatório com `De` e `Até` no formato `2026-12-01T00:00:00`.
 
 **Um único processo.** Execute o uvicorn sem `--workers` (ou com `--workers 1`) e sem `WEB_CONCURRENCY` maior que 1. A API aplica as migrações do banco ao iniciar (#4), e isso supõe um processo só ([ADR 0001, adendo de 29/11](docs/adr/0001-escolha-da-stack.md#adendo-de-29112026--um-único-processo)). A aplicação avisa no log quando `WEB_CONCURRENCY` > 1, mas não consegue detectar `--workers N` na linha de comando.
 

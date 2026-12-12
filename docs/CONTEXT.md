@@ -114,7 +114,7 @@ Uma linha por issue, separada por linha em branco: cada PR altera só a linha da
 
 **Vídeo de demonstração (E07) (#35):** roteiro em PR (`docs/video/roteiro.md`); gravação depois de todas as rotas em `main`.
 
-**Interface web de demonstração (#33):** área do cliente (tarefas 1 e 2) em `feature/interface-cliente`, empilhada sobre o fluxo do cliente ([P11]); área do operador (tarefa 3) em `feature/interface-operador`, empilhada sobre a do cliente e sobre as rotas do operador ([P17]). Roteiro manual completo (26 passos, cliente e operador) executado em Chrome headless contra a API, sem divergência nem erro de console.
+**Interface web de demonstração (#33):** em `main` pelos PRs #83 (área do cliente) e #84 (área do operador). Em 10/12, o [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88) troca o visual por um painel de máquina de café (display de LED, teclas de bebida, moedas e cédulas, Troco/Cancelar, copo animado), sem mudar a API. Roteiro manual de 28 passos em Chrome headless, sem erro de console.
 
 **[P24] Auditar e entregar os sete artefatos (#24):** checklist dos sete artefatos e do ensaio final em PR (`docs/entrega/checklist.md`).
 
@@ -214,6 +214,7 @@ Roteiro completo, em formato de teleprompter: [docs/video/roteiro.md](video/rote
 | 03/12/2026 | Rodrigo entra no rodízio de revisão; integrantes aprovam mas não clicam em merge (quem mescla é o responsável ou o agente Kiro); PR empilhado leva o aviso "⚠️ DO NOT MERGE" no topo; a matriz de rastreabilidade cita o PR de cada parte mesclada; número de testes para documentos, vídeo e declarações: o do produto completo (674 em 03/12) | decisão do responsável; [contribuições](contributions.md) |
 | 04/12/2026 | Número oficial de testes: 674 (397 unitários, 277 de integração), 100% de linhas e 100% de ramos. Vídeo dividido entre os cinco integrantes, em 14 min 30 s, nos blocos de [docs/video/roteiro.md](video/roteiro.md) | decisão do responsável; #35 |
 | 09/12/2026 | Os PRs #63 a #67 foram mesclados em 08/12 nas bases empilhadas, não em `main`. O conteúdo, já revisado e aprovado, entra em `main` num PR só ([#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73)), acima do limite de 400 linhas por decisão do responsável. Os PRs restantes (lotes 3 a 5) passam a ter base `main`, com o aviso "DO NOT MERGE" e a ordem de merge na issue #53 | decisão do responsável; #53 |
+| 10/12/2026 | Página `/demo/` com cara de máquina de café para o vídeo: botões de moedas e cédulas e contador de açúcar passam a ser permitidos no HTML como atalhos de valor (exceção ao Requisito 1.1 da #33); o servidor continua aceitando ou recusando. Botão único Troco/Cancelar | decisão do responsável; [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88) |
 
 **Decisões pendentes (aguardando o responsável)**
 1. Distribuição das issues entre os cinco integrantes.
