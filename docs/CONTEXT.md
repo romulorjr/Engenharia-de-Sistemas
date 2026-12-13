@@ -37,12 +37,12 @@ Decidida pelo responsável em 27/11/2026; regra completa no [steering](../.kiro/
 | E03 relatório de qualidade | [quality-report.md](quality-report.md) com as medições por milestone; falta a seção "Conclusão" com os números finais (agente Claude) |
 | E04 documento de projeto | Completo ([#82](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/82)); conferir a seção 4 no commit entregue |
 | E05 histórico de contribuições | Commits, PRs e revisões no GitHub; [registro de mudanças](contributions.md#registro-de-mudanças) com o revisor de cada PR até o [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88) |
-| E06 declarações | Pedro em `main` ([#87](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/87)); Rômulo em `main` como rascunho a confirmar ([#86](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/86)); Bruno em PR (#85); Rodrigo e Thales a preencher |
+| E06 declarações | Pedro em `main` ([#87](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/87)); Rômulo em `main` como rascunho a confirmar ([#86](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/86)); Bruno no [#85](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/85), aprovado por Rômulo e Pedro em 12/12, aguardando merge; Rodrigo e Thales a preencher |
 | E07 vídeo | Roteiro de teleprompter em [docs/video/roteiro.md](video/roteiro.md); gravação pendente |
 
 **Falta para a entrega (trabalho do grupo, sem código)**
 - Gravar e publicar o vídeo (E07, #35) e pôr o link no README e no [checklist](entrega/checklist.md).
-- Declarações (E06): Rômulo confirma a própria página; Bruno conclui o #85; Rodrigo e Thales preenchem as suas.
+- Declarações (E06): Rômulo confirma a própria página; o [#85](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/85) (Bruno, já aprovado) entra em `main`; Rodrigo e Thales preenchem as suas.
 - Conclusão do relatório de qualidade (E03), com os números acima.
 - Auditoria final e entrega (#24): ensaio em pasta limpa, CHANGELOG em `[1.0.0]` e release, pelo [checklist](entrega/checklist.md).
 - Opcional: preencher "Apresentado" e "Retorno do docente" em [checkpoint-18-11.md](checkpoint-18-11.md).
@@ -113,7 +113,7 @@ Uma linha por issue, com o PR que levou cada parte a `main`. Situação em 12/12
 
 **Documento de projeto e diagrama (E04) (#34):** versão final em `main` ([#82](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/82)); issue fechada. Conferir a seção 4 no commit entregue.
 
-**[P23] Reunir contribuições, declarações e vídeo (#23):** registro de mudanças com revisores até o [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88); declarações de Pedro ([#87](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/87)) e Rômulo (rascunho a confirmar, [#86](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/86)) em `main`, Bruno em PR (#85), Rodrigo e Thales a preencher.
+**[P23] Reunir contribuições, declarações e vídeo (#23):** registro de mudanças com revisores até o [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88); declarações de Pedro ([#87](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/87)) e Rômulo (rascunho a confirmar, [#86](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/86)) em `main`, Bruno no [#85](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/85) (aprovado, aguardando merge), Rodrigo e Thales a preencher.
 
 **Vídeo de demonstração (E07) (#35):** roteiro de teleprompter em `main` ([#56](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/56), [#69](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/69), [#71](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/71)); gravação pendente.
 
@@ -124,7 +124,7 @@ Uma linha por issue, com o PR que levou cada parte a `main`. Situação em 12/12
 ## Próximos passos
 Fila de PRs concluída em 12/12/2026 (issue [#53](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/53)). O que falta é do grupo:
 1. Gravar o vídeo pelo [roteiro](video/roteiro.md) a partir do commit de `main` com a CI verde; publicar o link (#35).
-2. Rômulo: confirmar a própria declaração; Bruno: concluir o #85; Rodrigo e Thales: preencher as suas páginas em `docs/contribuicoes/`.
+2. Rômulo: confirmar a própria declaração. Responsável ou agente Kiro: mesclar o [#85](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/85) (declaração de Bruno, aprovada). Rodrigo e Thales: preencher as suas páginas em `docs/contribuicoes/`.
 3. Agente Claude: seção "Conclusão" do relatório de qualidade (E03) com os números finais.
 4. Auditoria final pelo [checklist de entrega](entrega/checklist.md) (#24): ensaio em pasta limpa, CHANGELOG `[1.0.0]`, release `v1.0.0`.
 
