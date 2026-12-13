@@ -95,6 +95,7 @@ Uma linha por PR ou mudança relevante. Manter em ordem cronológica.
 | 08/12/2026 | [#67](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/67) | #6 | [P06] `GET /operador/estoque` e alertas. Idem: em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73) | Kiro Agent | romulorjr | pedro-henryk |
 | 08/12/2026 | [#72](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/72) | #24 | README: comandos de Windows verificados em pasta limpa (Windows 11, Python 3.12.7) | BrunoKraker | BrunoKraker | pedro-henryk, romulorjr |
 | 09/12/2026 | [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73) | #6, #9, #10, #11, #13 | Consolida em `main` o lote 2 (conteúdo de #63 a #67, já revisado) | Kiro Agent | romulorjr | Pendente |
+| 10/12/2026 | [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88) | #33 | Página `/demo/` com visual de máquina de café, para o vídeo | Kiro Agent | romulorjr | Pendente |
 
 ## Declarações individuais (E06)
 Cada integrante preenche a própria seção com poucas linhas: módulos, testes e revisões, com links para PRs. Desde 30/11/2026 cada um tem uma página com o modelo completo em [docs/contribuicoes/](contribuicoes/README.md); a seção abaixo resume e liga para ela.

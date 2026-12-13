@@ -19,7 +19,7 @@ NUMBER = re.compile(r"(?<![\w$.])\d+(?:\.\d+)?(?![\w.])")
 # Únicos números aceitos em app.js. Qualquer outro pode ser regra copiada do PDF
 # (preço, capacidade, limiar, moeda, limite de crédito, faixa de açúcar).
 ALLOWED_NUMBERS = {
-    "0": "falha de rede (status 0) e lista vazia",
+    "0": "falha de rede (status 0), lista vazia e contador de açúcar que não fica negativo",
     "2000": "intervalo de consulta do pedido em ms (Requisito 2.5)",
     "401": "resposta que descarta o token do operador (Requisito 3.3)",
 }
@@ -53,6 +53,12 @@ def test_demo_page_is_served(client: TestClient) -> None:
     assert pagina.status_code == 200
     assert pagina.headers["content-type"].startswith("text/html")
     assert '<script type="module" src="app.js">' in pagina.text
+    assert "Café" in pagina.text
+    for elemento in ('id="display"', 'id="cardapio"', 'id="troco-cancelar"', 'id="copo"'):
+        assert elemento in pagina.text, f"painel sem {elemento}"
+    sem_barra = client.get("/demo", follow_redirects=False)
+    assert sem_barra.status_code == 307
+    assert sem_barra.headers["location"].endswith("/demo/")
     script = client.get("/demo/app.js")
     assert script.status_code == 200
     assert "javascript" in script.headers["content-type"]
@@ -95,11 +101,17 @@ def test_demo_routes_exist_in_openapi(client: TestClient, script: str) -> None:
     assert usadas == chaves, f"sem uso: {chaves - usadas}; inexistentes: {usadas - chaves}"
 
 
-def test_demo_script_has_no_business_constants(script: str) -> None:
+def test_demo_script_has_no_business_constants(client: TestClient, script: str) -> None:
     codigo = COMMENT.sub("", script)
     extras = set(NUMBER.findall(codigo)) - ALLOWED_NUMBERS.keys()
     assert not extras, f"números não permitidos em app.js: {sorted(extras)}"
     assert not re.search(r"R\$\s*\d", codigo)
+    # Exceção de 10/12: moedas e cédulas são atalhos de valor no HTML; quem aceita é o servidor.
+    pagina = client.get("/demo/").text
+    assert re.findall(r'data-valor="[^"]+"', pagina), "a página deve ter moedas e cédulas"
+    assert 'id="valor-credito"' in pagina, "campo de valor livre, para mostrar a recusa (RN01)"
+    assert "Number(botao.dataset.valor)" in codigo
+    assert "api(ROUTES.credito, { body: { valor } })" in codigo
 
 
 @pytest.mark.parametrize("proibido", FORBIDDEN_APIS)

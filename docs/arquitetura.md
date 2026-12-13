@@ -2,6 +2,8 @@
 
 Status: atualizado em 30/11/2026 com o código de #18, #4 (partes 1 e 2) e #12. A parte "Implementado" descreve o código atual; a parte "Planejado" orienta as próximas issues e deve virar código ou ser corrigida.
 
+> Diagrama de componentes do código final: [documento de projeto](documento-de-projeto.md), seção 3. Esta página guarda o histórico da arquitetura e a descrição da página de demonstração abaixo.
+
 ## Implementado (#2, #3, #18, #4 partes 1 e 2, #12)
 Atualizado em 29/11/2026 com o código da #18 (PR #32) e em 30/11/2026 com a #4 (PRs #41 e #45) e a #12 (PR #40 e este).
 
@@ -57,6 +59,22 @@ flowchart LR
 | `persistence` | fastapi, starlette, api, services |
 | `api` | sqlalchemy, alembic |
 | fora das camadas (`__init__`, `config`) | fastapi, starlette, sqlalchemy, alembic |
+
+
+## Página de demonstração (`/demo/`, #33)
+Atualizado em 10/12/2026 (PR #88).
+
+```mermaid
+flowchart LR
+  Navegador["Navegador: /demo/"] -->|"GET index.html, app.js, style.css"| Static["StaticFiles em create_app"]
+  Navegador -->|"fetch JSON, mesma origem"| Rotas["Rotas da API: /produtos, /status, /credito, /troco, /pedidos, /operador/*"]
+  Rotas --> Servicos["services / domain / persistence"]
+```
+
+- A página é um cliente estático, em HTML, CSS e JavaScript sem framework e sem etapa de build. Os arquivos ficam em `src/maquina_cafe/api/static/demo/`, entram no pacote por `package-data`, e a etapa "Pacote" da CI confere isso.
+- `create_app` monta `StaticFiles(directory=DEMO_DIR, html=True)` em `/demo` só se a pasta existir. Sem a pasta, a API sobe igual (`test_app_starts_without_demo_folder`). `GET /demo` redireciona (307) para `/demo/`.
+- Serve só para visualizar: a página chama as mesmas rotas que o Swagger e o Postman, mostra as respostas e não contém regra de negócio. Os testes estruturais de `tests/integration/test_demo_page.py` conferem que toda rota usada existe no OpenAPI, que `app.js` não tem números de regra do PDF e que texto da API só entra como texto.
+- O JavaScript não entra na medição de cobertura do Python. O comportamento no navegador é conferido por um roteiro manual em Chrome headless, descrito no PR.
 
 ## Planejado
 ```mermaid
