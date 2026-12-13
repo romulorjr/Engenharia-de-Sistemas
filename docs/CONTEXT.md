@@ -18,7 +18,36 @@ Decidida pelo responsável em 27/11/2026; regra completa no [steering](../.kiro/
 - **Exceções** (decidido em 28/11/2026). Exceções de domínio representam conceitos do domínio: português com sufixo `Error`. Decididas em 28/11: `SaldoInsuficienteError`, `EstoqueInsuficienteError`, `MaquinaOcupadaError`, `PedidoNaoCancelavelError`, `CapacidadeExcedidaError`, `LimiteCreditoExcedidoError`, `EstadoInvalidoError`; em 29/11: `ProdutoNaoEncontradoError`, `PedidoNaoEncontradoError`, `DadosInvalidosError`, `MaquinaEmManutencaoError`, `LimpezaPendenteError`. Exceções técnicas ficam em inglês: `InvalidSettingsError` (configuração), as de autenticação (#12: `AuthenticationError`, base de `InvalidCredentialsError` e `InvalidTokenError`, em `api/auth.py`) e as de persistência e infraestrutura que surgirem. A regra N818 do Ruff (nome de exceção termina em `Error`) continua ativa. Tabela completa (classe, código, HTTP, mensagem) na [spec da #18](../.kiro/specs/18-contrato-erros/design.md#exceções-de-domínio).
 
 ## Estado atual
-Relatório de estado produzido em 25/11/2026; número de testes atualizado em 03/12/2026: PRs #38 a #56 em `main` (438 testes, 100%). O código de RN01 a RN12, das 14 rotas do PDF e da interface `/demo/` está nas 21 branches da fila B, que entram em `main` em lotes de 5 PRs; **com as 21 juntas, 674 testes (397 unitários, 277 de integração) e 100% de linhas e ramos** (medido em 03/12/2026 com as versões da CI). O resto desta seção descreve 30/11. **Estado vivo** (PRs, dependências, CI, bloqueios, próxima ação): issue [#53](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/53), atualizada pelo agente a cada merge.
+**Situação em 12/12/2026: software completo em `main`.** Último merge: [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88) (`cdb37c2`), a página `/demo/` com visual de máquina de café. Todas as regras RN01 a RN12, as 14 rotas do PDF e a interface web estão em `main`. Verificação final no commit `cdb37c2`: CI de `main` verde ([run 49044500172](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/49044500172)) e a mesma suíte local com as versões da CI, com **674 testes (397 unitários, 277 de integração), 100% de cobertura de linhas (1437/1437) e de ramos (168/168)**, Ruff (lint e formatação) sem erros, Radon com complexidade média A (1,79), nenhum aviso de classe C e MI A em todos os 56 módulos, fumaça com `uvicorn` OK e `/demo/` respondendo 200.
+
+**Situação frente à especificação (12/12/2026)**
+| Item do PDF | Situação |
+|---|---|
+| RN01–RN12 | Implementadas e testadas; o PR de cada regra está na [matriz de rastreabilidade](rastreabilidade.md) |
+| 14 endpoints mínimos | Os 14 em `main`, documentados no Swagger (`/docs`), em `docs/api/openapi.yaml` e na coleção Postman (23 requisições). `test_openapi_contract.py` e `test_postman_collection.py` conferem que batem com a API |
+| Estados PRONTA / PREPARANDO / AGUARDANDO_LIMPEZA / MANUTENCAO | Tabela de transições do ADR 0008 (`domain/state.py`); os 24 pares de estado e evento testados |
+| Persistência | SQLite com migrações Alembic, repositories e unidade de trabalho (ADR 0002); testes de reinício e de pedidos concorrentes ([#79](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/79), [#78](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/78)) |
+| Validação e erros padronizados | Contrato de erros do ADR 0003 em todas as rotas, com `ERRO_HTTP` aprovado em 01/12 |
+| Swagger/OpenAPI ou Postman | Os três, mais a página `/demo/` ([#83](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/83), [#84](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/84), [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88)) |
+| Testes e cobertura ≥ 75% | 674 testes, 100% de linhas e de ramos; critérios de caixa-preta em [docs/testes/caixa-preta.md](testes/caixa-preta.md) |
+| Análise estática com métricas | Ruff e Radon na CI, com limites que quebram o build; artefato `relatorios-qualidade` em cada execução |
+| Padrões de projeto e diagrama | [Documento de projeto](documento-de-projeto.md) (E04, [#82](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/82)): Repository e Unidade de Trabalho aplicados; tabela de transições no lugar do padrão State |
+| E01 README | Instalação, execução, testes e análise para Linux e Windows (comandos de Windows verificados por Bruno em 08/12, [#72](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/72)) |
+| E02 API + documentação | Completo (ver as linhas acima) |
+| E03 relatório de qualidade | [quality-report.md](quality-report.md) com as medições por milestone; falta a seção "Conclusão" com os números finais (agente Claude) |
+| E04 documento de projeto | Completo ([#82](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/82)); conferir a seção 4 no commit entregue |
+| E05 histórico de contribuições | Commits, PRs e revisões no GitHub; [registro de mudanças](contributions.md#registro-de-mudanças) com o revisor de cada PR até o [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88) |
+| E06 declarações | Pedro em `main` ([#87](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/87)); Rômulo em `main` como rascunho a confirmar ([#86](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/86)); Bruno em PR (#85); Rodrigo e Thales a preencher |
+| E07 vídeo | Roteiro de teleprompter em [docs/video/roteiro.md](video/roteiro.md); gravação pendente |
+
+**Falta para a entrega (trabalho do grupo, sem código)**
+- Gravar e publicar o vídeo (E07, #35) e pôr o link no README e no [checklist](entrega/checklist.md).
+- Declarações (E06): Rômulo confirma a própria página; Bruno conclui o #85; Rodrigo e Thales preenchem as suas.
+- Conclusão do relatório de qualidade (E03), com os números acima.
+- Auditoria final e entrega (#24): ensaio em pasta limpa, CHANGELOG em `[1.0.0]` e release, pelo [checklist](entrega/checklist.md).
+- Opcional: preencher "Apresentado" e "Retorno do docente" em [checkpoint-18-11.md](checkpoint-18-11.md).
+
+**Registro de 30/11/2026** (histórico; o estado de cada item acima substitui o que segue):
 
 **Execução paralela (30/11/2026).** Diretriz do responsável: máximo de vazão sem cortar escopo, em paralelo pelo grafo real de dependências, sem afrouxar nenhuma verificação (testes, cobertura ≥ 75%, Radon, Ruff, CI verde, 1 aprovação por PR). Folha de início: [kickoff](kickoff.md). Sete PRs abertos no mesmo dia, mesclados nesta ordem: kickoff; issues divididas; specs da onda 2; contratos da onda 2; rascunhos de E02, E04 e E06; código da [P12]; código da [P04] (parte 1). Números dos PRs e situação de cada um no fim de "Feito".
 
@@ -43,90 +72,61 @@ Relatório de estado produzido em 25/11/2026; número de testes atualizado em 03
   - [#40](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/40) [P12] parte 1 (configuração, relógio, `TokenService`), rascunho, CI verde: 254 testes, 100%; [#41](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/41) [P04] parte 1 (conexão, migração `0001`, inicialização), CI verde: 243 testes, 100%.
   - Verificação do SQLAlchemy 2.1.9: a receita `BEGIN IMMEDIATE` da spec da #4 continua válida; o teste de bloqueio foi corrigido (desvios na spec da #4).
 
-**Não existe ainda**
-- Regras RN01–RN12, endpoints do PDF, banco em uso pela aplicação (#4 parte 3), coleção Postman. Nada da rodada de 30/11 está em `main` antes das aprovações.
-- Commits de um único autor humano (romulorjr). Revisões: uma (pedro-henryk, PR #29); #26 e #28 ainda sem revisão retroativa.
-
-**Situação frente à especificação**
-| Item do PDF | Situação |
-|---|---|
-| RN01–RN12 | Nenhuma implementada; interpretações decididas |
-| 14 endpoints mínimos | 1 implementado (`POST /operador/login`, #12); os 14 descritos em `docs/api/openapi.yaml` |
-| Estados PRONTA / PREPARANDO / AGUARDANDO_LIMPEZA / MANUTENCAO | Não implementados |
-| Persistência | #4 completa em quatro PRs: parte 1 em `main` (PR #41); parte 2 (CLI, modelos), 3a (unidade de trabalho, repositories) e 3b (`create_app` abre e inicializa o banco) em PR ou branch. Estoque, crédito e estado persistem; pedidos entram na #9 |
-| Validação e erros padronizados | Implementados na #18 (PR #32, em revisão), com rotas de teste; cada rota do PDF usará o contrato |
-| Swagger/OpenAPI ou Postman | Swagger da aplicação base em `/docs`; contrato planejado das 14 rotas em `docs/api/openapi.yaml` no PR #44 |
-| Testes e cobertura ≥ 75% | 219 testes na CI do PR #32, cobertura 100% do código atual (aplicação base, erros e dinheiro) |
-| Análise estática com métricas | Ruff e Radon na CI com limites; relatório em [quality-report.md](quality-report.md) |
-| Padrões de projeto e diagrama | Repository e unidade de trabalho decididos (ADR 0002); diagrama do implementado em [arquitetura](arquitetura.md); controle de estados por tabela de transições proposto no ADR 0008 (PR #42) |
-| E01 README | Instruções de execução, testes e análise estática; comandos de Windows executados por Bruno em 08/12/2026 (Windows 11, pasta limpa, sem erros) |
-| E02 API + documentação | Aplicação base com Swagger; sem endpoints do PDF; contrato das 14 rotas em rascunho (PR #44) |
-| E03 relatório de qualidade | Duas medições reais em [quality-report.md](quality-report.md) |
-| E04 documento de projeto | Primeiro rascunho completo em `docs/documento-de-projeto.md` (PR #44) |
-| E05 histórico de contribuições | Um autor humano; uma revisão (PR #29) |
-| E06 declarações | Esqueleto em [contributions.md](contributions.md); modelo por integrante em `docs/contribuicoes/` (PR #44), nenhum preenchido |
-| E07 vídeo | Ausente |
-
-**Prazos:** em 30/11 faltam 9 dias para 09/12. M2 vence em 01/12 e **não será cumprida**: das 8 issues, só a #18 está em `main`; a #4 tem a parte 1 de 3 em PR, e as seis do fluxo do cliente têm spec, mas não código. Caminho mais longo: [P04] (3 PRs) → [P05] → [P09] → [P10] → [P11]/[P15] → [P19], cada passo com uma aprovação.
-
 ## Andamento por issue
-Uma linha por issue, separada por linha em branco: cada PR altera só a linha da própria issue (evita conflito entre PRs paralelos). Título da issue como chave. Situação em 30/11/2026, depois do merge dos PRs #38 a #44.
+Uma linha por issue, com o PR que levou cada parte a `main`. Situação em 12/12/2026, depois do merge do #88.
 
-**[P04] Criar banco, migrações e inicialização idempotente (#4):** partes 1 e 2 em `main` (#41, #45); parte 3a em PR #54; parte 3b (`create_app` abre e inicializa o banco, `WEB_CONCURRENCY`) em PR empilhado sobre o #54. Fecha a #4.
+**[P04] Criar banco, migrações e inicialização idempotente (#4):** em `main` em quatro partes ([#41](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/41), [#45](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/45), [#54](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/54), [#55](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/55)); issue fechada.
 
-**[P05] Implementar cardápio e disponibilidade (#5):** parte 1 (domínio) em PR #48; parte 2 (`0002`, `uow.precos`, `GET /produtos`) em PR, depois da [P04] parte 3b, da [P12] parte 2 e do #48.
+**[P05] Implementar cardápio e disponibilidade (#5):** em `main` ([#48](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/48), [#58](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/58)); issue fechada.
 
-**[P06] Consultar estoque e alertas (#6):** revisada no [#67](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/67) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73) (consolidação do lote 2).
+**[P06] Consultar estoque e alertas (#6):** revisada no [#67](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/67) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73); issue fechada.
 
-**[P07] Inserir crédito e validar limites (#7):** parte 1 (domínio) em PR #49; parte 2 (`atualizar_preparo` esboço, `CreditoService`, `POST /credito`, `GET /status`) em branch `feature/inserir-credito-rotas`, PR depois da [P05] parte 2. Dona de `GET /status` (decidido em 30/11).
+**[P07] Inserir crédito e validar limites (#7):** em `main` ([#49](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/49), [#59](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/59)); issue fechada.
 
-**[P08] Devolver troco (#8):** spec e código (domínio, serviço, `POST /troco`) em branch `feature/devolver-troco`, PR depois da [P07] parte 2.
+**[P08] Devolver troco (#8):** em `main` ([#60](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/60)); issue fechada.
 
-**[P09] Aceitar pedido e debitar atomicamente (#9):** partes 1 a 3 em `main` (#50, #61, #68); parte 4 (`PedidoService.criar`, `POST /pedidos`) revisada no [#63](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/63) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73). O teste com conexões independentes é a #36.
+**[P09] Aceitar pedido e debitar atomicamente (#9):** partes 1 a 3 em `main` ([#50](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/50), [#61](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/61), [#68](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/68)); parte 4 revisada no [#63](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/63) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73); issue fechada.
 
-**[P10] Concluir preparo e controlar estados (#10):** revisada no [#64](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/64) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73). RN07 (30ª conclusão) fica na [P15] (#37).
+**[P10] Concluir preparo e controlar estados (#10):** revisada no [#64](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/64) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73); issue fechada. A RN07 (30ª conclusão) ficou na [P15].
 
-**[P11] Cancelar pedido sem repor ingredientes (#11):** revisada no [#65](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/65) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73).
+**[P11] Cancelar pedido sem repor ingredientes (#11):** revisada no [#65](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/65) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73); issue fechada.
 
-**[P12] Autenticar e autorizar operador (#12):** parte 1 em `main` ([#40](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/40)); parte 2 (login, `require_operator`) em PR [#46](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/46).
+**[P12] Autenticar e autorizar operador (#12):** em `main` ([#40](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/40), [#46](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/46)); issue fechada.
 
-**[P13] Entrar e sair da manutenção (#13):** revisada no [#66](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/66) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73).
+**[P13] Entrar e sair da manutenção (#13):** revisada no [#66](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/66) e em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73); issue fechada.
 
-**[P14] Reabastecer reservatórios (#14):** spec e parte 1 (domínio) em PR #51; parte 2 (`POST /operador/estoque/reabastecer`) em branch `feature/reabastecer-rota`, PR depois da [P06].
+**[P14] Reabastecer reservatórios (#14):** em `main` ([#51](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/51), [#74](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/74)); issue fechada.
 
-**[P15] Registrar limpeza obrigatória (#15):** spec e código (RN07 na conclusão, `POST /operador/limpeza`) em branch `feature/registrar-limpeza`, PR depois da [P14] parte 2.
+**[P15] Registrar limpeza obrigatória (#15):** em `main` ([#75](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/75)), com a RN07; issue fechada.
 
-**[P16] Alterar preço de bebida (#16):** spec e código (`validar_preco`, `PUT /operador/produtos/{id}/preco`) em branch `feature/alterar-preco`, PR depois da [P15].
+**[P16] Alterar preço de bebida (#16):** em `main` ([#76](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/76)); issue fechada.
 
-**[P17] Consultar relatório por período (#17):** spec e código (`gerar_relatorio`, `parse_instant`, `GET /operador/relatorio`) em branch `feature/relatorio-periodo`, PR depois da [P16].
+**[P17] Consultar relatório por período (#17):** em `main` ([#77](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/77)); issue fechada.
 
-**[P19] Validar persistência e recuperação (#19):** spec e testes de reinício em branch `test/persistencia-recuperacao`, PR depois da [P17] e do #36. Sem mudança de código de produção.
+**[P19] Validar persistência e recuperação (#19):** testes de reinício em `main` ([#79](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/79)); issue fechada.
 
-**Testar pedidos concorrentes com conexões independentes (#36):** teste em branch `test/pedidos-concorrentes`, PR depois da [P09]; falha se o `BEGIN IMMEDIATE` for trocado por `BEGIN` (verificado em 30/11).
+**Testar pedidos concorrentes com conexões independentes (#36):** em `main` ([#78](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/78)); issue fechada.
 
-**[P20] Consolidar testes de caixa-preta e relatório de qualidade (#20):** documento de caixa-preta (`docs/testes/caixa-preta.md`) e teste de referências em branch `test/caixa-preta-relatorio`, no topo da pilha; o relatório de qualidade recebe uma linha por PR mesclado.
+**[P20] Consolidar testes de caixa-preta e relatório de qualidade (#20):** documento de caixa-preta e teste de referências em `main` ([#81](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/81)); issue fechada. A conclusão do relatório de qualidade (E03) continua com o agente Claude.
 
-**[P21] Documentar API, arquitetura e padrões (#21):** contrato das 14 rotas em `main` (#44); coleção Postman, `test_openapi_contract` e `test_postman_collection` em branch `docs/openapi-postman`, no topo da pilha.
+**[P21] Documentar API, arquitetura e padrões (#21):** contrato das 14 rotas ([#44](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/44)), coleção Postman e testes de contrato ([#80](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/80)) em `main`; issue fechada.
 
-**Documento de projeto e diagrama (E04) (#34):** versão revisada com o código implementado em branch `docs/documento-de-projeto`, no topo da pilha; conferir de novo no commit entregue.
+**Documento de projeto e diagrama (E04) (#34):** versão final em `main` ([#82](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/82)); issue fechada. Conferir a seção 4 no commit entregue.
 
-**[P23] Reunir contribuições, declarações e vídeo (#23):** modelos por integrante em `main` (#44); nenhum preenchido.
+**[P23] Reunir contribuições, declarações e vídeo (#23):** registro de mudanças com revisores até o [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88); declarações de Pedro ([#87](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/87)) e Rômulo (rascunho a confirmar, [#86](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/86)) em `main`, Bruno em PR (#85), Rodrigo e Thales a preencher.
 
-**Vídeo de demonstração (E07) (#35):** roteiro em PR (`docs/video/roteiro.md`); gravação depois de todas as rotas em `main`.
+**Vídeo de demonstração (E07) (#35):** roteiro de teleprompter em `main` ([#56](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/56), [#69](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/69), [#71](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/71)); gravação pendente.
 
-**Interface web de demonstração (#33):** em `main` pelos PRs #83 (área do cliente) e #84 (área do operador). Em 10/12, o [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88) troca o visual por um painel de máquina de café (display de LED, teclas de bebida, moedas e cédulas, Troco/Cancelar, copo animado), sem mudar a API. Roteiro manual de 28 passos em Chrome headless, sem erro de console.
+**Interface web de demonstração (#33):** completa em `main`: área do cliente ([#83](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/83)), área do operador ([#84](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/84)) e visual de máquina de café ([#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88)). Roteiro manual de 28 passos em Chrome headless sem erro de console; issue fechada.
 
-**[P24] Auditar e entregar os sete artefatos (#24):** checklist dos sete artefatos e do ensaio final em PR (`docs/entrega/checklist.md`).
+**[P24] Auditar e entregar os sete artefatos (#24):** checklist em `main` ([#56](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/56)); auditoria final e release pendentes.
 
 ## Próximos passos
-Ordem e dependências completas na issue [#53](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/53).
-1. Pedro, Bruno, Rodrigo e Thales: revisar, testar localmente e aprovar os PRs do lote atual, na ordem da issue #53, sem clicar em merge.
-2. Agente Kiro: abrir a fila B em lotes de 5 a partir da base da pilha; depois de cada merge, atualizar o próximo PR com `main`, esperar a CI e pedir nova aprovação.
-3. Agente Claude: relatório de qualidade (E03) e a própria nota de uso.
-4. Cada integrante: entender o código que revisou, para o vídeo (#35) e a declaração (E06).
-5. Cada integrante: preencher a própria página em `docs/contribuicoes/`.
-6. Feito em 08/12/2026: comandos de PowerShell do README executados por Bruno (#24).
-7. Grupo: preencher [checkpoint-18-11.md](checkpoint-18-11.md); coleção Postman (#21), documento de caixa-preta (#20), vídeo (#35).
+Fila de PRs concluída em 12/12/2026 (issue [#53](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/53)). O que falta é do grupo:
+1. Gravar o vídeo pelo [roteiro](video/roteiro.md) a partir do commit de `main` com a CI verde; publicar o link (#35).
+2. Rômulo: confirmar a própria declaração; Bruno: concluir o #85; Rodrigo e Thales: preencher as suas páginas em `docs/contribuicoes/`.
+3. Agente Claude: seção "Conclusão" do relatório de qualidade (E03) com os números finais.
+4. Auditoria final pelo [checklist de entrega](entrega/checklist.md) (#24): ensaio em pasta limpa, CHANGELOG `[1.0.0]`, release `v1.0.0`.
 
 ## Roteiro do Vídeo
 Roteiro completo, em formato de teleprompter: [docs/video/roteiro.md](video/roteiro.md) (#35). Começa por um tutorial para rodar a aplicação na gravação (instalação, variáveis, banco zerado, Swagger e `/demo/`); cada bloco tem quem fala e o tempo, o que mostrar na tela (arquivo, linhas, rota, botão) e o texto da fala. O PDF pede de 10 a 15 minutos "mostrando o código, a execução dos testes e as chamadas". Decisão de 04/12: os cinco integrantes apresentam, em 14 min 30 s. Gravar depois que a fila da issue #53 estiver em `main` com a CI verde, a partir de um clone limpo e de um banco novo; os blocos 5 a 7 numa só chamada, na mesma máquina.
@@ -214,7 +214,7 @@ Roteiro completo, em formato de teleprompter: [docs/video/roteiro.md](video/rote
 | 03/12/2026 | Rodrigo entra no rodízio de revisão; integrantes aprovam mas não clicam em merge (quem mescla é o responsável ou o agente Kiro); PR empilhado leva o aviso "⚠️ DO NOT MERGE" no topo; a matriz de rastreabilidade cita o PR de cada parte mesclada; número de testes para documentos, vídeo e declarações: o do produto completo (674 em 03/12) | decisão do responsável; [contribuições](contributions.md) |
 | 04/12/2026 | Número oficial de testes: 674 (397 unitários, 277 de integração), 100% de linhas e 100% de ramos. Vídeo dividido entre os cinco integrantes, em 14 min 30 s, nos blocos de [docs/video/roteiro.md](video/roteiro.md) | decisão do responsável; #35 |
 | 09/12/2026 | Os PRs #63 a #67 foram mesclados em 08/12 nas bases empilhadas, não em `main`. O conteúdo, já revisado e aprovado, entra em `main` num PR só ([#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73)), acima do limite de 400 linhas por decisão do responsável. Os PRs restantes (lotes 3 a 5) passam a ter base `main`, com o aviso "DO NOT MERGE" e a ordem de merge na issue #53 | decisão do responsável; #53 |
-| 10/12/2026 | Página `/demo/` com cara de máquina de café para o vídeo: botões de moedas e cédulas e contador de açúcar passam a ser permitidos no HTML como atalhos de valor (exceção ao Requisito 1.1 da #33); o servidor continua aceitando ou recusando. Botão único Troco/Cancelar | decisão do responsável; [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88) |
+| 12/12/2026 | Página `/demo/` com cara de máquina de café para o vídeo: botões de moedas e cédulas e contador de açúcar passam a ser permitidos no HTML como atalhos de valor (exceção ao Requisito 1.1 da #33); o servidor continua aceitando ou recusando. Botão único Troco/Cancelar | decisão do responsável; [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88) |
 
 **Decisões pendentes (aguardando o responsável)**
 1. Distribuição das issues entre os cinco integrantes.
