@@ -1,6 +1,6 @@
 # Design — [P14] Reabastecer reservatórios (#14)
 
-Requisitos: [requirements.md](requirements.md). Status: **rascunho** (30/11/2026). Contratos: [docs/contratos/wave-2.md](../../../docs/contratos/wave-2.md).
+Requisitos: [requirements.md](requirements.md). Status: **rascunho** (30/11/2026); revisado e mesclado em `main` com o código ([PR #51](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/51) e [PR #74](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/74)). Contratos: [docs/contratos/wave-2.md](../../../docs/contratos/wave-2.md).
 
 ## Visão geral
 ```mermaid

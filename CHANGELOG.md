@@ -6,6 +6,8 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 
 ## [Unreleased]
 
+Resumo da entrega, estado de `main` em 14/12/2026, ainda sem número de versão nem release (decisão do responsável): regras RN01 a RN12 e as 14 rotas do PDF implementadas, com persistência em SQLite, Swagger, OpenAPI, coleção Postman e a página opcional `/demo/`; 674 testes (397 unitários, 277 de integração), 100% de cobertura de linhas e ramos, Ruff e Radon sem falhas na CI de `main` ([run 49404664676](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/49404664676)). Faltam o vídeo, as declarações individuais, o registro de contribuições e a auditoria final (#23, #24, #35).
+
 ### Added
 - `docs/kickoff.md`: quem pode começar o quê na onda 2, com estratégia (code now, code against contract, spec now, docs now), arquivo inicial, critério de aceite, branch e contratos de cada issue; convenções de branch e PR, uso do Kiro e rotina diária de revisão (#1).
 - Registro dos sete PRs da rodada de 30/11 (#38 a #44) em `docs/contributions.md` e no CONTEXT, com a ordem de merge, os bloqueios de revisão e o risco de M2 (#1).
@@ -94,6 +96,8 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Seção "Como executar" em `docs/configuracao-github.md`, com pré-requisitos (GitHub CLI com papel Admin, PowerShell 7) e comandos (#27).
 
 ### Changed
+- Documentação final da entrega (#20, #21, #23, #24, #34): README com a situação final, papéis com evidência, `python -m alembic`, as 14 rotas implementadas e as pendências da entrega; relatório de qualidade final (E03), com conclusão; arquitetura e documento de projeto conferidos com o código; cabeçalho de `docs/api/openapi.yaml` e versão `0.1.0`, iguais às do OpenAPI gerado; matriz, checklist de entrega, registro do checkpoint (só fatos do repositório), plano (seção "Situação final" e critérios de aceite com os testes reais), CONTEXT e specs com a situação de 14/12/2026; kickoff, contratos e índice de specs da onda 2 marcados como histórico.
+- Estado final em `docs/CONTEXT.md` e na matriz de rastreabilidade: software completo em `main` depois do #88 (674 testes, 100% de linhas e ramos, CI verde no commit `cdb37c2`); tabela "Situação frente à especificação" e "Andamento por issue" com o PR de cada parte; o que falta para a entrega (vídeo, declarações, conclusão do E03, auditoria); registro de mudanças com #74 a #88 e seus revisores, e o revisor do #73 (#23, #24). Data da decisão do #88 corrigida de 10/12 para 12/12 (dia em que o PR foi aberto e mesclado) na spec da #33, no CONTEXT, em `docs/arquitetura.md`, no registro de mudanças, agora em ordem cronológica, e num comentário de `test_demo_page.py` (#33).
 - Página `/demo/` com visual de máquina de café (#33): display de LED com estado, crédito e mensagens da API; teclas de bebida geradas por `GET /produtos`; moedas e cédulas (R$ 0,50 a R$ 20) e campo de valor livre; contador de açúcar sem limite no cliente; botão Troco/Cancelar; copo que enche até a `previsaoTermino` e consulta de `GET /pedidos/{id}` a cada 2 s; painel de serviço do operador no mesmo estilo. `test_demo_page_is_served` passa a conferir o texto "Café", os elementos do painel e o redirecionamento de `/demo` para `/demo/`; `test_demo_script_has_no_business_constants`, os botões de moedas e cédulas; a suíte continua com 674 testes (#88).
 - `README`: comandos de Windows (PowerShell) verificados por um integrante em pasta limpa, no Windows 11 com Python 3.12.7 (#24).
 - `ERRO_HTTP` deixa de ser proposta: aprovado pelo responsável em 01/12 (README, design da #18, CONTEXT); o código e o teste não mudam (#18).
@@ -148,6 +152,8 @@ O formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/
 - Critérios de aceite de #4, #5, #7, #11, #17, #21 e #22 atualizados no plano (#1).
 
 ### Fixed
+- `docs/api/openapi.yaml`: o exemplo do 422 `CAPACIDADE_EXCEDIDA` passa a ter a mensagem real da API, com item e números (#14, #21).
+- Nomes de testes que não existem mais trocados pelos nomes reais no plano, na matriz e nas specs da #4, #9, #17, #18 e #33 (#20).
 - CI de `main` vermelha desde 04/12: o `opentelemetry-api` 1.46.0, dependência indireta do FastAPI, quebra o FastAPI 0.165.0 em toda requisição. `pyproject.toml` limita a `opentelemetry-api<1.46`; adendo de 04/12 no ADR 0006.
 
 ### Removed

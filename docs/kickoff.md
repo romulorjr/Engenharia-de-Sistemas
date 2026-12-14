@@ -1,5 +1,7 @@
 # Kickoff da onda 2 — quem começa o quê, agora
 
+> **Registro histórico (30/11/2026).** Este arquivo orientou a execução paralela da onda 2 e não é mais atualizado. Todas as issues e rotas que ele cita estão em `main` desde 09/12/2026; situação final no [CONTEXT](CONTEXT.md#estado-atual) e na [matriz](rastreabilidade.md).
+
 Atualizado em 30/11/2026. Entrega final: **09/12/2026**. Esta folha basta para começar a trabalhar sem ler o plano inteiro. Detalhes, se precisar: [CONTEXT](CONTEXT.md), [plano](plano-de-projeto.md) (quadro por título), [contratos da onda 2](contratos/wave-2.md).
 
 ## Como ler a tabela

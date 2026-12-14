@@ -94,8 +94,22 @@ Uma linha por PR ou mudança relevante. Manter em ordem cronológica.
 | 08/12/2026 | [#66](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/66) | #13 | [P13] `POST /operador/manutencao`. Idem: em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73) | Kiro Agent | romulorjr | pedro-henryk (BrunoKraker comentou a revisão) |
 | 08/12/2026 | [#67](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/67) | #6 | [P06] `GET /operador/estoque` e alertas. Idem: em `main` pelo [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73) | Kiro Agent | romulorjr | pedro-henryk |
 | 08/12/2026 | [#72](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/72) | #24 | README: comandos de Windows verificados em pasta limpa (Windows 11, Python 3.12.7) | BrunoKraker | BrunoKraker | pedro-henryk, romulorjr |
-| 09/12/2026 | [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73) | #6, #9, #10, #11, #13 | Consolida em `main` o lote 2 (conteúdo de #63 a #67, já revisado) | Kiro Agent | romulorjr | Pendente |
-| 10/12/2026 | [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88) | #33 | Página `/demo/` com visual de máquina de café, para o vídeo | Kiro Agent | romulorjr | Pendente |
+| 09/12/2026 | [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73) | #6, #9, #10, #11, #13 | Consolida em `main` o lote 2 (conteúdo de #63 a #67, já revisado) | Kiro Agent | romulorjr | BrunoKraker |
+| 09/12/2026 | [#74](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/74) | #14 | [P14] parte 2: `POST /operador/estoque/reabastecer` | Kiro Agent | romulorjr | BrunoKraker |
+| 09/12/2026 | [#75](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/75) | #15 | [P15] limpeza obrigatória (RN07) e `POST /operador/limpeza` | Kiro Agent | romulorjr | BrunoKraker |
+| 09/12/2026 | [#76](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/76) | #16 | [P16] `PUT /operador/produtos/{id}/preco` | Kiro Agent | romulorjr | BrunoKraker |
+| 09/12/2026 | [#77](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/77) | #17 | [P17] `GET /operador/relatorio` por período | Kiro Agent | romulorjr | pedro-henryk |
+| 09/12/2026 | [#78](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/78) | #36 | Teste de pedidos concorrentes com conexões independentes | Kiro Agent | romulorjr | BrunoKraker |
+| 09/12/2026 | [#79](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/79) | #19 | [P19] testes de reinício e recuperação | Kiro Agent | romulorjr | BrunoKraker |
+| 09/12/2026 | [#80](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/80) | #21 | Coleção Postman e teste de contrato do OpenAPI | Kiro Agent | romulorjr | BrunoKraker |
+| 09/12/2026 | [#81](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/81) | #20 | Critérios de caixa-preta de RN01 a RN12 e teste de referências | Kiro Agent | romulorjr | BrunoKraker |
+| 09/12/2026 | [#82](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/82) | #34 | Documento de projeto (E04) atualizado ao código final | Kiro Agent | romulorjr | BrunoKraker |
+| 09/12/2026 | [#83](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/83) | #33 | Página `/demo/`, área do cliente | Kiro Agent | romulorjr | BrunoKraker |
+| 09/12/2026 | [#84](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/84) | #33 | Página `/demo/`, área do operador | Kiro Agent | romulorjr | BrunoKraker |
+| 12/12/2026 | [#86](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/86) | #23 | Rascunho da declaração de Rômulo (E06), a confirmar por ele | Kiro Agent | romulorjr | pedro-henryk |
+| 12/12/2026 | [#87](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/87) | #23 | Declaração de Pedro (E06) | Kiro Agent, romulorjr | PR aberto por pedro-henryk | romulorjr |
+| 12/12/2026 | [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88) | #33 | Página `/demo/` com visual de máquina de café, para o vídeo | Kiro Agent | romulorjr | pedro-henryk |
+| 12/12/2026 | [#89](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/89) | #23, #24, #33 | Estado final no CONTEXT e na matriz depois do #88; registro de mudanças de #73 a #88; data da decisão do #88 corrigida para 12/12 | Kiro Agent | romulorjr | Pendente |
 
 ## Declarações individuais (E06)
 Cada integrante preenche a própria seção com poucas linhas: módulos, testes e revisões, com links para PRs. Desde 30/11/2026 cada um tem uma página com o modelo completo em [docs/contribuicoes/](contribuicoes/README.md); a seção abaixo resume e liga para ela.

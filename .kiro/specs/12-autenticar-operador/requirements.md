@@ -2,7 +2,7 @@
 
 Issue: [#12](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/12). Regra: RN11. Milestone: M3 – Operador e manutenção. Decisão aplicável: [ADR 0004](../../../docs/adr/0004-autenticacao-operador-jwt.md) (aceito), D-4d. Contratos publicados: C-04, C-05, C-06, C-12 ([docs/contratos/wave-2.md](../../../docs/contratos/wave-2.md)).
 
-Status: **rascunho para revisão no PR da parte 1**, 30/11/2026. Escrita junto com o código porque a #12 não tinha spec; o ADR 0004 já fixava as decisões. Implementação em duas partes, pelo limite de 400 linhas por PR de código (src, tests, scripts e configuração):
+Status: **rascunho para revisão no PR da parte 1**, 30/11/2026; revisado e mesclado em `main` com o código ([PR #40](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/40) e [PR #46](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/46)). Escrita junto com o código porque a #12 não tinha spec; o ADR 0004 já fixava as decisões. Implementação em duas partes, pelo limite de 400 linhas por PR de código (src, tests, scripts e configuração):
 - **Parte 1** (`feature/autenticar-operador`): configuração obrigatória, relógio injetável, emissão e conferência do token. Requisitos 1, 2, 3 e 6.
 - **Parte 2** (`feature/autenticar-operador-rotas`, depois do merge da parte 1): `POST /operador/login`, dependência das rotas protegidas, tradução para 401, formato dos instantes. Requisitos 4, 5 e 7.
 

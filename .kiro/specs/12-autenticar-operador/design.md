@@ -1,6 +1,6 @@
 # Design — [P12] Autenticar e autorizar operador
 
-Requisitos: [requirements.md](requirements.md). Status: **rascunho para revisão**, 30/11/2026.
+Requisitos: [requirements.md](requirements.md). Status: **rascunho para revisão**, 30/11/2026; revisado e mesclado em `main` com o código ([PR #40](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/40) e [PR #46](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/46), 30/11/2026).
 
 ## Componentes
 | Arquivo | Parte | Conteúdo |
