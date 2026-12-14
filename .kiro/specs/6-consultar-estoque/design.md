@@ -1,6 +1,6 @@
 # Design — [P06] Consultar estoque e alertas (#6)
 
-Requisitos: [requirements.md](requirements.md). Status: **rascunho** (30/11/2026).
+Requisitos: [requirements.md](requirements.md). Status: **rascunho** (30/11/2026); revisado no [PR #67](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/67) e mesclado em `main` pelo [PR #73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73).
 
 ## Interfaces públicas
 ```python

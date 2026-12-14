@@ -2,7 +2,7 @@
 
 Issue: [#15](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/15). Requisito de rastreabilidade: RN07 (inteira desde o re-escopo [#37](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/37)). Milestone: M3 – Operador e manutenção. Decisões aplicáveis: D-4f, [ADR 0008](../../../docs/adr/0008-controle-de-estados.md), [ADR 0004](../../../docs/adr/0004-autenticacao-operador-jwt.md), [ADR 0002](../../../docs/adr/0002-persistencia-e-atomicidade.md). Contratos: muda o corpo de `estado_apos_conclusao` (C-10, como combinado em #37); consome C-06, C-07, C-13, C-14.
 
-Status: **rascunho** (30/11/2026), revisado junto com o código no mesmo PR.
+Status: **rascunho** (30/11/2026), revisado junto com o código no mesmo PR; mesclado em `main` pelo [PR #75](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/75).
 
 ## Requisito 1 — Limpeza obrigatória (RN07)
 1. QUANDO um preparo concluído levar o contador de preparos desde a última limpeza a 30, A máquina DEVE passar a AGUARDANDO_LIMPEZA, e não a PRONTA.

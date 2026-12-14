@@ -156,7 +156,7 @@ e comenta na #27 o comando `gh api -X PUT ...` para o administrador. O agente n�
 |---|---|---|
 | Suíte falha com teste quebrado | Na implementação, um commit temporário com teste falhando deixa o job vermelho; o commit é revertido antes da revisão e o link do run fica no PR | 1.3 |
 | Falha com cobertura baixa | Conferido pelo `--cov-fail-under=75` no log; não forçado artificialmente | 2.2 |
-| Teste de camadas | `test_architecture` parametrizado; um caso com código de exemplo em memória prova que detecta `import fastapi` em `domain` | 3.3 |
+| Teste de camadas | `tests/unit/test_architecture.py` parametrizado; um caso com código de exemplo em memória prova que detecta `import fastapi` em `domain` | 3.3 |
 | Gate do Radon | Testes unitários de `radon_gate.py` com código de exemplo de alta complexidade | 4.2, 4.3 |
 | Fumaça | Etapa da CI; falha mostra a saída do uvicorn | 5.1, 5.2 |
 

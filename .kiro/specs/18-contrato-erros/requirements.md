@@ -2,7 +2,7 @@
 
 Issue: [#18](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/18). Requisito de rastreabilidade: ENG-API. Milestone: M2 – Fluxo do cliente (veio de M1 em 28/11/2026, [#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31)). Decisões aplicáveis: [ADR 0003](../../../docs/adr/0003-modelo-de-erros.md) e seu adendo de 29/11 (envelope, mapeamento HTTP, 405, 500, `detalhes`), [ADR 0005](../../../docs/adr/0005-representacao-monetaria.md) (centavos internos, entrada), [ADR 0007](../../../docs/adr/0007-saida-monetaria.md) (saída), nomes de exceção de 28/11 ([CONTEXT, Nomenclatura](../../../docs/CONTEXT.md#nomenclatura-naming)).
 
-Status: **aprovada** pelo responsável em 29/11/2026 (rascunho de 28/11). Implementação depois da confirmação da proteção de `main` (#27) pelo responsável.
+Status: **aprovada** pelo responsável em 29/11/2026 (rascunho de 28/11). Implementação depois da confirmação da proteção de `main` (#27) pelo responsável. Implementada no [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32), mesclado em `main` em 30/11/2026.
 
 ## Introdução
 Todas as rotas do PDF (#5 a #17) vão devolver erros e valores em dinheiro. Esta spec cria o contrato comum: envelope de erro, conversão da validação do FastAPI de 422 para 400, exceções de domínio com o mapeamento único para HTTP, conversão de dinheiro entre reais (JSON) e centavos (interno) e a documentação disso no OpenAPI. Não cria nenhuma rota do PDF: os testes usam rotas de teste montadas só para eles.
@@ -37,7 +37,7 @@ Critérios de aceite:
 Critérios de aceite:
 1. O domínio DEVE ter uma exceção base e uma subclasse por condição de domínio da tabela do ADR 0003, com os nomes decididos em 28/11 e 29/11/2026 (tabela do design).
 2. Cada exceção DEVE carregar uma `mensagem` em português, igual aos exemplos do PDF quando houver (ex.: "A máquina está preparando outra bebida.").
-3. Domínio e serviços NÃO DEVEM importar FastAPI nem conhecer status HTTP (verificado por `test_architecture`).
+3. Domínio e serviços NÃO DEVEM importar FastAPI nem conhecer status HTTP (verificado por `tests/unit/test_architecture.py`).
 
 ## Requisito 4 — Mapeamento único para HTTP
 **História:** Como revisor, quero ver em um só lugar qual exceção vira qual status e código.

@@ -1,5 +1,7 @@
 # Specs da onda 2 — índice
 
+> **Registro histórico (30/11/2026).** Este arquivo orientou a execução paralela da onda 2 e não é mais atualizado. Todas as issues e rotas que ele cita estão em `main` desde 09/12/2026; situação final no [CONTEXT](../../CONTEXT.md#estado-atual) e na [matriz](../../rastreabilidade.md).
+
 Atualizado em 30/11/2026. As specs ficam em `.kiro/specs/<número>-<resumo>/`, como manda o steering; este arquivo só as reúne. **Aprovadas** com o PR #42 (revisão de pedro-henryk, 30/11/2026); decisões confirmadas pelo responsável em 30/11 na tabela abaixo.
 
 Cada spec tem `requirements.md` (critérios no formato SE/QUANDO … DEVE), `design.md` (interfaces públicas, mudanças no modelo de dados, contrato HTTP, lista exata de testes com um critério de aceite por teste) e `tasks.md` (passos curtos). As assinaturas compartilhadas estão em [docs/contratos/wave-2.md](../../contratos/wave-2.md) (PR `docs/contratos/wave-2`).
@@ -13,7 +15,7 @@ Cada spec tem `requirements.md` (critérios no formato SE/QUANDO … DEVE), `des
 | [P11] Cancelar pedido sem repor ingredientes (#11) | [11-cancelar-pedido](../../../.kiro/specs/11-cancelar-pedido/design.md) | `POST /pedidos/{id}/cancelar` | — | 12 | — | C-03, C-04, C-05, C-07, C-10, C-11, C-12, C-13 |
 | [P13] Entrar e sair da manutenção (#13) | [13-manutencao](../../../.kiro/specs/13-manutencao/design.md) | `POST /operador/manutencao` | — | 12 | C-14 | C-01, C-03, C-04, C-05, C-06, C-07, C-10 |
 
-Total: 86 testes planejados, 7 rotas das 14 do PDF.
+Total: 86 testes planejados, 7 rotas das 14 do PDF. As 14 rotas estão implementadas e testadas em `main`; os nomes reais dos testes estão na [matriz](../../rastreabilidade.md).
 
 ## Decisões que as specs propõem
 Todas confirmadas em 30/11/2026 (aprovação do PR #42 e decisões do responsável).

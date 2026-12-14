@@ -1,6 +1,6 @@
 # Design — [P15] Registrar limpeza obrigatória (#15)
 
-Requisitos: [requirements.md](requirements.md). Status: **rascunho** (30/11/2026).
+Requisitos: [requirements.md](requirements.md). Status: **rascunho** (30/11/2026); revisado e mesclado em `main` com o código ([PR #75](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/75)).
 
 ## Interfaces públicas
 ```python

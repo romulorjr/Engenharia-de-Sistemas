@@ -1,6 +1,6 @@
 # Design — [P08] Devolver troco (#8)
 
-Requisitos: [requirements.md](requirements.md). Status: **rascunho** (30/11/2026).
+Requisitos: [requirements.md](requirements.md). Status: **rascunho** (30/11/2026); revisado e mesclado em `main` com o código ([PR #60](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/60)).
 
 ## Interfaces públicas
 ```python

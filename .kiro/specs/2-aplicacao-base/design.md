@@ -58,7 +58,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     return app
 ```
-- Ponto de composição: as próximas issues registram routers, handlers de erro (#18) e a fábrica da unidade de trabalho (#4) aqui.
+- Ponto de composição: as issues seguintes registraram aqui routers, handlers de erro (#18) e a fábrica da unidade de trabalho (#4).
 - Sem variável global `app`: importar o módulo não lê o ambiente. O uvicorn usa `--factory`.
 - `__version__` vem de `importlib.metadata.version("maquina-cafe")`, com uma só fonte de versão no `pyproject.toml`.
 
