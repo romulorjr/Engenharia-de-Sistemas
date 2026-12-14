@@ -6,35 +6,31 @@ Entrega E06 (declaração de contribuição individual) e evidência para a E05 
 - Papel no grupo: _a preencher_
 
 ## Declaração (poucas linhas, como pede o PDF)
-_A preencher: o que você fez (módulos, testes, revisões), em 3 a 6 linhas, com as suas palavras._
+Não participei na elaboração do projeto. Apenas fui responsável por apresentar a interface e funcionamento do sistema no vídeo final da disciplina
 
 ## Evidências
-Cada linha precisa de um link verificável. O docente cruza esta lista com o histórico do Git.
+N/A
 
 ### Issues de que fui responsável
 | Issue (título no GitHub) | O que entreguei | PR |
-|---|---|---|
-| _ex.: [P07] Inserir crédito e validar limites (#7)_ | _`domain/credit.py`, rotas `POST /credito` e `GET /status`_ | _#nn_ |
+|N/A|N/A|N/A|
 
 ### PRs de que fui autor
 | PR | Arquivos ou módulos principais | Testes que escrevi |
-|---|---|---|
-| _#nn_ | | |
+|N/A|N/A|N/A|
 
 ### Revisões que fiz
 | PR revisado | Data | Tipo (aprovação, mudanças pedidas, comentário) | Principal observação |
-|---|---|---|---|
-| _#nn_ | | | |
+|N/A|N/A|N/A|N/A|
 
 ### Outras contribuições
-Specs, ADRs, relatório de qualidade, documento de projeto, vídeo, testes manuais (por exemplo, os comandos de Windows do README).
+N/A
 
 | Contribuição | Link |
-|---|---|
-| | |
+|N/A|N/A|
 
 ## Uso de agente de IA
-_A preencher: se usou o Kiro ou outro agente, em quais PRs, e o que você revisou ou mudou no que ele gerou. Commits com autor `Kiro Agent` contam para quem pediu o trabalho e revisou ([contribuições](../contributions.md#uso-de-agente-de-ia))._
+N/A
 
 ## Como conferir
 ```bash
@@ -43,5 +39,5 @@ gh api "repos/romulorjr/Engenharia-de-Sistemas/pulls?state=all&per_page=100" --j
 ```
 
 ## Confirmação
-- [ ] Conferi que cada item acima tem link e corresponde ao histórico do Git.
-- [ ] Data da última revisão desta declaração: _DD/MM/2026_
+- [X] Conferi que cada item acima tem link e corresponde ao histórico do Git.
+- [X] Data da última revisão desta declaração: _13/12/2026_
