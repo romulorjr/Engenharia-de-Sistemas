@@ -51,8 +51,9 @@ a regra de aceitação do pedido (RN02, RN03) e os testes que a provam.
 
 ## Uso de agente de IA
 Usei o Claude para analisar o repositório e o enunciado, entender a organização do projeto e o
-fluxo de revisão no GitHub, e como guia durante as revisões. Os testes, as chamadas no Swagger e a
-leitura do código foram feitos por mim; as aprovações e os comentários refletem o que eu verifiquei.
+fluxo de revisão no GitHub, como guia durante as revisões e na redação dos comentários e desta
+declaração. Os testes, as chamadas no Swagger, os testes no navegador e a leitura do código foram
+feitos por mim; as aprovações e os comentários refletem o que eu verifiquei. Além disso, usei para juntar as partes de cada integrante no vídeo final.
 
 ## Como conferir
 ```bash
@@ -62,4 +63,4 @@ gh api "repos/romulorjr/Engenharia-de-Sistemas/pulls?state=all&per_page=100" --j
 
 ## Confirmação
 - [x] Conferi que cada item acima tem link e corresponde ao histórico do Git.
-- [x] Data da última revisão desta declaração: 09/12/2026
+- [x] Data da última revisão desta declaração: 14/12/2026
