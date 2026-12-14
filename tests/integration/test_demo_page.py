@@ -106,7 +106,7 @@ def test_demo_script_has_no_business_constants(client: TestClient, script: str) 
     extras = set(NUMBER.findall(codigo)) - ALLOWED_NUMBERS.keys()
     assert not extras, f"números não permitidos em app.js: {sorted(extras)}"
     assert not re.search(r"R\$\s*\d", codigo)
-    # Exceção de 10/12: moedas e cédulas são atalhos de valor no HTML; quem aceita é o servidor.
+    # Exceção de 12/12: moedas e cédulas são atalhos de valor no HTML; quem aceita é o servidor.
     pagina = client.get("/demo/").text
     assert re.findall(r'data-valor="[^"]+"', pagina), "a página deve ter moedas e cédulas"
     assert 'id="valor-credito"' in pagina, "campo de valor livre, para mostrar a recusa (RN01)"

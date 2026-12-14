@@ -6,4 +6,4 @@ Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). 
 - [x] 2. Área do cliente em `app.js`; `test_demo_routes_exist_in_openapi`, `test_demo_script_has_no_business_constants`, `test_demo_script_never_uses_inner_html`. _Requisitos 1, 2, 4, 5.2_
 - [x] 3. Área do operador (depois das rotas do operador em `main`). _Requisito 3_
 - [ ] 4. README (endereço e roteiro), roteiro manual executado com capturas no PR, CHANGELOG, CONTEXT, matriz.
-- [x] 5. Painel de máquina (decisão de 10/12, #88): display de LED, teclas de bebida, moedas e cédulas, contador de açúcar, Troco/Cancelar, copo animado, painel de serviço do operador no mesmo estilo; `test_demo_page_is_served` e `test_demo_script_has_no_business_constants` ampliados, sem teste novo (a suíte continua com 674). _Requisitos 1 a 5_
+- [x] 5. Painel de máquina (decisão de 12/12, #88): display de LED, teclas de bebida, moedas e cédulas, contador de açúcar, Troco/Cancelar, copo animado, painel de serviço do operador no mesmo estilo; `test_demo_page_is_served` e `test_demo_script_has_no_business_constants` ampliados, sem teste novo (a suíte continua com 674). _Requisitos 1 a 5_

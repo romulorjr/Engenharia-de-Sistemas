@@ -62,7 +62,7 @@ flowchart LR
 
 
 ## Página de demonstração (`/demo/`, #33)
-Atualizado em 10/12/2026 (PR #88).
+Atualizado em 12/12/2026 (PR #88).
 
 ```mermaid
 flowchart LR
