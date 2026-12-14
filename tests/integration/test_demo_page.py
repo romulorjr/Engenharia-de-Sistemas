@@ -19,9 +19,12 @@ NUMBER = re.compile(r"(?<![\w$.])\d+(?:\.\d+)?(?![\w.])")
 # Únicos números aceitos em app.js. Qualquer outro pode ser regra copiada do PDF
 # (preço, capacidade, limiar, moeda, limite de crédito, faixa de açúcar).
 ALLOWED_NUMBERS = {
-    "0": "falha de rede (status 0) e lista vazia",
+    "0": "falha de rede (status 0), lista vazia e contador de açúcar que não fica negativo",
     "2000": "intervalo de consulta do pedido em ms (Requisito 2.5)",
+    "401": "resposta que descarta o token do operador (Requisito 3.3)",
 }
+# Único caminho fora de ROUTES: o prefixo que decide se a chamada leva o token.
+ALLOWED_PATHS = {"/operador/": "rotas que recebem o cabeçalho Authorization (Requisito 3.1)"}
 FORBIDDEN_APIS = (
     "innerHTML",
     "outerHTML",
@@ -50,6 +53,12 @@ def test_demo_page_is_served(client: TestClient) -> None:
     assert pagina.status_code == 200
     assert pagina.headers["content-type"].startswith("text/html")
     assert '<script type="module" src="app.js">' in pagina.text
+    assert "Café" in pagina.text
+    for elemento in ('id="display"', 'id="cardapio"', 'id="troco-cancelar"', 'id="copo"'):
+        assert elemento in pagina.text, f"painel sem {elemento}"
+    sem_barra = client.get("/demo", follow_redirects=False)
+    assert sem_barra.status_code == 307
+    assert sem_barra.headers["location"].endswith("/demo/")
     script = client.get("/demo/app.js")
     assert script.status_code == 200
     assert "javascript" in script.headers["content-type"]
@@ -79,22 +88,30 @@ def test_demo_routes_exist_in_openapi(client: TestClient, script: str) -> None:
     paths = client.get("/openapi.json").json()["paths"]
     for method, path in rotas:
         assert method.lower() in paths.get(path, {}), f"{method} {path} não está no OpenAPI"
-    # Toda chamada passa por api(ROUTES.x) e usa só caminhos relativos (mesma origem).
-    assert script.count("fetch(") == 1
+    # Uma única chamada de rede; caminhos só em ROUTES e relativos (mesma origem).
+    codigo = COMMENT.sub("", script)
+    assert codigo.count("fetch(") == 1
+    fora_de_routes = codigo.replace(routes_block(script), "")
+    caminhos = set(re.findall(r"[\"'`](/[^\"'`]*)[\"'`]", fora_de_routes))
+    assert caminhos <= ALLOWED_PATHS.keys(), f"caminhos fora de ROUTES: {sorted(caminhos)}"
+    assert "://" not in codigo
+    # Toda referência ROUTES.x existe, e toda rota declarada é usada.
     chaves = set(re.findall(r"^\s*(\w+):\s*\[", routes_block(script), re.MULTILINE))
-    chamadas = re.findall(r"(?<!function )\bapi\((\S+?)[,)]", COMMENT.sub("", script))
-    assert chamadas
-    for chamada in chamadas:
-        assert chamada.startswith("ROUTES."), f"api({chamada}) não usa ROUTES"
-        assert chamada.removeprefix("ROUTES.") in chaves, f"{chamada} não existe em ROUTES"
-    assert "://" not in script
+    usadas = set(re.findall(r"\bROUTES\.(\w+)", fora_de_routes))
+    assert usadas == chaves, f"sem uso: {chaves - usadas}; inexistentes: {usadas - chaves}"
 
 
-def test_demo_script_has_no_business_constants(script: str) -> None:
+def test_demo_script_has_no_business_constants(client: TestClient, script: str) -> None:
     codigo = COMMENT.sub("", script)
     extras = set(NUMBER.findall(codigo)) - ALLOWED_NUMBERS.keys()
     assert not extras, f"números não permitidos em app.js: {sorted(extras)}"
     assert not re.search(r"R\$\s*\d", codigo)
+    # Exceção de 10/12: moedas e cédulas são atalhos de valor no HTML; quem aceita é o servidor.
+    pagina = client.get("/demo/").text
+    assert re.findall(r'data-valor="[^"]+"', pagina), "a página deve ter moedas e cédulas"
+    assert 'id="valor-credito"' in pagina, "campo de valor livre, para mostrar a recusa (RN01)"
+    assert "Number(botao.dataset.valor)" in codigo
+    assert "api(ROUTES.credito, { body: { valor } })" in codigo
 
 
 @pytest.mark.parametrize("proibido", FORBIDDEN_APIS)
