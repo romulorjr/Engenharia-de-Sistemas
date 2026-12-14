@@ -1,6 +1,6 @@
 # Tarefas — [P12] Autenticar e autorizar operador
 
-Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: parte 1 implementada em 30/11/2026 (PR #40, em `main` desde 30/11); parte 2 em PR (`feature/autenticar-operador-rotas`). Módulo da rota: `api/routes/login.py` (nomes de módulo em inglês).
+Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: parte 1 implementada em 30/11/2026 (PR #40, em `main` desde 30/11); parte 2 em `main` desde 30/11/2026 ([PR #46](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/46)). Módulo da rota: `api/routes/login.py` (nomes de módulo em inglês).
 
 ## Parte 1 — configuração, relógio e token
 - [x] 1. `Settings` com as três variáveis obrigatórias, validação e `repr` sem segredos; testes de configuração. _Requisito 1_

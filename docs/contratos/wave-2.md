@@ -1,5 +1,7 @@
 # Contratos da onda 2
 
+> **Registro histórico (30/11/2026).** Este arquivo orientou a execução paralela da onda 2 e não é mais atualizado. Todas as issues e rotas que ele cita estão em `main` desde 09/12/2026; situação final no [CONTEXT](../CONTEXT.md#estado-atual) e na [matriz](../rastreabilidade.md).
+
 Atualizado em 30/11/2026. Interfaces públicas que uma issue publica e outras usam antes de a dona ser mesclada ("código contra contrato", [kickoff](../kickoff.md#código-contra-contrato)). Cada contrato tem um identificador C-xx, a issue dona, as consumidoras, a assinatura e o risco de integração se a dona mudar a assinatura.
 
 Fonte das assinaturas: specs em `.kiro/specs/` ([índice](../specs/wave-2/README.md)) e o código já em PR. Quando spec e este arquivo divergirem, vale este arquivo, e a divergência é um defeito a corrigir nos dois.
@@ -466,6 +468,8 @@ class CreditoService:
 **Risco se mudar:** os testes de [P10] e [P13] leem o estado por `GET /status`; mudar o corpo (`estado`, `credito`) quebra esses testes.
 
 ## Rotas
+A coluna "Situação em 30/11" é histórica. Os três corpos marcados "definido depois" vieram das specs escritas depois desta tabela; as 14 rotas estão em `main` desde 09/12/2026, com o contrato em [docs/api/openapi.yaml](../api/openapi.yaml).
+
 | Método e rota | Dona | Contrato | Corpo de entrada → saída (sucesso) | Situação em 30/11 |
 |---|---|---|---|---|
 | `GET /produtos` | [P05] | C-08 | — → 200 `[{id, nome, preco, tempoPreparoSegundos, disponivel}]` | spec |
@@ -477,10 +481,10 @@ class CreditoService:
 | `POST /pedidos/{id}/cancelar` | [P11] | — | — → 200 `{id, status, valorDevolvido, credito}` | spec |
 | `POST /operador/login` | [P12] parte 2 | C-06 | `{usuario, senha}` → 200 `{token, tipo, expiraEm}` | em branch |
 | `GET /operador/estoque` | [P06] | — | — → 200 `{reservatorios: [{item, atual, capacidade, nivelBaixo}]}` (exemplo 9 do PDF) | sem spec |
-| `POST /operador/estoque/reabastecer` | [P14] | — | a definir na spec | sem spec |
-| `PUT /operador/produtos/{id}/preco` | [P16] | — | `{preco}` → a definir na spec | sem spec |
+| `POST /operador/estoque/reabastecer` | [P14] | — | `{item, quantidade}` → 200 `{item, atual, capacidade, nivelBaixo}` (definido depois, na spec da [P14]) | sem spec |
+| `PUT /operador/produtos/{id}/preco` | [P16] | — | `{preco}` → 200 `{id, nome, preco, tempoPreparoSegundos, disponivel}` (definido depois, na spec da [P16]) | sem spec |
 | `POST /operador/manutencao` | [P13] | C-14 | `{acao}` → 200 `{estado}` | spec |
-| `POST /operador/limpeza` | [P15] | — | a definir na spec | sem spec |
+| `POST /operador/limpeza` | [P15] | — | — → 200 `{estado, preparosDesdeLimpeza}` (definido depois, na spec da [P15]) | sem spec |
 | `GET /operador/relatorio` | [P17] | — | `?from&to` → 200 (formato proposto em `docs/api/openapi.yaml`) | contrato parcial |
 
 Erros: envelope e códigos do [ADR 0003](../adr/0003-modelo-de-erros.md); exceções da [spec da #18](../../.kiro/specs/18-contrato-erros/design.md#exceções-de-domínio).

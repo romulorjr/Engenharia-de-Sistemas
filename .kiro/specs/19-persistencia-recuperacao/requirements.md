@@ -2,7 +2,7 @@
 
 Issue: [#19](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/19). Requisitos de rastreabilidade: ENG-PERSIST ("estoque, crédito, estado da máquina e pedidos devem sobreviver a uma reinicialização da API", PDF seção 3), RN03, RN04. Milestone: M3. Decisões: [ADR 0002](../../../docs/adr/0002-persistencia-e-atomicidade.md). Issue só de testes: não muda código de produção.
 
-Status: **rascunho** (30/11/2026), revisado junto com os testes no mesmo PR.
+Status: **rascunho** (30/11/2026), revisado junto com os testes no mesmo PR; mesclado em `main` pelo [PR #79](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/79).
 
 ## Requisito 1 — Reinício preserva tudo
 1. QUANDO a aplicação for recriada sobre o mesmo arquivo, estoque, crédito, estado, contador e pedidos DEVEM ser os gravados antes.

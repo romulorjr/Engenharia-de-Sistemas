@@ -2,7 +2,7 @@
 
 Issue: [#17](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/17). Requisito de rastreabilidade: RN12. Milestone: M3 – Operador e manutenção. Decisões aplicáveis: D-4c e D-Q6 (período), D-4b (preço cobrado), ADRs 0003, 0004, 0005, 0007. Contratos: acrescenta `list_concluidos` ao `PedidoRepository` (C-11); consome C-06, C-07, C-12.
 
-Status: **rascunho** (30/11/2026), revisado junto com o código no mesmo PR.
+Status: **rascunho** (30/11/2026), revisado junto com o código no mesmo PR; mesclado em `main` pelo [PR #77](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/77).
 
 ## Requisito 1 — Conteúdo (RN12)
 1. O relatório DEVE trazer quantidade vendida e faturamento, total e por bebida, no período.

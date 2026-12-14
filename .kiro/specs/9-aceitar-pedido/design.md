@@ -196,7 +196,7 @@ CREATE UNIQUE INDEX ux_pedido_um_em_preparo ON pedido (status) WHERE status = 'E
 |---|---|---|---|---|
 | `test_transition_table` | `tests/unit/test_state.py` | unitário | os sete pares da tabela levam ao destino documentado, sem e com `limpeza_pendente` | 4.1, 4.3 |
 | `test_invalid_transitions_raise` | `tests/unit/test_state.py` | unitário | os 17 pares fora da tabela lançam `EstadoInvalidoError` | 4.2 |
-| `test_estado_apos_conclusao_returns_pronta` | `tests/unit/test_state.py` | unitário | com contador 1, 29, 30 e 31, devolve PRONTA (comportamento da onda 2; a [P15] muda este teste) | 4.3 |
+| `test_estado_apos_conclusao_requires_cleaning_at_30` | `tests/unit/test_state.py` | unitário | com contador 1, 29, 30 e 31, devolvia PRONTA na onda 2; a [P15] mudou o teste e o nome, e hoje 30 e 31 levam a AGUARDANDO_LIMPEZA | 4.3 |
 | `test_accept_order_pdf_example` | `tests/unit/test_order.py` | unitário | cappuccino, 2 açúcares, crédito 1000, preço 650: crédito 350, estoque −40/−8/−100/−5/−10/−1, PREPARANDO, pedido EM_PREPARO com preço 650 | 2.1, 2.3 |
 | `test_accept_order_check_order` | `tests/unit/test_order.py` | unitário | PREPARANDO sem crédito → `MaquinaOcupadaError`; PRONTA sem crédito e sem estoque → `SaldoInsuficienteError`; crédito ok sem estoque → `EstoqueInsuficienteError` | 1.6 |
 | `test_accept_order_credit_boundary` | `tests/unit/test_order.py` | unitário | crédito igual ao preço é aceito e zera o saldo; 1 centavo a menos lança `SaldoInsuficienteError` com "Crédito de R$ 6,49 não cobre o preço de R$ 6,50." | 1.4 |

@@ -30,7 +30,7 @@ Implementação no mesmo PR da [#2](../2-aplicacao-base/tasks.md), depois das ta
 
 - [x] 6. Preparar a CI obrigatória (#27, passo b)
   - Atualizar `.github/branch-protection-main.json` com `testes-e-analise`; comentar na #27 o comando para o administrador.
-  - Feito também em `.github/ruleset-main.json`, porque o responsável criou um ruleset em 27/11. A aplicação no GitHub continua com o administrador (HTTP 403 para o agente).
+  - Feito também em `.github/ruleset-main.json`, porque o responsável criou um ruleset em 27/11. A aplicação no GitHub ficou com o administrador (HTTP 403 para o agente), que aplicou o ruleset em 29/11/2026 ([#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27)).
   - _Requisitos: 6.4_
 
 - [x] 7. Registrar métricas e documentação

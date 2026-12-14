@@ -2,7 +2,7 @@
 
 Issue: [#33](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/33). Requisitos de rastreabilidade: E02 (API em execução que demonstre o fluxo completo), E07 (vídeo). Milestone: M5 – Entrega. Decisão do responsável de 30/11/2026: a interface faz parte do produto final pretendido, com área do cliente e área do operador; a API funcional, testada e documentada continua sendo a prioridade.
 
-Status: **rascunho** (30/11/2026). Implementação só depois do fluxo do cliente estável em `main`: cardápio ([P05]), crédito e status ([P07]), troco ([P08]), pedido ([P09]), preparo ([P10]) e cancelamento ([P11]).
+Status: **rascunho** (30/11/2026), mesclado no [PR #52](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/52); implementado em `main` pelos [PR #83](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/83), [PR #84](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/84) e [PR #88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88). Implementação só depois do fluxo do cliente estável em `main`: cardápio ([P05]), crédito e status ([P07]), troco ([P08]), pedido ([P09]), preparo ([P10]) e cancelamento ([P11]).
 
 ## Introdução
 O PDF diz que o painel da máquina "é apenas um cliente" e que a API pode ser consumida por Swagger ou Postman (seção 1). Esta interface é esse painel, em uma página web: chama as rotas da API e mostra as respostas. Toda regra continua no back-end. Se o back-end recusar uma operação, a interface mostra a `mensagem` do erro.

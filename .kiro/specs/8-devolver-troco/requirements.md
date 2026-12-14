@@ -2,7 +2,7 @@
 
 Issue: [#8](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/8). Requisito de rastreabilidade: RN06. Milestone: M2 – Fluxo do cliente. Decisões aplicáveis: [ADR 0003](../../../docs/adr/0003-modelo-de-erros.md) (`POST /troco` sem erro de estado), [ADR 0002](../../../docs/adr/0002-persistencia-e-atomicidade.md), ADRs 0005/0007 (dinheiro). Contratos: acrescenta `devolver_troco` a C-09 (domínio) e a C-15 (serviço); consome C-03, C-05, C-07.
 
-Status: **rascunho** (30/11/2026), revisado junto com o código no mesmo PR.
+Status: **rascunho** (30/11/2026), revisado junto com o código no mesmo PR; mesclado em `main` pelo [PR #60](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/60).
 
 ## Requisito 1 — Troco (RN06)
 1. QUANDO o cliente pedir o troco, O SISTEMA DEVE devolver todo o crédito restante e deixar o crédito em zero, numa única transação.

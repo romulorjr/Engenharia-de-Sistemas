@@ -1,27 +1,30 @@
-# Contrato OpenAPI PLANEJADO das 14 rotas do PDF, escrito à mão.
+# Contrato OpenAPI das 14 rotas do PDF, escrito à mão e mantido junto com o código.
 # 26/11/2026: GET /produtos (D-Q3) e GET /operador/relatorio (D-4c, D-Q6).
-# 30/11/2026: as outras 12 rotas, a partir das specs da onda 2
-# (.kiro/specs/, índice em docs/specs/wave-2/README.md) e dos contratos
-# (docs/contratos/wave-2.md).
+# 30/11/2026: as outras 12 rotas, a partir das specs da onda 2 (.kiro/specs/,
+# índice em docs/specs/wave-2/README.md) e dos contratos (docs/contratos/wave-2.md).
+# 14/12/2026: as 14 rotas estão implementadas em main e foram conferidas com o
+# /openapi.json gerado pela aplicação: mesmos caminhos, métodos, parâmetros,
+# corpos de requisição, códigos de resposta e esquema de segurança. Nas
+# respostas, só há diferenças de representação: no gerado, `detalhes` aceita
+# null, os instantes não têm `format: date-time` e o `tipo` do login não tem
+# `enum` nem é obrigatório (a API sempre devolve "Bearer"). Os exemplos foram
+# reproduzidos contra a API, com banco novo e relógio falso.
 #
 # Extensões:
-#   x-status: planned      rota ainda não está em main;
-#   x-status: implemented  rota em main (POST /operador/login, #12; GET /produtos, #5; GET /status e POST /credito, #7; POST /troco, #8; POST /pedidos, #9; GET /pedidos/{id}, #10; POST /pedidos/{id}/cancelar, #11; POST /operador/manutencao, #13; GET /operador/estoque, #6; POST /operador/estoque/reabastecer, #14; POST /operador/limpeza, #15; PUT /operador/produtos/{id}/preco, #16; GET /operador/relatorio, #17);
-#                          muda para implemented no PR que a implementa.
+#   x-status: implemented  a rota está em main (as 14).
 #   x-issue: "#n"          issue dona da rota.
-#   x-spec: caminho        spec com o design; ausente = rota ainda sem spec,
-#                          formato do corpo proposto e confirmado na spec.
+#   x-spec: caminho        spec com o design da rota.
 #
-# Na #21 (escopo E02), este arquivo é comparado com o OpenAPI gerado pelo
-# FastAPI; o teste test_openapi_contract verifica que descrições e exemplos
-# continuam presentes no contrato gerado.
+# tests/integration/test_openapi_contract.py lê este arquivo e falha se uma rota
+# documentada não estiver implementada, se faltar no OpenAPI gerado um código de
+# resposta documentado aqui, ou se a aplicação tiver rota não documentada.
 openapi: 3.1.0
 info:
   title: Máquina de Café ESI
-  version: 0.0.0-contrato
+  version: 0.1.0
   description: >-
-    Contrato planejado da API da máquina de café (disciplina ESI), com as 14
-    rotas do PDF. Decisões em docs/requisitos.md (seção "Decisões de
+    Contrato da API da máquina de café (disciplina ESI), com as 14 rotas do
+    PDF, todas implementadas. Decisões em docs/requisitos.md (seção "Decisões de
     interpretação") e docs/adr/. Valores monetários em reais com duas casas
     decimais (ADRs 0005 e 0007). Instantes com deslocamento -03:00 e
     precisão de segundos (contrato C-12). Erros no envelope
@@ -395,7 +398,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Erro"
-              example: {erro: CAPACIDADE_EXCEDIDA, mensagem: A reposição ultrapassa a capacidade do reservatório.}
+              example: {erro: CAPACIDADE_EXCEDIDA, mensagem: "A reposição ultrapassa a capacidade do reservatório: café 500 + 8 > 500 g."}
   /operador/produtos/{id}/preco:
     put:
       tags: [operador]

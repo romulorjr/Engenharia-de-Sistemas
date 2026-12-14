@@ -1,6 +1,6 @@
 # Design — Interface web de demonstração (#33)
 
-Requisitos: [requirements.md](requirements.md). Status: **rascunho** (30/11/2026).
+Requisitos: [requirements.md](requirements.md). Status: **rascunho** (30/11/2026), mesclado no [PR #52](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/52); implementado em `main` pelos [PR #83](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/83), [PR #84](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/84) e [PR #88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88).
 
 ## Visão geral
 ```mermaid
@@ -55,7 +55,7 @@ async function api([method, modelo], { params, body } = {}) // devolve {ok, stat
 | `test_app_starts_without_demo_folder` | `tests/integration/test_demo_page.py` | integração | sem a pasta da página, a aplicação sobe, as rotas respondem e `/demo/` dá 404 | 5.1 |
 | `test_demo_missing_file_uses_error_envelope` | `tests/integration/test_demo_page.py` | integração | arquivo inexistente em `/demo/` → 404 `NAO_ENCONTRADO` no envelope do ADR 0003 | 4.1 |
 | `test_demo_script_never_uses_inner_html` | `tests/integration/test_demo_page.py` | integração | `app.js` não usa `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `localStorage`, `sessionStorage` nem `document.cookie` | 3.1, 5.2 |
-| `test_demo_files_are_packaged` | etapa "Pacote" da CI | CI | o wheel contém os três arquivos de `api/static/demo/` | 5.3 |
+| etapa "Pacote (migrações e demonstração no wheel)" (não é função de teste) | `.github/workflows/ci.yml` | CI | o wheel contém os três arquivos de `api/static/demo/` | 5.3 |
 
 **Roteiro manual** (evidência no PR, com capturas): exemplo de fluxo do PDF (R$ 10,00, cappuccino com 2 açúcares, PREPARANDO, CONCLUIDO, troco R$ 3,50); pedido durante o preparo (409); crédito insuficiente (402); cancelamento; login do operador, estoque, manutenção, reabastecimento acima da capacidade (422), limpeza, preço, relatório; token expirado (401 e novo login).
 

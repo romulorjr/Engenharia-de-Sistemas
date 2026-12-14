@@ -176,7 +176,7 @@ Rotas de teste montadas sobre `create_app(settings)` só nos testes, com `app.ad
 | `test_format_brl` | unitário | 0, 5, 50, 350, 5000, 123456 | 3.2 |
 | `test_cents_from_reais_*` | unitário | aceitos: 0, 0.5, 10, 10.5, 10.50, 49.99, 50.00, 999999999999.99; rejeitados, com o motivo: 10.505, −1, −0.01, `true`, `"10.00"`, `None`, NaN, infinito, 10¹² | 5.1, 5.2 |
 | `test_reais_from_cents_*` | unitário | 0, 350, 450, 5000; recusa −1 e 10¹⁴ | 5.3 |
-| `test_money_response_render` | unitário | `float` com duas casas em qualquer nível; texto com acento sem escape; `NaN` recusado | 5.3 |
+| `test_encode_json_writes_floats_with_two_decimals_everywhere`, `test_money_response_render_is_utf8_json`, `test_encode_json_rejects_non_finite_floats` | unitário | `float` com duas casas em qualquer nível; texto com acento sem escape; `NaN` recusado | 5.3 |
 | `test_error_contract` | integração | parametrizado por `ERROR_MAP`: status, corpo exato do envelope, `Content-Type` | 1.1, 4.1, 4.3 |
 | `test_every_domain_error_is_mapped` | unitário | toda subclasse concreta de `DomainError` está no `ERROR_MAP` | 4.2 |
 | `test_validation_errors_return_400` | integração | campo ausente, tipo errado, JSON malformado, corpo ausente, caminho não inteiro, consulta ausente, limites de inteiro → 400 com `detalhes` exatos (`campo`, `motivo`) e `mensagem` exata; nunca 422 | 2.1–2.3 |
@@ -184,7 +184,7 @@ Rotas de teste montadas sobre `create_app(settings)` só nos testes, com `app.ad
 | `test_rejected_request_does_not_call_service` | integração | rota com dependência que conta chamadas: contador continua 0 após 400 | 2.4 |
 | `test_framework_errors_use_envelope` | integração | 404 de rota; 405 com `Allow` | 1.2 |
 | `test_internal_error_hides_details_and_logs` | integração | rota que lança `RuntimeError("segredo SELECT * FROM maquina")`: 500, corpo exatamente igual ao envelope fixo, sem "segredo", "RuntimeError" ou "Traceback"; `caplog` contém tipo, mensagem e rastreamento | 1.3 |
-| `test_money_api_input` | integração | limites de `cents_from_reais` via HTTP, com `campo` e `motivo`; inclui o corpo bruto `{"valor": NaN}` | 5.1, 5.2 |
+| `test_money_api_input_accepted`, `test_money_api_input_rejected` | integração | limites de `cents_from_reais` via HTTP, com `campo` e `motivo`; inclui o corpo bruto `{"valor": NaN}` | 5.1, 5.2 |
 | `test_money_rendered_with_two_decimals` | integração | rota comum com `response_model` devolve 450, 0 e 1700 centavos; o texto bruto contém `4.50`, `0.00` e `17.00`, sem aspas | 5.3 |
 | `test_openapi_error_contract` | integração | sem `HTTPValidationError`; 400 aponta para `Erro`; `motivo` com `enum`; 422 declarado mantido; exemplos de `error_responses`; dinheiro com `multipleOf: 0.01` | 5.5, 6.1–6.4 |
 | `test_openapi_numbers_are_money` | integração | todo `type: number` do OpenAPI tem `multipleOf: 0.01` | 5.4 |
