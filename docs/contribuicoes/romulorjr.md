@@ -2,8 +2,6 @@
 
 Entrega E06 (declaração de contribuição individual) e evidência para a E05 (histórico de contribuições). Issue [#23](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/23).
 
-> **Rascunho de 10/12/2026**, escrito pelo agente Kiro a pedido de Rômulo, a partir do histórico do GitHub (commits, PRs, revisões, issues) e das decisões registradas no CONTEXT e nos ADRs. **Rômulo lê, corrige o que não for verdade e marca a confirmação no fim.** Até lá, esta página não vale como declaração ([contribuições](../contributions.md)).
-
 - Conta GitHub: [romulorjr](https://github.com/romulorjr)
 - Papel no grupo: responsável pelo projeto e dono do repositório. Planejamento, decisões de produto e de escopo, configuração do GitHub, condução do agente Kiro e da fila de merge.
 
