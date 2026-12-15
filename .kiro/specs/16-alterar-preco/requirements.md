@@ -2,7 +2,7 @@
 
 Issue: [#16](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/16). Requisito de rastreabilidade: RN10 (preço). Milestone: M3 – Operador e manutenção. Decisões aplicáveis: D-4e e ADRs 0005/0007 (reais com duas casas), D-4f (sem restrição de estado), D-4b (pedidos guardam o preço cobrado), [ADR 0004](../../../docs/adr/0004-autenticacao-operador-jwt.md). Contratos: consome C-06, C-08.
 
-Status: **rascunho** (30/11/2026), revisado junto com o código no mesmo PR.
+Status: **rascunho** (30/11/2026), revisado junto com o código no mesmo PR; mesclado em `main` pelo [PR #76](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/76).
 
 ## Requisito 1 — Alteração (RN10)
 1. `PUT /operador/produtos/{id}/preco` DEVE gravar o novo preço da bebida, em qualquer estado da máquina (D-4f).

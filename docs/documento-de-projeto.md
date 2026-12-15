@@ -1,8 +1,8 @@
-# Documento de projeto (E04) — rascunho
+# Documento de projeto (E04)
 
 Entrega E04 do PDF: decisão sobre padrões de projeto (problema identificado, padrão considerado, benefícios e custos, ou justificativa para não aplicá-lo) e um diagrama simples de classes ou componentes, de no máximo uma página, coerente com o código entregue. Issue: [#34](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/34) "Documento de projeto e diagrama (E04)".
 
-**Status: versão revisada em 01/12/2026**, com todas as rotas implementadas (parte delas ainda em PR). Antes da entrega (09/12), conferir a seção 4 no commit entregue.
+**Status: versão final**, conferida em 14/12/2026 com o código de `main` no commit `3d0c2a1` (seção 4). As 14 rotas do PDF e as regras RN01 a RN12 estão implementadas; números de teste e de análise estática no [relatório de qualidade](quality-report.md).
 
 ## 1. Arquitetura em camadas
 O PDF (seção 3) pede pelo menos três responsabilidades separadas. O código segue quatro camadas em `src/maquina_cafe/`, e `tests/unit/test_architecture.py` falha se uma camada importar o que não pode ([arquitetura](arquitetura.md)).
@@ -10,9 +10,9 @@ O PDF (seção 3) pede pelo menos três responsabilidades separadas. O código s
 | Camada | Responsabilidade | Não pode importar |
 |---|---|---|
 | `api/` | Rotas FastAPI: validam formato, chamam um serviço, traduzem exceções em HTTP (ADR 0003), escrevem dinheiro com duas casas (ADR 0007) | SQLAlchemy, Alembic |
-| `services/` | Coordenam uma operação: abrem a unidade de trabalho, atualizam o preparo vencido, chamam as regras do domínio, gravam | FastAPI, SQLAlchemy, `api` |
-| `domain/` | Regras RN01–RN12 como funções puras sobre objetos imutáveis (`Maquina`, `Pedido`, `Receita`) e as exceções de domínio | FastAPI, Pydantic, SQLAlchemy, outras camadas |
-| `persistence/` | Conexão SQLite, migrações Alembic, repositories e unidade de trabalho | FastAPI, `api`, `services` (exceto as interfaces) |
+| `services/` | Coordenam uma operação: abrem a unidade de trabalho, atualizam o preparo vencido, chamam as regras do domínio, gravam | FastAPI, Starlette, SQLAlchemy, Alembic, `api` |
+| `domain/` | Regras RN01–RN12 como funções puras sobre objetos imutáveis (`Maquina`, `Pedido`, `Receita`) e as exceções de domínio | FastAPI, Starlette, Pydantic, SQLAlchemy, Alembic, outras camadas |
+| `persistence/` | Conexão SQLite, migrações Alembic, repositories e unidade de trabalho | FastAPI, Starlette, `api`, `services` (implementa as interfaces de `services/unit_of_work.py` por tipagem estrutural, sem importá-las) |
 
 ## 2. Padrões de projeto
 ### 2.1 Repository e Unit of Work — **aplicados** ([ADR 0002](adr/0002-persistencia-e-atomicidade.md))
@@ -76,6 +76,7 @@ flowchart TB
     Errors["errors: ERROR_MAP, handlers"]
     Money["money: ReaisEntrada, ReaisSaida"]
     Auth["auth: TokenService"]
+    Demo["static/demo: página /demo/ (StaticFiles)"]
   end
   subgraph services["services/"]
     Svc["CardapioService, CreditoService, PedidoService, ManutencaoService, EstoqueService, RelatorioService"]
@@ -97,6 +98,7 @@ flowchart TB
   SQLite[("SQLite")]
 
   App --> Routes --> Svc
+  App --> Demo
   Routes --> Deps --> Auth
   App --> Errors --> DErr
   Routes --> Money
@@ -113,23 +115,25 @@ flowchart TB
   Mig --> SQLite
 ```
 
-Setas: "usa". A linha pontilhada liga a implementação à interface. O domínio não importa nenhuma outra camada; `tests/unit/test_architecture.py` falha se isso mudar.
+Setas: "usa". A linha pontilhada liga a implementação à interface. O domínio não importa nenhuma outra camada; `tests/unit/test_architecture.py` falha se isso mudar. A página `/demo/` só chama as rotas da API pelo navegador ([arquitetura](arquitetura.md#página-de-demonstração-demo-33)).
 
 ## 4. Coerência com o código
-Atualizado em 01/12/2026 sobre a pilha completa de branches (todas as rotas). Conferir de novo no commit entregue.
+Conferido em 14/12/2026 com `main` no commit `3d0c2a1`: todos os arquivos abaixo existem e definem os componentes do diagrama.
 
 | Componente do diagrama | Arquivos | Issue |
 |---|---|---|
 | `create_app`, erros, dinheiro | `api/app.py`, `api/errors.py`, `api/money.py`, `api/responses.py`, `api/openapi.py` | #2, #18 |
 | `TokenService`, `require_operator` | `api/auth.py`, `api/dependencies.py`, `api/routes/login.py` | #12 |
+| `Clock` | `services/clock.py` | #12 |
 | Rotas | `api/routes/products.py`, `credit.py`, `orders.py`, `maintenance.py`, `stock.py`, `report.py` | #5 a #17 |
 | Serviços | `services/catalog.py`, `credit.py`, `orders.py`, `preparation.py`, `maintenance.py`, `stock.py`, `report.py` | #5 a #17 |
 | Unidade de trabalho | `services/unit_of_work.py`, `persistence/unit_of_work.py`, `persistence/repositories.py`, `prices.py`, `orders.py` | #4, #5, #9 |
-| Tabela de transições | `domain/state.py` | #9 |
+| Tabela de transições | `domain/state.py` | #9, #15 |
 | Regras | `domain/catalog.py`, `credit.py`, `guards.py`, `order.py`, `maintenance.py`, `refill.py`, `report.py` | #5 a #17 |
 | Banco e migrações | `persistence/database.py`, `runtime.py`, `initialization.py`, `models.py`, `migrations/versions/0001` a `0003` | #4, #5, #9 |
+| Página `/demo/` | `api/static/demo/index.html`, `app.js`, `style.css`; montagem em `api/app.py` | #33 |
 
-## 5. Pendências para a versão final
-- Conferir a tabela da seção 4 no commit entregue (todas as branches em `main`).
-- Confirmar que o diagrama cabe em uma página impressa (PDF da entrega).
-- Citar os números finais de teste e cobertura do [relatório de qualidade](quality-report.md).
+## 5. Verificação final
+- Tabela da seção 4: conferida em 14/12/2026 com `main` no commit `3d0c2a1`.
+- Testes e análise estática no mesmo código, CI de `main` ([run 49404664676](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/49404664676)): 674 testes (397 unitários e 277 de integração), 100% de linhas (1437/1437) e de ramos (168/168), complexidade média A (1,79), MI A nos 56 módulos ([relatório de qualidade](quality-report.md)).
+- Tamanho do diagrama: não conferido no papel. O repositório não guarda o PDF da entrega; quem gerar o PDF confere se a seção 3 cabe em uma página.

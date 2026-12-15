@@ -1,6 +1,6 @@
 # Requisitos e contrato de referência
 
-Fonte: [PDF](../ESI%20-%20projeto%20maquina-cafe.pdf), páginas 1–7. RNxx são identificadores originais; CAT01, EST01, ENG-*, E01–E07 e CHECKPOINT são identificadores de rastreabilidade deste planejamento. Rotas e códigos HTTP são sugestões do PDF e serão consolidados no OpenAPI.
+Fonte: [PDF](../ESI%20-%20projeto%20maquina-cafe.pdf), páginas 1–7. RNxx são identificadores originais; CAT01, EST01, ENG-*, E01–E07 e CHECKPOINT são identificadores de rastreabilidade deste planejamento. Rotas e códigos HTTP são sugestões do PDF e foram consolidados no OpenAPI ([docs/api/openapi.yaml](api/openapi.yaml)); as 14 rotas estão implementadas.
 
 ## CAT01 — Cardápio
 | Bebida | Água ml | Café g | Leite ml | Chocolate g | Preparo s | Preço R$ |

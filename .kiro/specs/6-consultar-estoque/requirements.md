@@ -2,7 +2,7 @@
 
 Issue: [#6](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/6). Requisitos de rastreabilidade: EST01 (níveis, capacidades e alertas), RN11 (rota do operador). Milestone: M3 – Operador e manutenção. Decisões aplicáveis: [ADR 0004](../../../docs/adr/0004-autenticacao-operador-jwt.md) (token), [ADR 0003](../../../docs/adr/0003-modelo-de-erros.md). Contratos: consome C-01, C-03, C-04, C-06.
 
-Status: **rascunho** (30/11/2026), revisado junto com o código no mesmo PR.
+Status: **rascunho** (30/11/2026), revisado junto com o código no mesmo PR; revisado no [PR #67](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/67) e mesclado em `main` pelo [PR #73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73).
 
 ## Requisito 1 — Níveis (EST01)
 1. `GET /operador/estoque` DEVE listar os seis reservatórios, na ordem do EST01 (`agua`, `cafe`, `leite`, `chocolate`, `acucar`, `copos`), com `item`, `atual` e `capacidade`.

@@ -2,78 +2,82 @@
 
 Back-end de uma máquina de café automática para a disciplina Engenharia de Sistemas de Informação. O objetivo é entregar software funcional, testado e documentado, com evidências de participação de todos os integrantes.
 
-**Status em 29/11/2026: aplicação base e CI em `main` (#2, #3, PR #29). Contrato de erros e dinheiro na API implementados (#18, [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32), em revisão); banco (#4) especificado, a implementar no mesmo PR. Nenhuma regra RN01–RN12 nem endpoint do PDF está implementado.** Situação detalhada em [CONTEXT](docs/CONTEXT.md#estado-atual) e mudanças no [CHANGELOG](CHANGELOG.md). A especificação oficial é [ESI - projeto maquina-cafe.pdf](ESI%20-%20projeto%20maquina-cafe.pdf). Sem interface gráfica ou hardware no escopo.
+**Situação em 14/12/2026: software completo em `main`.** As 12 regras de negócio (RN01 a RN12) e as 14 rotas do PDF estão implementadas e testadas, com estoque, crédito, estado e pedidos persistidos em SQLite. A API pode ser usada pelo Swagger (`/docs`), pelo OpenAPI (`/openapi.json` e [docs/api/openapi.yaml](docs/api/openapi.yaml)), pela [coleção Postman](docs/api/postman/README.md) e, opcionalmente, pela página `/demo/`. Última CI verde de `main`: commit `3d0c2a1`, [run 49404664676](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/49404664676), com 674 testes (397 unitários, 277 de integração), 100% de cobertura de linhas (1437/1437) e de ramos (168/168), Ruff sem erros, Radon com complexidade média A (1,79) e MI A nos 56 módulos, e fumaça com `uvicorn` OK ([relatório de qualidade](docs/quality-report.md)). O que ainda falta para a entrega está em [Pendências da entrega](#pendências-da-entrega). Situação detalhada em [CONTEXT](docs/CONTEXT.md#estado-atual) e mudanças no [CHANGELOG](CHANGELOG.md). A especificação oficial é [ESI - projeto maquina-cafe.pdf](ESI%20-%20projeto%20maquina-cafe.pdf). O PDF não exige interface gráfica nem hardware; a página `/demo/` é um cliente opcional da API (#33).
 
 ## Equipe
-| Integrante (ordem alfabética) | Papel | GitHub |
-|---|---|---|
-| Bruno de Andrade Gama Kraker | A definir | BrunoKraker |
-| Pedro Henryk Bezerra Souza | A definir | pedro-henryk |
-| Rodrigo Franco de Moraes | A definir | rodr1gofm |
-| Rômulo Maurício Fonseca Júnior | A definir | romulorjr |
-| Thales Iamamura | A definir | t-iamamura |
+| Integrante (ordem alfabética) | Papel | GitHub | Evidência |
+|---|---|---|---|
+| Bruno de Andrade Gama Kraker | Revisão e aprovação de PRs; verificação dos comandos de Windows do README ([#72](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/72)) | BrunoKraker | [PRs revisados](https://github.com/romulorjr/Engenharia-de-Sistemas/pulls?q=is%3Apr+reviewed-by%3ABrunoKraker) |
+| Pedro Henryk Bezerra Souza | Revisão e aprovação de PRs | pedro-henryk | [PRs revisados](https://github.com/romulorjr/Engenharia-de-Sistemas/pulls?q=is%3Apr+reviewed-by%3Apedro-henryk) |
+| Rodrigo Franco de Moraes | Revisão e aprovação de PRs | rodr1gofm | [PRs revisados](https://github.com/romulorjr/Engenharia-de-Sistemas/pulls?q=is%3Apr+reviewed-by%3Arodr1gofm) |
+| Rômulo Maurício Fonseca Júnior | Coordenação do projeto: decisões de produto como responsável, administração do repositório (ruleset de `main`) e solicitação das sessões do agente Kiro | romulorjr | [decisões](docs/CONTEXT.md#decisões); [configuração do GitHub](docs/configuracao-github.md) |
+| Thales Iamamura | Participação registrada no histórico do repositório | t-iamamura | [PRs abertos](https://github.com/romulorjr/Engenharia-de-Sistemas/pulls?q=is%3Apr+author%3At-iamamura) |
 
-Contas confirmadas em 26/11/2026. Histórico e declarações individuais em [contribuições](docs/contributions.md).
+Contas confirmadas em 26/11/2026. Os papéis acima resumem o que o GitHub e os documentos registram em 14/12/2026; não substituem as declarações individuais. Histórico de contribuições em [contribuições](docs/contributions.md); cada integrante escreve e confirma a própria declaração em [docs/contribuicoes/](docs/contribuicoes/README.md).
 
 ## Escopo
 Cinco bebidas com receitas, preços e preparo simulado; estoque e alertas; crédito e troco; pedidos e cancelamento; operador autenticado, limpeza, reposição e relatórios. Estados: PRONTA, PREPARANDO, AGUARDANDO_LIMPEZA e MANUTENCAO. Banco preserva estoque, crédito, estado e pedidos após reiniciar.
 
 ## Stack e arquitetura
-Stack de referência: Python 3.12, FastAPI, Pydantic, Uvicorn, SQLAlchemy 2.x, Alembic e SQLite. Testes: pytest/pytest-cov e HTTPX. Qualidade: Ruff e Radon. Versões fixadas no `pyproject.toml` (só as dependências diretas, [ADR 0006](docs/adr/0006-estrategia-de-testes.md)); SQLAlchemy 2.1.9 e Alembic 1.20.1 entraram na #4 (parte 1, 30/11/2026: conexão, esquema e inicialização; a API passa a abrir o banco na parte 3). Autenticação do operador: JWT com PyJWT ([ADR 0004](docs/adr/0004-autenticacao-operador-jwt.md)). A escolha está no [ADR 0001](docs/adr/0001-escolha-da-stack.md). SQLAlchemy + Alembic confirmados em 26/11/2026 no [ADR 0002](docs/adr/0002-persistencia-e-atomicidade.md), com transações `BEGIN IMMEDIATE` abertas e fechadas pelos serviços.
+Stack: Python 3.12, FastAPI, Pydantic, Uvicorn, SQLAlchemy 2.1.9, Alembic 1.20.1 e SQLite. Testes: pytest, pytest-cov e HTTPX. Qualidade: Ruff e Radon. Versões fixadas no `pyproject.toml` (só as dependências diretas, [ADR 0006](docs/adr/0006-estrategia-de-testes.md); a dependência indireta `opentelemetry-api` fica abaixo de 1.46, [#70](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/70)). Autenticação do operador: JWT HS256 com PyJWT ([ADR 0004](docs/adr/0004-autenticacao-operador-jwt.md)). A escolha está no [ADR 0001](docs/adr/0001-escolha-da-stack.md); a persistência no [ADR 0002](docs/adr/0002-persistencia-e-atomicidade.md), com transações `BEGIN IMMEDIATE` abertas e fechadas pelos serviços.
 
 Convenções da API, decididas em 25 e 26/11/2026:
 - Dinheiro: reais com duas casas no JSON (`4.50`), centavos inteiros internamente ([ADR 0005](docs/adr/0005-representacao-monetaria.md); saída no [ADR 0007](docs/adr/0007-saida-monetaria.md)).
 - Erros: `{"erro": "CODIGO", "mensagem": "..."}` com o mapeamento HTTP da seção [Códigos de erro](#códigos-de-erro) ([ADR 0003](docs/adr/0003-modelo-de-erros.md)).
 - Operações que alteram crédito, estoque, pedido e estado são atômicas, com as fronteiras de transação do [ADR 0002](docs/adr/0002-persistencia-e-atomicidade.md).
 
-Controllers recebem entradas e produzem respostas; serviços/domínio coordenam regras; persistência consulta e grava em transações. Ver [arquitetura](docs/arquitetura.md). Repository e State serão avaliados por necessidade real; o documento final justificará o padrão aplicado ou uma alternativa simples.
+Controllers recebem entradas e produzem respostas; serviços coordenam regras e transações; o domínio guarda as regras; a persistência consulta e grava. Ver [arquitetura](docs/arquitetura.md). Padrões: Repository e Unit of Work aplicados; State e Strategy considerados e não aplicados, com problema, benefícios e custos no [documento de projeto](docs/documento-de-projeto.md) (E04).
 
 ## Estrutura
 ```text
 pyproject.toml          pacote, dependências fixadas, pytest, coverage, Ruff
+alembic.ini             CLI do Alembic; a URL vem de MAQUINA_CAFE_DATABASE_URL
 .env.example            variáveis de ambiente documentadas
 src/maquina_cafe/
   __init__.py           __version__ (lida do pyproject)
-  config.py             Settings (credenciais do operador e JWT_SECRET obrigatórios, #12), InvalidSettingsError
-  api/app.py            create_app (fábrica da aplicação FastAPI)
+  config.py             Settings (operador, JWT_SECRET, banco, WEB_CONCURRENCY), InvalidSettingsError
+  api/app.py            create_app: fábrica da aplicação, lifespan (migrações), /demo
+  api/routes/           login, products, credit, orders, maintenance, stock, report (ROUTERS)
+  api/dependencies.py   require_operator, get_clock, get_token_service, get_unit_of_work_factory
+  api/auth.py           TokenService: JWT HS256 de 1 hora
   api/errors.py         contrato de erros: ERROR_MAP, handlers, Motivo, error_responses
   api/money.py          ReaisEntrada, ReaisSaida (reais no JSON, centavos dentro)
   api/responses.py      MoneyJSONResponse (dinheiro com duas casas)
   api/openapi.py        OpenAPI com 400 Erro no lugar do 422 padrão
-  api/auth.py           TokenService (JWT HS256 do operador) e exceções de autenticação (#12)
-  api/dependencies.py   require_operator, Operador, get_clock, get_token_service (#12)
-  api/schemas.py        ApiModel: snake_case no Python, camelCase no JSON (#12)
-  api/time.py           format_instant: instantes com -03:00 e segundos (#12)
-  api/routes/           um módulo por recurso; ROUTERS; login.py (POST /operador/login) (#12)
+  api/schemas.py        ApiModel: snake_case no Python, camelCase no JSON
+  api/time.py           format_instant e parse_instant (-03:00, segundos)
   api/static/demo/      página de demonstração em /demo/: index.html, app.js, style.css (#33)
-  services/clock.py     Clock, SystemClock: relógio injetável (#12)
-  domain/errors.py      exceções de domínio (DomainError e subclasses)
-  domain/money.py       format_brl para mensagens
-  domain/machine.py     EstadoMaquina, Maquina, MAQUINA_INICIAL (#4)
-  domain/stock.py       ItemEstoque, CAPACIDADES do EST01 (#4)
-  services/             regras de negócio e transações
-  domain/               entidades, receitas, estados (erros, dinheiro, máquina e estoque por enquanto)
-  persistence/          database.py (SQLite com BEGIN IMMEDIATE), models.py, initialization.py, migrations/ (Alembic, 0001_initial_schema),
-                        repositories.py, unit_of_work.py (SqlAlchemyUnitOfWork), runtime.py (Database) (#4)
-  services/unit_of_work.py  UnitOfWork, repositories e UnitOfWorkFactory como Protocols (#4)
-alembic.ini             CLI do Alembic (#4); a URL vem de MAQUINA_CAFE_DATABASE_URL
+  services/             CardapioService, CreditoService, PedidoService, EstoqueService, ManutencaoService,
+                        RelatorioService; preparation.py (atualizar_preparo); clock.py; unit_of_work.py (Protocols)
+  domain/               catalog, credit, guards, order, maintenance, refill, report, state (tabela de transições),
+                        machine, stock, money, errors (DomainError e 12 subclasses)
+  persistence/          database.py (SQLite com BEGIN IMMEDIATE), initialization.py, models.py, repositories.py,
+                        prices.py, orders.py, unit_of_work.py (SqlAlchemyUnitOfWork), runtime.py (Database),
+                        migrations/ (0001_initial_schema, 0002_price_table, 0003_order_table)
 tests/
-  conftest.py           fixtures settings, clock (FakeClock) e operator_env (#12)
-  integration/conftest.py  client, auth_headers (#12) e uow_factory (#4)
-  unit/                 config, camadas, scripts de CI, exceções, dinheiro, mapeamento de erros
-  integration/          inicialização, contrato de erros, dinheiro via HTTP, OpenAPI, banco e migrações (#4)
+  conftest.py           FakeClock e fixtures settings, clock e operator_env
+  unit/                 domínio, serviços com unidade de trabalho em memória, configuração, token, dinheiro,
+                        erros, camadas, scripts de CI, referências da documentação
+  integration/          as 14 rotas, banco e migrações, concorrência, reinício, OpenAPI, Postman, /demo/
 docs/
-  CONTEXT.md            estado atual, nomenclatura, próximos passos, decisões, bloqueios
-  plano-de-projeto.md   milestones, backlog, Definition of Done
+  CONTEXT.md            estado atual, decisões, bloqueios
+  plano-de-projeto.md   milestones, backlog, critérios de aceite, Definition of Done
   requisitos.md         transcrição do PDF e decisões de interpretação
   rastreabilidade.md    requisito → issue → implementação → teste → documentação
-  arquitetura.md        diagrama de componentes
-  quality-report.md     cobertura, análise estática, code smells
-  contributions.md      histórico de contribuições e declarações
-  configuracao-github.md
+  arquitetura.md        composição da aplicação, caminho de uma requisição, camadas
+  documento-de-projeto.md  padrões de projeto e diagrama de componentes (E04)
+  quality-report.md     relatório de qualidade (E03)
+  testes/caixa-preta.md critérios de caixa-preta de RN01 a RN12
+  api/openapi.yaml      contrato das 14 rotas, conferido com o OpenAPI gerado
+  api/postman/          coleção Postman do fluxo completo (E02)
+  entrega/checklist.md  os sete artefatos e o ensaio final (#24)
+  video/roteiro.md      roteiro do vídeo (E07)
+  contributions.md      histórico de contribuições (E05)
+  contribuicoes/        declarações individuais (E06), uma página por integrante
   checkpoint-18-11.md   registro do checkpoint com o docente
-  api/openapi.yaml      contrato OpenAPI parcial planejado (até a #21)
-  adr/                  README (índice), 0000-modelo, 0001–0007
+  configuracao-github.md
+  kickoff.md, contratos/, specs/wave-2/  registro da execução paralela de 30/11 (histórico)
+  adr/                  README (índice), 0000-modelo, 0001–0008
 .kiro/
   steering/project.md   regras do projeto para o Kiro e para a equipe
   specs/                specs por issue (requirements, design, tasks)
@@ -153,15 +157,17 @@ $env:JWT_SECRET = python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
 ### Banco de dados e migrações
-O banco é um arquivo SQLite. Com a URL padrão, `maquina_cafe.db` fica na pasta onde o comando é executado. A API cria o arquivo e aplica as migrações pendentes ao iniciar; na primeira vez, a máquina fica PRONTA, sem crédito e com os seis reservatórios cheios (EST01). Se a pasta do banco não existir, a API não inicia e a mensagem mostra a URL. O esquema muda só por migrações Alembic em `src/maquina_cafe/persistence/migrations/versions/`, numeradas (`0001_initial_schema`; `0002` reservada para preços, #5; `0003` para pedidos, #9; [contrato C-02](docs/contratos/wave-2.md#c-02--esquema-migrações-e-inicialização)). Comandos na raiz do repositório, com o ambiente ativado; eles leem só `MAQUINA_CAFE_DATABASE_URL`, sem as variáveis do operador:
+O banco é um arquivo SQLite. Com a URL padrão, `maquina_cafe.db` fica na pasta onde o comando é executado. A API cria o arquivo e aplica as migrações pendentes ao iniciar; na primeira vez, a máquina fica PRONTA, sem crédito, com os seis reservatórios cheios (EST01) e com os preços do PDF. Se a pasta do banco não existir, a API não inicia e a mensagem mostra a URL. O esquema muda só por migrações Alembic em `src/maquina_cafe/persistence/migrations/versions/`: `0001_initial_schema` (máquina e reservatórios, #4), `0002_price_table` (preços, #5) e `0003_order_table` (pedidos, #9) ([contrato C-02](docs/contratos/wave-2.md#c-02--esquema-migrações-e-inicialização)). Comandos na raiz do repositório, com o ambiente ativado; eles leem só `MAQUINA_CAFE_DATABASE_URL`, sem as variáveis do operador.
+
+Prefira `python -m alembic`: o Alembic roda pelo Python do ambiente, sem o executável `alembic.exe` de `.venv\Scripts`, e por isso funciona também quando o Windows bloqueia esse executável.
 
 ```bash
-alembic upgrade head                                 # aplica as migrações pendentes
-alembic current                                      # mostra a versão aplicada
-alembic revision --rev-id 0004 -m "add refill log"   # cria uma migração vazia, já formatada pelo Ruff
+python -m alembic upgrade head                                 # aplica as migrações pendentes
+python -m alembic current                                      # mostra a versão aplicada: 0003 (head)
+python -m alembic revision --rev-id 0004 -m "add refill log"   # cria uma migração vazia, já formatada pelo Ruff
 ```
 
-Escreva a migração à mão a partir do modelo em `persistence/models.py`, com `downgrade`, e confira que `upgrade head` → `downgrade` → `upgrade head` funciona. O modo offline (`--sql`) não é suportado.
+Escreva a migração à mão a partir do modelo em `persistence/models.py`, com `downgrade`, e confira que `python -m alembic upgrade head`, `python -m alembic downgrade -1` e `python -m alembic upgrade head` funcionam. O modo offline (`--sql`) não é suportado. Esses comandos foram executados em Linux em 14/12/2026, num banco novo e numa cópia descartável do repositório.
 
 Os comandos de Linux foram executados na CI (instalação e teste de fumaça com uvicorn). Os comandos de Windows foram executados por um integrante (Bruno, 08/12/2026, Windows 11 Home, Python 3.12.7, commit `ff29082`, em pasta limpa): instalação, API e `/docs`, testes com cobertura (495 testes, 100%), fumaça, Ruff e Radon, todos sem erro. Não versionar credenciais nem o banco local.
 
@@ -171,11 +177,11 @@ Comandos iguais aos da CI ([workflow](.github/workflows/ci.yml)), com o ambiente
 python -m pytest --cov=src/maquina_cafe --cov-branch --cov-report=term-missing --cov-fail-under=75
 python scripts/ci/smoke.py
 ```
-- `tests/unit/`: configuração, token do operador (`test_auth.py`), regras de camadas (`test_architecture.py`) e scripts de CI. O `tests/conftest.py` define um relógio falso (`FakeClock`) e as variáveis de teste do operador.
-- `tests/integration/`: aplicação completa via `TestClient` (`test_app_startup.py`).
+- `tests/unit/` (397 testes na última CI): regras do domínio, serviços com unidade de trabalho em memória (`tests/unit/conftest.py`), configuração, token do operador, dinheiro, mapeamento de erros, scripts de CI, regras de camadas (`test_architecture.py`) e referências da documentação (`test_docs_references.py`). O `tests/conftest.py` define um relógio falso (`FakeClock`) e as variáveis de teste do operador.
+- `tests/integration/` (277 testes): aplicação completa via `TestClient`, com SQLite em arquivo temporário: as 14 rotas, banco e migrações, unidade de trabalho, pedidos concorrentes, reinício e recuperação, contrato OpenAPI, coleção Postman e página `/demo/`.
 - Para rodar só um arquivo, sem o limite de cobertura: `python -m pytest tests/unit/test_config.py`.
 
-A CI falha se algum teste falhar, se nenhum teste for coletado ou se a cobertura de linhas e ramos de `maquina_cafe` ficar abaixo de 75%. Números da última medição em [relatório de qualidade](docs/quality-report.md); estratégia no [ADR 0006](docs/adr/0006-estrategia-de-testes.md); matriz em [rastreabilidade](docs/rastreabilidade.md).
+A CI falha se algum teste falhar, se nenhum teste for coletado ou se a cobertura de linhas e ramos de `maquina_cafe` ficar abaixo de 75%. Números da última medição no [relatório de qualidade](docs/quality-report.md); estratégia no [ADR 0006](docs/adr/0006-estrategia-de-testes.md); critérios de caixa-preta em [docs/testes/caixa-preta.md](docs/testes/caixa-preta.md); matriz em [rastreabilidade](docs/rastreabilidade.md).
 
 ## Análise estática
 ```bash
@@ -187,8 +193,8 @@ python scripts/ci/radon_gate.py src
 
 A CI publica os relatórios (`coverage.xml`, `pytest-junit.xml`, `radon-*.txt`, `radon-gate.json`, `pip-freeze.txt`) no artefato `relatorios-qualidade` e um resumo na página do run.
 
-## Endpoints principais planejados
-Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planejada. O contrato das 14 rotas, com corpos, erros e exemplos, está em [docs/api/openapi.yaml](docs/api/openapi.yaml) (`x-status` e `x-issue` por rota; conferido com o OpenAPI gerado por `test_openapi_contract`). Coleção Postman com o fluxo completo do PDF em [docs/api/postman/](docs/api/postman/README.md), executada na CI por `test_postman_collection.py`. Operações `/operador/*` exigem `Authorization: Bearer <token>`, exceto login, que recebe as credenciais e devolve um JWT válido por 1 hora. Valores monetários em reais com duas casas. OpenAPI será publicado com a aplicação.
+## Endpoints
+As 14 rotas sugeridas pelo PDF, todas implementadas em `main` e testadas. O contrato das 14 rotas, com corpos, erros e exemplos, está em [docs/api/openapi.yaml](docs/api/openapi.yaml) (`x-status: implemented` e `x-issue` por rota; `test_openapi_contract` confere rotas, métodos e códigos de resposta com o OpenAPI gerado). Coleção Postman com o fluxo completo do PDF em [docs/api/postman/](docs/api/postman/README.md), executada na CI por `test_postman_collection.py`. Operações `/operador/*` exigem `Authorization: Bearer <token>`, exceto login, que recebe as credenciais e devolve um JWT válido por 1 hora. Valores monetários em reais com duas casas. Com a API no ar, o OpenAPI gerado fica em `/openapi.json` e o Swagger em `/docs`.
 
 | Método | Rota | Finalidade | Situação |
 |---|---|---|---|
@@ -208,6 +214,8 @@ Rotas sugeridas pelo PDF. Coluna "Situação": implementada em `main` ou planeja
 | GET | `/operador/relatorio?from=...&to=...` | Vendas e faturamento por período; `from` e `to` obrigatórios, ISO 8601 (`2026-11-01T00:00:00`), inclusivos; sem fuso = UTC−03:00, `Z` e deslocamentos aceitos | implementada (#17) |
 
 ## Regras de negócio
+As 12 regras estão implementadas e testadas. O código e os testes de cada uma estão na [matriz de rastreabilidade](docs/rastreabilidade.md), e os critérios de caixa-preta em [docs/testes/caixa-preta.md](docs/testes/caixa-preta.md).
+
 | Regra | Resumo |
 |---|---|
 | RN01 | Crédito com denominações aceitas, só em PRONTA; saldo máximo de R$ 50, inserção que excede é rejeitada inteira |
@@ -251,15 +259,23 @@ Contrato implementado na #18 (PR #32), conforme o [ADR 0003](docs/adr/0003-model
 ## Cronograma e entregas
 Replanejamento aprovado em 25/11/2026; milestones no GitHub. As Fases 1–6 de outubro ficam como registro histórico no [plano](docs/plano-de-projeto.md).
 
-| Milestone | Vencimento | Issues | Resultado |
-|---|---|---|---|
-| M1 – Base técnica | 27/11/2026 | #1, #2, #3, #27, #31 | Aplicação inicia; CI com testes, cobertura, Ruff e Radon. #4 e #18 foram para M2 em 28/11 ([#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31)) |
-| M2 – Fluxo do cliente | 01/12/2026 | #4, #18, #5, #7, #8, #9, #10, #11 | Banco e contrato de erro; exemplo do PDF (cappuccino, R$ 10,00, troco R$ 3,50) em teste e no Swagger |
-| M3 – Operador e manutenção | 03/12/2026 | #6, #12, #13, #14, #15, #16, #17, #19 | Rotas do operador com JWT, limpeza, reposição, relatório, recuperação após reinício; congelamento de funcionalidades |
-| M4 – Qualidade e documentação | 06/12/2026 | #20, #21 | Relatório de qualidade, documento de projeto, OpenAPI e Postman |
-| M5 – Entrega | 09/12/2026 | #23, #24, #33 | Declarações, vídeo, ensaio em ambiente limpo e release; interface web de demonstração (extra, bloqueada até o fluxo do cliente) |
+| Milestone | Vencimento | Issues | Resultado planejado | Situação em 14/12/2026 |
+|---|---|---|---|---|
+| M1 – Base técnica | 27/11/2026 | #1, #2, #3, #27, #31 | Aplicação inicia; CI com testes, cobertura, Ruff e Radon. #4 e #18 foram para M2 em 28/11 ([#31](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/31)) | #2 e #3 fechadas em 29/11 ([#29](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/29)), #27 em 29/11 e #31 em 30/11; #1 (governança) continua aberta até a entrega |
+| M2 – Fluxo do cliente | 01/12/2026 | #4, #18, #5, #7, #8, #9, #10, #11 | Banco e contrato de erro; exemplo do PDF (cappuccino, R$ 10,00, troco R$ 3,50) em teste e no Swagger | Todas fechadas, com #36 e #37; as últimas em 09/12 ([#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73) e [#78](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/78)) |
+| M3 – Operador e manutenção | 03/12/2026 | #6, #12, #13, #14, #15, #16, #17, #19 | Rotas do operador com JWT, limpeza, reposição, relatório, recuperação após reinício; congelamento de funcionalidades | Todas fechadas; a última em 09/12 ([#79](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/79)) |
+| M4 – Qualidade e documentação | 06/12/2026 | #20, #21 | Relatório de qualidade, documento de projeto, OpenAPI e Postman | #20, #21 e #34 fechadas em 09/12; #30 adiada pela decisão de 28/11 |
+| M5 – Entrega | 09/12/2026 | #23, #24, #33 | Declarações, vídeo, ensaio em ambiente limpo e release; interface web de demonstração (extra, bloqueada até o fluxo do cliente) | #33 fechada em 09/12, com o painel final no [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88) (12/12); #23, #24 e #35 abertas ([Pendências da entrega](#pendências-da-entrega)) |
 
-**Checkpoint: realizado em 18/11/2026 ([registro](docs/checkpoint-18-11.md)). Entrega final: 09/12/2026.** O [plano](docs/plano-de-projeto.md) detalha backlog, critérios de aceite, linha de corte, riscos e as sete entregas: repositório, API, relatório de qualidade, documento de projeto, histórico de contribuições, declarações individuais e vídeo. Re-escopo de milestone exige uma issue nova.
+**Checkpoint: realizado em 18/11/2026 ([registro](docs/checkpoint-18-11.md)). Prazo de entrega do PDF: 09/12/2026.** O [plano](docs/plano-de-projeto.md) detalha backlog, critérios de aceite, linha de corte, riscos e as sete entregas: repositório, API, relatório de qualidade, documento de projeto, histórico de contribuições, declarações individuais e vídeo. Re-escopo de milestone exige uma issue nova.
+
+## Pendências da entrega
+Situação em 14/12/2026. Nenhuma depende de código.
+- **Vídeo (E07, [#35](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/35)):** gravar pelo [roteiro](docs/video/roteiro.md) e pôr o link público aqui e no [checklist](docs/entrega/checklist.md). O repositório ainda não tem link de vídeo.
+- **Declarações individuais (E06, [#23](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/23)):** cada integrante escreve e confirma a própria página em [docs/contribuicoes/](docs/contribuicoes/README.md).
+- **Histórico de contribuições (E05):** o GitHub guarda commits, PRs e revisões; a equipe completa o [registro de contribuições](docs/contributions.md).
+- **Auditoria final ([#24](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/24)):** ensaio em pasta limpa e revisão dos sete artefatos pelo [checklist](docs/entrega/checklist.md). Não há release no GitHub nem tag de versão (a única tag é `archive/develop`); número de versão e release dependem de decisão do responsável.
+- **Dívida técnica:** [#30](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/30) (aviso de depreciação do `TestClient`) adiada pela decisão de 28/11/2026.
 
 ## Contribuir
 Leia [contexto](docs/CONTEXT.md) e [plano](docs/plano-de-projeto.md). Trabalhe em branch vinculada à issue, com Conventional Commits e PR revisado por outro integrante. Vincule requisito → issue → teste. Testes, cobertura e análise estática rodam a cada PR e push em `main` pela CI (job `testes-e-analise`).
@@ -284,7 +300,7 @@ Versionados em `.kiro/hooks/` e ativados ao abrir a pasta do repositório como r
 | quality-on-save | arquivo `.py` salvo em `src/` ou `tests/` (Kiro IDE/CLI) | `python scripts/kiro/quality_check.py --lint-only` | Ruff check e format check |
 | quality-on-stop | fim do turno do agente (Stop) | `python scripts/kiro/quality_check.py --if-changed` | Ruff e pytest se houver código alterado |
 
-Enquanto não houver `pyproject.toml` (#2), `quality_check.py` não executa nada. Gatilhos de arquivo não rodam no Kiro Web; os gatilhos Stop rodam no IDE, CLI e Web.
+`quality_check.py` só verifica quando há `pyproject.toml` na pasta (existe desde a #2). Gatilhos de arquivo não rodam no Kiro Web; os gatilhos Stop rodam no IDE, CLI e Web.
 
 **Ativação não verificada (26/11/2026).** Não há evidência de que algum desses hooks tenha sido carregado: o Kiro lê os hooks ao iniciar a sessão e eles foram criados durante uma sessão já aberta. No Kiro Web o repositório fica em uma subpasta do workspace; executados a partir da raiz do workspace, os comandos acima não encontram os scripts e terminam com código 2, que não tem efeito em gatilhos Stop. Até a verificação ([CONTEXT, Bloqueios](docs/CONTEXT.md#bloqueios)), execute testes, lint e análise estática à mão e confie na CI (#3).
 

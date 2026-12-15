@@ -1,6 +1,6 @@
 # Tarefas — #4 Criar banco, migrações e inicialização idempotente
 
-Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: spec aprovada em 29/11/2026. Implementação em três PRs a partir de 30/11/2026 ([desvios](design.md#desvios-da-implementação-30112026)): parte 1 em `main` (PR #41, 30/11); parte 2 em PR; parte 3 depois.
+Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). Status: spec aprovada em 29/11/2026. Implementação em quatro PRs ([desvios](design.md#desvios-da-implementação-30112026)), todos em `main`: parte 1 ([PR #41](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/41)), parte 2 ([PR #45](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/45)) e parte 3a ([PR #54](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/54)) em 30/11/2026; parte 3b ([PR #55](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/55)) em 01/12/2026.
 
 ## Parte 1 — `feature/banco-esquema-inicializacao`
 - [x] 1. Domínio da máquina e do estoque
@@ -12,7 +12,7 @@ Requisitos: [requirements.md](requirements.md). Design: [design.md](design.md). 
   - _Requisitos: 1.1, 1.2, 4.4_
 - [x] 3. Migração inicial e inicialização
   - `migrations/env.py` (só conexão compartilhada), `versions/0001_initial_schema.py` (tabelas, carga e `downgrade`), `persistence/initialization.py`.
-  - Testes `test_initial_state_full_stock`, `test_initialization_idempotent`, `test_restart_preserves_state`, `test_database_constraints`, `test_migration_seed_matches_domain_capacities`, `test_migrations_downgrade_and_upgrade`, `test_migrations_require_shared_connection`.
+  - Testes `test_initial_state_full_stock`, `test_initialization_idempotent`, `test_restart_preserves_state`, `test_database_constraints`, `test_migration_seed_matches_domain_capacities`, `test_migrations_downgrade_and_upgrade` e o teste de conexão compartilhada, trocado na parte 2 por `test_alembic_cli_uses_settings`.
   - _Requisitos: 2.1, 2.4, 3.1–3.3, 5.1_
 - [x] 4. CI verde (run [46441507430](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46441507430): 243 testes, 100%); números no relatório de qualidade.
 

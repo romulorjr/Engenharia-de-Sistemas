@@ -1,48 +1,81 @@
-# Relatório de qualidade
+# Relatório de qualidade (E03)
 
-Entrega E03 (1–2 páginas na versão final). Issue [#20](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/20). Atualizar a cada milestone com números medidos pela CI ou por comando reproduzível. Nunca registrar valor estimado como medido.
+Entrega E03 do PDF: relatório de 1 a 2 páginas com cobertura de testes, resultado da análise estática, code smells e métricas. Issue [#20](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/20). Só entram números medidos pela CI ou por comando reproduzível.
 
-**Situação em 29/11/2026:** segunda medição, na CI do [PR #32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) com a #18 (contrato de erros e dinheiro na API). O código medido é a aplicação base mais a camada de erros e dinheiro; ainda não há regras RN01–RN12. A cobertura de 100% reflete esse código, não a qualidade das regras de negócio, que ainda não existem.
+**Versão final, 14/12/2026.** Medição da CI de `main` no commit `3d0c2a1` ([run 49404664676](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/49404664676)), com o código completo: as regras RN01 a RN12, as 14 rotas do PDF e a página `/demo/`. Todas as etapas do job `testes-e-analise` passaram.
 
-## Como medir
-Mesmos comandos da CI ([workflow](../.github/workflows/ci.yml), job `testes-e-analise`, Python 3.12). Limites no [ADR 0006](adr/0006-estrategia-de-testes.md).
-
-| Métrica | Comando | Meta / limite |
+## 1. Resultado final
+| Métrica | Resultado | Limite que reprova a CI |
 |---|---|---|
-| Cobertura de linhas e ramos | `python -m pytest --cov=src/maquina_cafe --cov-branch --cov-report=term-missing --cov-fail-under=75` | ≥ 75% global, sem excluir módulos (falha abaixo) |
-| Lint | `ruff check .` | 0 erros (falha) |
-| Formatação | `ruff format --check .` | 0 arquivos a formatar (falha) |
-| Complexidade ciclomática | `python scripts/ci/radon_gate.py src` (`radon cc src -s -a`) | aviso em classe C (11–20); falha em classe D ou pior (≥ 21) |
-| Índice de manutenibilidade | idem (`radon mi src -s`) | falha abaixo da classe A |
-| Camadas | `tests/unit/test_architecture.py` | 0 imports proibidos (falha) |
-| Inicialização | `python scripts/ci/smoke.py` | 200 em `/openapi.json` em até 15 s (falha) |
+| Testes | 674 passaram (397 unitários, 277 de integração), 0 falhas, 0 ignorados, em 49 arquivos de teste | qualquer falha ou nenhum teste coletado |
+| Cobertura de linhas | 100% (1437 de 1437) | total abaixo de 75% (`--cov-fail-under=75`, linhas e ramos somados) |
+| Cobertura de ramos | 100% (168 de 168) | idem |
+| Ruff, lint | 0 erros | qualquer erro |
+| Ruff, formatação | 210 arquivos já formatados | qualquer arquivo a formatar |
+| Complexidade ciclomática (Radon) | 258 blocos, média A (1,79): 249 em A, 9 em B, nenhum em C ou pior. Maior: `Settings.from_env`, B (10) | bloco em D ou pior (≥ 21); classe C (11–20) só avisa |
+| Índice de manutenibilidade (Radon) | 56 módulos, todos em A. Menor: `api/errors.py`, 43,18 | módulo abaixo de A |
+| Camadas | `tests/unit/test_architecture.py`, 64 casos: nenhum import proibido entre `api`, `services`, `domain` e `persistence` | import proibido |
+| Pacote | o wheel contém as migrações e os três arquivos de `/demo/` | arquivo ausente do wheel |
+| Fumaça | `uvicorn` respondeu 200 em `/openapi.json` | sem 200 em 15 s |
 
-## Histórico por milestone
-| Data | Milestone / PR | Testes (unit / integração) | Cobertura | Ruff | Radon | Observações |
-|---|---|---|---|---|---|---|
-| 30/11/2026 | M3 / PR #51 (#14 parte 1), run [46533133262](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46533133262) | 207 / 85 (292 passaram, 0 falharam, 0 ignorados) | 100% total; linhas 444/444; ramos 82/82 | lint 0 erros; formatação OK | CC média A (2,22) em 76 blocos; maior B (10); 0 avisos C; 0 falhas. MI: 22 módulos, todos A | Regra de reabastecimento |
-| 25/11/2026 | Estado inicial | 0 / 0 | não medida | não configurado | não medido | Apenas documentação |
-| 30/11/2026 | M2 / PR #50 (#9 parte 1), run [46532846945](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46532846945) | 241 / 85 (326 passaram, 0 falharam, 0 ignorados) | 100% total; linhas 452/452; ramos 78/78 | lint 0 erros; formatação OK | CC média A (2,19) em 78 blocos; maior B (10); 0 avisos C; 0 falhas. MI: 22 módulos, todos A | Tabela de transições (24 pares testados) |
-| 30/11/2026 | M3 / PR #40 (#12 parte 1), run [46441767771](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46441767771) | 185 / 69 (254 passaram, 0 falharam, 0 ignorados) | 100% total; linhas 348/348; ramos 74/74 | lint 0 erros; formatação: 73 arquivos já formatados | CC média A (2,38) em 64 blocos; maior novo: `Settings.from_env` B (10); `TokenService.verify` A (4); 0 avisos C; 0 falhas. MI: 15 módulos, todos A (menor: `api/errors.py` 44,40) | PyJWT 2.15.1. O run anterior ([46438991327](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46438991327), 99,29%) deixou duas linhas sem teste e um aviso de chave HS512 curta; corrigidos no commit 88b4722. Mesmo aviso do Starlette (#30). Duração do pytest: 2,56 s. Delta sobre o PR #32: +35 testes, +63 linhas e +8 ramos medidos |
-| 30/11/2026 | M3 / PR #46 (#12 parte 2), run [46529475428](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46529475428) | 202 / 99 (301 passaram, 0 falharam, 0 ignorados) | 100% total; linhas 488/488; ramos 84/84 | lint 0 erros; formatação OK | CC média A (2,12) em 84 blocos; maior B (10, `Settings.from_env`); 0 avisos C; 0 falhas. MI: 26 módulos, todos A (menor: `api/errors.py` 43,18) | Primeira rota do PDF (`POST /operador/login`). Duração do pytest: 4,24 s |
-| 29/11/2026 | M2 / PR #32 (#18), run [46300398169](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46300398169) | 152 / 67 (219 passaram, 0 falharam, 0 ignorados) | 100% total; linhas 285/285; ramos 66/66 | lint 0 erros; formatação: 67 arquivos já formatados | CC média A (2,24) em 51 blocos; maiores: `cents_from_reais` B (8), `encode_json` B (7), `_adjust_operation` B (6), `field_name` B (6); 0 avisos C; 0 falhas. MI: todos os módulos A (menor: `api/errors.py` 44,40) | Mesmo aviso de depreciação do Starlette (#30). Duração do pytest: 2,40 s. Delta: +173 testes, +252 linhas e +62 ramos medidos, cobertura mantida em 100% |
-| 30/11/2026 | M2 / PR #49 (#7 parte 1), run [46532689205](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46532689205) | 218 / 85 (303 passaram, 0 falharam, 0 ignorados) | 100% total; linhas 453/453; ramos 82/82 | lint 0 erros; formatação OK | CC média A (2,21) em 77 blocos; maior B (10); 0 avisos C; 0 falhas. MI: 23 módulos, todos A | Domínio do crédito |
-| 30/11/2026 | M2 / #4 parte 1 (`feature/banco-esquema-inicializacao`), run [46441507430](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46441507430) | 160 / 83 (243 passaram, 0 falharam, 0 ignorados) | 100% total; linhas 364/364; ramos 68/68; medida por pasta (`--cov=src/maquina_cafe`), agora com `migrations/env.py` e `0001_initial_schema.py` | lint 0 erros; formatação: 76 arquivos já formatados | CC média A (2,05) em 62 blocos; maiores inalterados (`cents_from_reais` B (8), `encode_json` B (7)); 0 avisos C; 0 falhas. MI: 19 módulos, todos A (menor: `api/errors.py` 44,40) | Novas versões resolvidas: SQLAlchemy 2.1.9, alembic 1.20.1, Mako 1.4.3, MarkupSafe 3.0.4, typing_extensions 4.16.0. Mesmo aviso do Starlette (#30). Duração do pytest: 4,34 s. Delta sobre o PR #32: +24 testes, +79 linhas e +2 ramos medidos |
-| 30/11/2026 | M2 / PR #45 (#4 parte 2), run [46529227790](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46529227790) | 194 / 91 (285 passaram, 0 falharam, 0 ignorados) | 100% total; linhas 473/473; ramos 82/82 | lint 0 erros; formatação OK | CC média A (2,15) em 81 blocos; maior B (10, `Settings.from_env`); 0 avisos C; 0 falhas. MI: 22 módulos, todos A (menor: `api/errors.py` 44,40) | Etapa nova "Pacote (migrações no wheel)" verde. Base: `main` com #38–#44. Duração do pytest: 2,99 s |
-| 27/11/2026 | M1 / PR #29, run [46014939322](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46014939322) | 41 / 5 (46 passaram, 0 falharam, 0 ignorados) | 100% total; linhas 33/33; ramos 4/4 | lint 0 erros; formatação: 48 arquivos já formatados | CC média A (2,2) em 5 blocos; maior: `_read` A (3); 0 avisos C; 0 falhas. MI: todos os 7 módulos A (menor: `config.py` 88,24) | 1 aviso de depreciação do Starlette (ver abaixo). Duração do pytest: 1,43 s |
-| 30/11/2026 | M2 / PR #48 (#5 parte 1), run [46532456119](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46532456119) | 208 / 85 (293 passaram, 0 falharam, 0 ignorados) | 100% total; linhas 463/463; ramos 80/80 | lint 0 erros; formatação OK | CC média A (2,20) em 80 blocos; maior B (10); 0 avisos C; 0 falhas. MI: 22 módulos, todos A | Domínio do cardápio |
+A cobertura não exclui nenhum módulo nem linha: a única regra de exclusão do `pyproject.toml`, `if TYPE_CHECKING:`, não aparece no código. Versões da CI (artefato `pip-freeze.txt`): Python 3.12.16, FastAPI 0.165.0, Starlette 1.10.0, Pydantic 2.14.4, SQLAlchemy 2.1.9, Alembic 1.20.1, PyJWT 2.15.1, Uvicorn 0.54.0, pytest 9.2.0, pytest-cov 7.1.0, coverage 7.18.0, HTTPX 0.29.0, Ruff 0.17.6, Radon 6.0.1.
 
-Prova de que a CI falha: run [46015179174](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46015179174), com um teste propositalmente quebrado (commit 06e588f, revertido em 044fba8). A etapa de testes falhou (1 falha, 46 passaram) e as demais etapas rodaram mesmo assim; o job terminou vermelho. O run seguinte, [46015286528](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46015286528), voltou a verde.
+## 2. Como medir
+Mesmos comandos da CI ([workflow](../.github/workflows/ci.yml)), com o ambiente do README ativado. Limites no [ADR 0006](adr/0006-estrategia-de-testes.md).
 
-Versões resolvidas na CI em 27/11 e iguais em 29/11 (artefato `pip-freeze.txt`): Python 3.12.16, fastapi 0.165.0, starlette 1.10.0, pydantic 2.14.4, pydantic_core 2.50.5, uvicorn 0.54.0, pytest 9.2.0, pytest-cov 7.1.0, coverage 7.17.5, httpx 0.29.0, ruff 0.17.6, radon 6.0.1.
+```bash
+ruff check .
+ruff format --check .
+python -m pytest --cov=src/maquina_cafe --cov-branch --cov-report=term-missing --cov-fail-under=75
+python scripts/ci/radon_gate.py src     # grava radon-cc.txt, radon-mi.txt e radon-gate.json
+python scripts/ci/smoke.py
+```
 
-## Code smells e dívida técnica
-| Data | Local | Problema | Ação | Issue |
-|---|---|---|---|---|
-| 27/11/2026 | testes de integração (`fastapi.testclient`) | `StarletteDeprecationWarning`: o Starlette 1.10 pede `httpx2` em vez de `httpx` no `TestClient`. Não falha hoje; uma versão futura do Starlette pode quebrar os testes de integração | Avaliar a troca para `httpx2` | [#30](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/30) |
+A etapa "Pacote" roda `python -m pip wheel . --no-deps --wheel-dir dist` e procura no wheel `env.py`, `script.py.mako`, `0001_initial_schema.py`, `index.html`, `app.js` e `style.css`. Cada execução publica o artefato `relatorios-qualidade` (`coverage.xml`, `pytest-junit.xml`, `radon-*.txt`, `radon-gate.json`, `pip-freeze.txt`) e um resumo na página do run.
 
-## Critérios de teste funcional (caixa-preta)
-Partições de equivalência, valores-limite e transições de estado de cada regra RN01 a RN12 e da persistência, com o nome do teste que cobre cada critério: [docs/testes/caixa-preta.md](testes/caixa-preta.md). `tests/unit/test_docs_references.py` falha se o documento citar um teste que não existe.
+## 3. Portões de qualidade
+- O job `testes-e-analise` roda em cada PR e em cada push em `main`, num ambiente novo do GitHub Actions (Ubuntu, Python 3.12), que instala o projeto com `pip install -e ".[dev]"`.
+- Depois da instalação, todas as etapas rodam mesmo que uma anterior falhe, e qualquer falha deixa o job vermelho. Duas execuções mostram isso: o run [46015179174](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46015179174) (27/11, teste quebrado de propósito e revertido em seguida) e o run [47395212462](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/47395212462) (push em `main` de 04/12: o `opentelemetry-api` 1.46.0, dependência indireta do FastAPI, quebrou toda requisição; 89 testes falharam, 8 deram erro e a fumaça falhou). O [#70](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/70) limitou a dependência a `<1.46`, e `main` voltou ao verde em 07/12 (run [47916542000](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/47916542000)).
+- O ruleset "Proteção da Main", ativo desde 29/11/2026 ([#27](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/27)), só deixa entrar em `main` um PR com o check `testes-e-analise` verde, a branch atualizada e 1 aprovação de outro integrante.
 
-## Conclusão
-Preencher na entrega final: cobertura obtida, resultado da análise estática, principais smells corrigidos e limitações conhecidas.
+## 4. O que os testes verificam
+- **Unitários (397):** regras do domínio sem banco nem HTTP (tabela de estados com os 24 pares estado × evento, crédito, pedido, cancelamento, reabastecimento, relatório), serviços com unidade de trabalho em memória, configuração, token JWT, dinheiro, mapeamento de erros, scripts da CI, camadas e referências da documentação.
+- **Integração (277):** as 14 rotas pela aplicação completa (`TestClient`) com SQLite em arquivo temporário; migrações para cima e para baixo; commit e rollback da unidade de trabalho; dois pedidos simultâneos em conexões independentes, 20 vezes (`test_order_atomicity_and_concurrency`); reinício e recuperação (`test_restart_recovery.py`); contrato OpenAPI (`test_openapi_contract`); as 23 requisições da coleção Postman (`test_postman_collection_runs_end_to_end`); estrutura da página `/demo/` (`test_demo_page.py`).
+- **Caixa-preta:** partições, valores-limite e transições de RN01 a RN12 e da persistência em [docs/testes/caixa-preta.md](testes/caixa-preta.md), com 84 testes citados. `tests/unit/test_docs_references.py` falha se o documento citar um teste que não existe.
+- **Tempo:** preparo e token usam um relógio falso injetado; nenhum teste usa `sleep` (ADR 0006).
+
+## 5. Evolução em `main`
+Run do push em `main` depois de cada merge relevante. A cobertura foi de 100% em todos os runs verdes.
+
+| Data | Merge | Testes (unit / integ.) | Linhas | Ramos | CC média | Módulos (MI A) | Run |
+|---|---|---|---|---|---|---|---|
+| 29/11 | [#29](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/29) aplicação base e CI | 46 (41 / 5) | 33 | 4 | A (2,20) | 7 | [46298674540](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46298674540) |
+| 30/11 | [#32](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/32) contrato de erros e dinheiro | 219 (152 / 67) | 285 | 66 | A (2,24) | 13 | [46433616946](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46433616946) |
+| 30/11 | [#46](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/46) login, primeira rota do PDF | 308 (203 / 105) | 534 | 90 | A (2,08) | 27 | [46542358512](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46542358512) |
+| 01/12 | [#55](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/55) a API abre e inicializa o banco | 438 (314 / 124) | 759 | 120 | A (2,01) | 36 | [46792260263](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46792260263) |
+| 07/12 | [#60](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/60) troco, depois do #70 | 495 (338 / 157) | 981 | 138 | A (1,91) | 44 | [47916982293](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/47916982293) |
+| 09/12 | [#73](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/73) pedidos, preparo, cancelamento, manutenção, estoque | 595 (375 / 220) | 1287 | 158 | A (1,80) | 53 | [48319944813](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/48319944813) |
+| 09/12 | [#84](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/84) última rota de operador na `/demo/` | 674 (397 / 277) | 1437 | 168 | A (1,79) | 56 | [48379203608](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/48379203608) |
+| 12/12 | [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88) painel de máquina na `/demo/` | 674 (397 / 277) | 1437 | 168 | A (1,79) | 56 | [49044500172](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/49044500172) |
+| 14/12 | [#85](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/85) e [#89](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/89), só documentação | 674 (397 / 277) | 1437 | 168 | A (1,79) | 56 | [49404664676](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/49404664676) |
+
+As medições por PR feitas entre 27 e 30/11 continuam no histórico deste arquivo (`git log -p docs/quality-report.md`).
+
+## 6. Code smells, dívida técnica e limitações
+| Item | Situação |
+|---|---|
+| `StarletteDeprecationWarning`: o Starlette 1.10 pede `httpx2` no `TestClient` | 1 aviso por execução, sem falha. [#30](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/30) adiada pela decisão de 28/11: só agir se o aviso virar erro ou bloquear uma atualização |
+| Teto `opentelemetry-api<1.46` | Dependência indireta limitada por incompatibilidade com o FastAPI 0.165.0 ([#70](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/70), adendo de 04/12 ao ADR 0006). Retirar quando uma versão nova do FastAPI aceitar a 1.46 |
+| Maior complexidade: `Settings.from_env`, B (10) | Lê e valida as variáveis de ambiente. Abaixo da faixa de aviso (C) |
+| Menor manutenibilidade: `api/errors.py`, A (43,18) | Reúne o mapeamento das 12 exceções de domínio e os tradutores de erro do ADR 0003. Continua em A |
+| JavaScript da `/demo/` fora da cobertura | A cobertura mede só Python. A página tem testes estruturais (`test_demo_page.py`) e um roteiro manual de 28 passos em Chrome headless, descrito no [#88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88) |
+| Exemplos do parâmetro `to` no OpenAPI gerado | Repetem os de `from`, porque o tipo `Instante` de `api/routes/report.py` tem um só exemplo. O contrato [docs/api/openapi.yaml](api/openapi.yaml) tem exemplos próprios para `to`. Não muda o comportamento |
+| `.github/branch-protection-main.json` | Obsoleto desde 29/11 (a proteção de `main` é o ruleset); a remoção continua pendente ([configuração do GitHub](configuracao-github.md)) |
+| Limitações aceitas nos ADRs | Um único processo do `uvicorn`, porque as migrações rodam na subida (ADR 0001, adendo de 29/11); `BEGIN IMMEDIATE` serializa as escritas no SQLite (ADR 0002); valores monetários com mais de 15 algarismos são arredondados pelo parser JSON antes da validação (ADR 0007) |
+
+Corrigidos durante o projeto: duas linhas sem teste e um aviso de chave HS512 curta no PR #40 (run [46438991327](https://github.com/romulorjr/Engenharia-de-Sistemas/actions/runs/46438991327), 99,29%), corrigidos no commit 88b4722; o teste de bloqueio do SQLite, que não distinguia `BEGIN IMMEDIATE` de `BEGIN` e foi reescrito em 30/11 (desvio 3 da [spec da #4](../.kiro/specs/4-banco-inicializacao/design.md)); a quebra de `main` de 04/12 pelo `opentelemetry-api`, resolvida no #70.
+
+## 7. Conclusão
+A meta do PDF, cobertura de pelo menos 75%, foi superada: 100% das linhas (1437) e dos ramos (168) de `src/maquina_cafe`, sem excluir módulos, em 674 testes (397 unitários e 277 de integração) que passam na CI de `main`. A análise estática não aponta problema: Ruff sem erros de lint nem de formatação; complexidade média A (1,79), com o bloco mais complexo em B (10) e nenhum aviso de classe C; os 56 módulos com índice de manutenibilidade A. O teste de camadas, a etapa do pacote e a fumaça com `uvicorn` também passam.
+
+Esses limites quebram o build e são os mesmos decididos em 27/11 (ADR 0006); a CI ficou vermelha nas duas vezes em que algo quebrou (runs 46015179174 e 47395212462). Cobertura de 100% mostra que todo o código Python foi executado por algum teste, mas não prova a ausência de defeitos. Por isso a suíte também tem critérios de caixa-preta por regra, um teste de pedidos concorrentes em conexões independentes e testes de reinício. Ficam como pontos de atenção o aviso de depreciação do `TestClient` (#30), o teto do `opentelemetry-api`, o JavaScript da `/demo/` fora da medição e as limitações aceitas nos ADRs (um único processo, escritas serializadas).

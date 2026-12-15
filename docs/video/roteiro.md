@@ -2,7 +2,7 @@
 
 Issue: [#35](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/35) "Vídeo de demonstração (E07)". O PDF pede um vídeo de 10 a 15 minutos "mostrando o código, a execução dos testes e as chamadas". Este roteiro divide **14 min 30 s** entre os cinco integrantes e serve de teleprompter: cada bloco diz o que mostrar na tela e o texto para ler.
 
-Status: **teleprompter** (07/12/2026). Grave só quando toda a fila da issue #53 estiver em `main` com a CI verde: os blocos 5 a 8 usam rotas, documentos e a página `/demo/` que entram nos últimos lotes. As respostas esperadas vêm de um ensaio com o código completo (674 testes). Horários e datas nas respostas (`previsaoTermino`, `expiraEm`) mudam no dia da gravação.
+Status: **teleprompter** (07/12/2026). Grave só quando toda a fila da issue #53 estiver em `main` com a CI verde: os blocos 5 a 8 usam rotas, documentos e a página `/demo/` que entram nos últimos lotes. Condição atendida em 12/12/2026: a fila terminou com o #88 e a CI de `main` está verde. As respostas esperadas vêm de um ensaio com o código completo (674 testes). Horários e datas nas respostas (`previsaoTermino`, `expiraEm`) mudam no dia da gravação.
 
 ## Division
 | Bloco | Tempo | Duração | Quem | Conteúdo |

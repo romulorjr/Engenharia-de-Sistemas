@@ -2,7 +2,7 @@
 
 Issue: [#33](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/33). Requisitos de rastreabilidade: E02 (API em execução que demonstre o fluxo completo), E07 (vídeo). Milestone: M5 – Entrega. Decisão do responsável de 30/11/2026: a interface faz parte do produto final pretendido, com área do cliente e área do operador; a API funcional, testada e documentada continua sendo a prioridade.
 
-Status: **rascunho** (30/11/2026). Implementação só depois do fluxo do cliente estável em `main`: cardápio ([P05]), crédito e status ([P07]), troco ([P08]), pedido ([P09]), preparo ([P10]) e cancelamento ([P11]).
+Status: **rascunho** (30/11/2026), mesclado no [PR #52](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/52); implementado em `main` pelos [PR #83](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/83), [PR #84](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/84) e [PR #88](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/88). Implementação só depois do fluxo do cliente estável em `main`: cardápio ([P05]), crédito e status ([P07]), troco ([P08]), pedido ([P09]), preparo ([P10]) e cancelamento ([P11]).
 
 ## Introdução
 O PDF diz que o painel da máquina "é apenas um cliente" e que a API pode ser consumida por Swagger ou Postman (seção 1). Esta interface é esse painel, em uma página web: chama as rotas da API e mostra as respostas. Toda regra continua no back-end. Se o back-end recusar uma operação, a interface mostra a `mensagem` do erro.
@@ -13,7 +13,7 @@ O PDF diz que o painel da máquina "é apenas um cliente" e que a API pode ser c
 
 ## Requisito 1 — Sem regra de negócio no cliente
 1. A interface NÃO DEVE conter preços, receitas, capacidades, limiares, denominações aceitas, limite de crédito, faixa de açúcar nem regras de estado. Todo valor exibido DEVE vir de uma resposta da API.
-   - **Exceção decidida pelo responsável em 10/12/2026 (painel de máquina, #88):** os botões de moedas e cédulas (R$ 0,50, 1, 2, 5, 10 e 20) ficam no HTML como atalhos de valor, e o açúcar é um contador sem limite superior. Os dois só enviam o valor: quem aceita ou recusa é o servidor (RN01, RN02). O campo de valor livre continua, para mostrar a recusa de um valor fora das denominações.
+   - **Exceção decidida pelo responsável em 12/12/2026 (painel de máquina, #88):** os botões de moedas e cédulas (R$ 0,50, 1, 2, 5, 10 e 20) ficam no HTML como atalhos de valor, e o açúcar é um contador sem limite superior. Os dois só enviam o valor: quem aceita ou recusa é o servidor (RN01, RN02). O campo de valor livre continua, para mostrar a recusa de um valor fora das denominações.
 2. A interface NÃO DEVE bloquear uma ação por conta própria (por exemplo, desabilitar o pedido por falta de crédito). Ela envia a requisição e mostra o resultado.
 3. Cada chamada DEVE usar uma rota documentada no OpenAPI da aplicação.
 

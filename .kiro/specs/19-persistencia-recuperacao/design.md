@@ -1,6 +1,6 @@
 # Design — [P19] Validar persistência e recuperação (#19)
 
-Requisitos: [requirements.md](requirements.md). Status: **rascunho** (30/11/2026).
+Requisitos: [requirements.md](requirements.md). Status: **rascunho** (30/11/2026); revisado e mesclado em `main` com os testes ([PR #79](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/79)).
 
 Cada teste usa a API completa: uma aplicação, depois outra criada com `create_app` sobre o mesmo arquivo SQLite, com o mesmo relógio falso. A segunda aplicação aplica as migrações (nada a aplicar) e lê o banco.
 

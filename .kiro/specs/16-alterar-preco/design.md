@@ -1,6 +1,6 @@
 # Design — [P16] Alterar preço de bebida (#16)
 
-Requisitos: [requirements.md](requirements.md). Status: **rascunho** (30/11/2026).
+Requisitos: [requirements.md](requirements.md). Status: **rascunho** (30/11/2026); revisado e mesclado em `main` com o código ([PR #76](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/76)).
 
 ## Interfaces públicas
 ```python

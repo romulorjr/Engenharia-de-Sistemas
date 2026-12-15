@@ -15,7 +15,7 @@ flowchart LR
   Repos --> Domain["domain: Maquina, EstadoMaquina, ItemEstoque, CAPACIDADES"]
 ```
 
-Padrões aplicados, já decididos no ADR 0002: Repository (cada repository traduz linhas do banco em objetos do domínio) e Unit of Work (uma transação por operação de serviço). Os serviços dependem de uma interface (`typing.Protocol`), não do SQLAlchemy, o que mantém a regra de camadas de `test_architecture`.
+Padrões aplicados, já decididos no ADR 0002: Repository (cada repository traduz linhas do banco em objetos do domínio) e Unit of Work (uma transação por operação de serviço). Os serviços dependem de uma interface (`typing.Protocol`), não do SQLAlchemy, o que mantém a regra de camadas de `tests/unit/test_architecture.py`.
 
 ## Arquivos
 ```text
@@ -205,7 +205,7 @@ Registrados antes da revisão do PR da parte 1.
 6. **`env.py` da parte 1 só aceita a conexão compartilhada** de `initialize_database`; sem ela, ou com `--sql`, levanta `RuntimeError`. A CLI entra na parte 2.
 7. **Restrições com nome** (`ck_maquina_unica`, `ck_maquina_estado`, `ck_maquina_credito`, `ck_maquina_preparos`, `ck_reservatorio_item`, `ck_reservatorio_quantidade`), para migrações futuras em modo batch poderem referenciá-las.
 8. **Revisões numeradas.** `0001` é a primeira; `0002` fica reservada para preços (#5) e `0003` para pedidos (#9). O Ruff ignora N999 só em `migrations/versions/`.
-9. **Testes a mais:** `test_connection_enables_foreign_keys_and_lock_timeout` (requisito 1.2, `PRAGMA foreign_keys` = 1 e `busy_timeout` = 5000) e `test_migrations_require_shared_connection`.
+9. **Testes a mais:** `test_connection_enables_foreign_keys_and_lock_timeout` (requisito 1.2, `PRAGMA foreign_keys` = 1 e `busy_timeout` = 5000) e um teste de conexão compartilhada obrigatória no `env.py`, trocado na parte 2 por `test_alembic_cli_uses_settings`, quando o `env.py` passou a aceitar a CLI.
 10. **Parte 3 em dois PRs** (480 linhas juntas): 3a com interfaces, unidade de trabalho e repositories; 3b com `create_app`, `get_unit_of_work_factory` e o aviso de `WEB_CONCURRENCY`. A 3b espera a [P12] parte 2, dona de `api/dependencies.py`.
 11. **`persistence.runtime.Database`** junta engine, `initialize_database`, a fábrica de unidades de trabalho e `dispose`. A camada `api` não pode importar SQLAlchemy (teste de camadas), então `create_app` recebe o banco por esta classe e não por `create_engine_from`.
 12. **`MissingSeedError`**: repository que não encontra a linha 1 de `maquina` ou um dos seis reservatórios lança este erro técnico (vira 500) em vez de inventar um valor.

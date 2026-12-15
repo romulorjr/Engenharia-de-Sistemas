@@ -2,7 +2,7 @@
 
 Issue: [#14](https://github.com/romulorjr/Engenharia-de-Sistemas/issues/14). Requisito de rastreabilidade: RN09; EST01 (capacidades). Milestone: M3 – Operador e manutenção. Decisões aplicáveis: D-4f (409 `ESTADO_INVALIDO` para o operador no estado errado), [ADR 0003](../../../docs/adr/0003-modelo-de-erros.md) (422 `CAPACIDADE_EXCEDIDA`), [ADR 0004](../../../docs/adr/0004-autenticacao-operador-jwt.md) (token), [ADR 0002](../../../docs/adr/0002-persistencia-e-atomicidade.md). Contratos: consome C-01, C-03, C-04, C-05, C-06, C-07, C-14 e o formato de reservatório da [P06].
 
-Status: **rascunho** (30/11/2026), escrito junto com a parte 1 (domínio). A parte 2 (rota) só começa depois da [P06] e da [P13].
+Status: **rascunho** (30/11/2026), escrito junto com a parte 1 (domínio). A parte 2 (rota) só começa depois da [P06] e da [P13]. Em `main`: parte 1 no [PR #51](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/51) e parte 2 no [PR #74](https://github.com/romulorjr/Engenharia-de-Sistemas/pull/74).
 
 ## Introdução
 O PDF pede uma rota que "repõe um ingrediente (apenas em manutenção)" e a regra RN09: reabastecer só em MANUTENCAO e nunca acima da capacidade máxima. O corpo não é definido pelo PDF ("os nomes e formatos podem variar, desde que documentados"). Esta spec usa a quantidade a acrescentar, porque só assim a recusa por excesso de capacidade (422, tabela do PDF) pode acontecer: "encher até o máximo" nunca passaria da capacidade.
